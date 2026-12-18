@@ -567,8 +567,13 @@
 
 
   /* 경기일정표 팝업 */
-  .ctrl-btn.sched-btn { margin-left: auto; border-color: rgba(0,201,255,0.45); color: var(--accent); }
-  .ctrl-btn.sched-btn + .seongnam-btn { margin-left: 0; }
+  .sched-top-btn { flex-shrink: 0; height: 38px; padding: 0 10px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    background: var(--card); border: 1px solid var(--border); color: var(--accent); font-size: 12px; font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif; transition: border-color 0.2s, transform 0.15s; }
+  .sched-top-btn:hover { border-color: var(--accent); }
+  .sched-top-btn:active { transform: scale(0.96); }
+  #searchCount:empty { display: none; }
+  @media (max-width: 380px) { .sched-top-btn { padding: 0 7px; font-size: 11.5px; } .search-inner { gap: 6px; } }
   .sched-pop { position: fixed; inset: 0; z-index: 1000; background: rgba(5,12,24,0.72); display: flex;
     align-items: center; justify-content: center; padding: 10px; }
   .sched-pop-box { width: 100%; max-width: 560px; max-height: 100%; background: var(--deep); border: 1px solid var(--border);
@@ -597,10 +602,6 @@
   .sched-row.ice .se { color: var(--muted); font-size: 11.5px; }
   .sched-row.end .se { color: var(--muted); font-weight: 700; }
   html[data-theme="light"] .sched-pop { background: rgba(20,45,70,0.35); }
-  @media (max-width: 420px) {
-    .section-controls { gap: 4px; }
-    .section-controls .ctrl-btn { padding: 6px 6px; font-size: 10.5px; letter-spacing: 0; }
-  }
   html[data-theme="light"] .sched-row .sn { color: #c07a00; }
 
   /* Master control sheet */
@@ -756,6 +757,7 @@
       <div id="searchResults"></div>
     </div>
     <span id="searchCount"></span>
+    <button class="sched-top-btn" type="button" onclick="openSchedPop()" title="경기일정표 보기">📅 일정표 보기</button>
     <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크모드 전환" title="다크모드 켜기/끄기">
       <svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
@@ -793,7 +795,7 @@
 // 다음 라운드 조편성이 나오면 숫자(예: 5)를 선수 배열로 바꿔 주세요.
 // UPDATED 값을 바꾸면 화면 하단 업데이트 시각이 바뀝니다.
 // ============================================================
-const UPDATED = '1일차 #5 여중 500M 준준결승 결과, #11~#13 500M 준결승 조편성 반영 (2026-12-18 09:06) · 일정표 보기 추가';
+const UPDATED = '1일차 #5 여중 500M 준준결승 결과, #11~#13 500M 준결승 조편성 반영 (2026-12-18 09:06) · 일정표 버튼 위치 이동';
 
 // 성남팀 선수 명단 (이름만 적으면 노란색 + \u2713 로 강조됩니다)
 const SEONGNAM_TEAM = new Set([
@@ -1479,7 +1481,6 @@ function renderSchedule() {
   ctrl.innerHTML = `
     <button class="ctrl-btn" onclick="toggleAll(true)">\u25bc 모두 펼치기</button>
     <button class="ctrl-btn" onclick="toggleAll(false)">\u25b2 모두 접기</button>
-    <button class="ctrl-btn sched-btn" onclick="openSchedPop()">\ud83d\udcc5 일정표 보기</button>
     <button class="ctrl-btn seongnam-btn" onclick="toggleSeongnamOnly(this)">\u2b50 성남팀 only</button>
   `;
   c.appendChild(ctrl);
