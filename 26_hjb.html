@@ -878,7 +878,7 @@ const SEONGNAM_TEAM = new Set([
 const SEONGNAM_ORGS = new Set(['성남시청']);
 // 동명이인이 있는 선수: '이름|소속' 으로 지정 (해당 소속 선수만 강조)
 //  박지원 — 남자 고등부(동안고). 여자 일반부(전북도청)·여자 중학부(대성여중)·남자 일반부(서울시청) 박지원은 제외
-const SEONGNAM_PAIRS = new Set(['박지원|동안고']);
+const SEONGNAM_PAIRS = new Set(['박지원|동안고', '강윤하|연수여고']);
 const isSeongnam = a => SEONGNAM_TEAM.has(a.name) || SEONGNAM_ORGS.has(a.org) || SEONGNAM_ORGS.has(a.name) || SEONGNAM_PAIRS.has(a.name + '|' + a.org);
 
 // 출발 위치(아웃코스) — 조 안의 순서대로 배정됩니다
