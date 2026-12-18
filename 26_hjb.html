@@ -1957,7 +1957,18 @@ function renderMaster() {
 // ============================================================
 // FILTERS
 // ============================================================
-let dayFilter = 'all';   // 기본 선택: 전체
+// 기본 선택: 오늘 날짜(한국시간)에 맞는 일차. 그날 마지막 경기(18시) 이후엔 다음 일차, 대회 후엔 전체
+function autoDayFilter() {
+  const k = new Date(Date.now() + 9 * 3600e3);              // KST
+  const ymd = k.toISOString().slice(0, 10), hh = k.getUTCHours();
+  const DAYMAP = { '2026-12-18': 1, '2026-12-19': 2, '2026-12-20': 3 };
+  if (ymd < '2026-12-18') return '1';
+  if (ymd > '2026-12-20') return 'all';
+  let d = DAYMAP[ymd];
+  if (hh >= 18 && d < 3) d += 1;
+  return String(d);
+}
+let dayFilter = autoDayFilter();
 let distFilter = 'all';
 let grpFilter = 'all';
 
