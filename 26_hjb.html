@@ -649,6 +649,9 @@
     .section-controls .ctrl-btn { padding: 6px 6px; font-size: 10.5px; letter-spacing: 0; }
   }
 
+  .ev-star { color: #ffe066; font-size: 12px; margin-left: 4px; white-space: nowrap; }
+  html[data-theme="light"] .ev-star { color: #c07a00; }
+
   /* Master control sheet */
   .master-block { margin-bottom: 18px; }
 
@@ -1551,7 +1554,7 @@ function buildEventEl(it) {
   tg.innerHTML = `
     <div class="time-group-header" onclick="toggleGroup(this.parentElement)">
       <span class="time-badge${drawn ? '' : ' no'}">${it.time || it.n}</span>
-      <div class="event-header-main"><span class="event-name">${it.n}. ${it.name}</span></div>
+      <div class="event-header-main"><span class="event-name">${it.n}. ${it.name}${it.heats.some(h => h.athletes.some(a => a.name && isSeongnam(a))) ? '<span class="ev-star" title="성남팀 출전">\u2605</span>' : ''}</span></div>
       <div class="event-meta">
         <span class="event-meta-round">${roundIcon(it.round)}</span>
         <span class="event-meta-detail">${detail}</span>
