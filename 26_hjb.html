@@ -640,6 +640,15 @@
   html[data-theme="light"] .ath-chip.m2, html[data-theme="light"] .ath-row .ar .rk.r2 { color: #7d8a95; border-color: #a9b4bd; }
   html[data-theme="light"] .ath-chip.m3, html[data-theme="light"] .ath-row .ar .rk.r3 { color: #a8612a; border-color: #c98a50; }
 
+  /* 예정 only */
+  .ctrl-btn.upcoming-btn { margin-left: auto; border-color: rgba(0,201,255,0.4); color: var(--accent); }
+  .ctrl-btn.upcoming-btn + .seongnam-btn { margin-left: 0; }
+  .ctrl-btn.upcoming-btn.active { background: rgba(0,201,255,0.2); border-color: var(--accent); box-shadow: 0 0 8px rgba(0,201,255,0.25); }
+  @media (max-width: 420px) {
+    .section-controls { gap: 4px; }
+    .section-controls .ctrl-btn { padding: 6px 6px; font-size: 10.5px; letter-spacing: 0; }
+  }
+
   /* Master control sheet */
   .master-block { margin-bottom: 18px; }
 
@@ -1534,6 +1543,7 @@ function buildEventEl(it) {
   tg.dataset.dist = it.dist;
   tg.dataset.grp = it.grp;
   tg.dataset.day = it.day;
+  if (it.heats.some(h => h.athletes.some(a => a.record))) tg.dataset.done = '1';
 
   const drawn = it.heats.some(h => h.athletes.length);
   const detail = it.adv || (drawn ? `${it.heats.length}조` : '조편성 대기');
@@ -1566,6 +1576,7 @@ function renderSchedule() {
   ctrl.innerHTML = `
     <button class="ctrl-btn" onclick="toggleAll(true)">\u25bc 모두 펼치기</button>
     <button class="ctrl-btn" onclick="toggleAll(false)">\u25b2 모두 접기</button>
+    <button class="ctrl-btn upcoming-btn" onclick="toggleUpcomingOnly(this)">\u23f3 예정 only</button>
     <button class="ctrl-btn seongnam-btn" onclick="toggleSeongnamOnly(this)">\u2b50 성남팀 only</button>
   `;
   c.appendChild(ctrl);
@@ -1971,12 +1982,27 @@ function applyFilters() {
   document.querySelectorAll('.time-group').forEach(tg => {
     const ok = (dayFilter === 'all' || tg.dataset.day === dayFilter) &&
                (distFilter === 'all' || tg.dataset.dist === distFilter) &&
-               (grpFilter === 'all' || tg.dataset.grp === grpFilter);
+               (grpFilter === 'all' || tg.dataset.grp === grpFilter) &&
+               !(upcomingOnly && tg.dataset.done === '1') &&
+               !(upcomingOnly && seongnamOnly && !tg.querySelector('.athlete-name.seongnam'));
     tg.classList.toggle('hidden', !ok);
   });
 
   const narrowed = distFilter !== 'all' || grpFilter !== 'all';
-  document.querySelectorAll('.ice-break').forEach(el => el.classList.toggle('hidden', narrowed));
+  document.querySelectorAll('.ice-break').forEach(el => {
+    let hide = narrowed;
+    if (!hide && upcomingOnly) {   // 뒤에 남은 경기가 없는 빙판정리는 숨김 (종료 줄은 그날 남은 경기가 있으면 유지)
+      const isEnd = /종료/.test(el.textContent);
+      let n = el.nextElementSibling, any = false;
+      while (n && !(n.classList.contains('ice-break') && !isEnd)) {
+        if (n.classList.contains('time-group') && !n.classList.contains('hidden')) { any = true; break; }
+        n = n.nextElementSibling;
+      }
+      if (isEnd) any = !!el.parentElement.querySelector('.time-group:not(.hidden)');
+      hide = !any;
+    }
+    el.classList.toggle('hidden', hide);
+  });
 
   // 남는 경기가 없는 일차 블록은 통째로 숨김
   document.querySelectorAll('.day-block').forEach(sec => {
@@ -2010,6 +2036,7 @@ function toggleSeongnamOnly(btn) {
   btn.classList.toggle('active', seongnamOnly);
   btn.textContent = seongnamOnly ? '⭐ 성남팀 only ON' : '⭐ 성남팀 only';
   applySeongnamFilter(seongnamOnly);
+  if (upcomingOnly) applyFilters();
 }
 
 function applySeongnamFilter(isOn) {
@@ -2071,6 +2098,7 @@ function handleSearch() {
 
 function goToAthlete(idx) {
   const r = athleteIndex[idx];
+  if (upcomingOnly) { const t = document.getElementById(r.eventUid); if (t && t.dataset.done === '1') setUpcomingOnly(false); }
   closeSearch();
   clearHighlights();
   searchInput.value = r.name;
@@ -2205,6 +2233,7 @@ function goToEvent(uid, key) {
     document.querySelectorAll('#groupTabs .group-tab').forEach(b => b.classList.toggle('active', b.dataset.grp === 'all'));
     applyFilters();
   }
+  if (upcomingOnly && evEl.dataset.done === '1') setUpcomingOnly(false);
   if (seongnamOnly && !ev.heats.some(h => h.athletes.some(a => a.name && isSeongnam(a)))) {
     const btn = document.querySelector('.seongnam-btn');
     if (btn) toggleSeongnamOnly(btn);
@@ -2339,6 +2368,17 @@ function goToMaster(key, grp) {
     setTimeout(() => tr.classList.remove('mflash'), 1700);
   }, 60);
 }
+
+
+// 예정 only — 기록이 올라온 경기를 숨기고 남은 경기만 표시
+let upcomingOnly = false;
+function setUpcomingOnly(on) {
+  upcomingOnly = on;
+  const btn = document.querySelector('.upcoming-btn');
+  if (btn) { btn.classList.toggle('active', on); btn.textContent = '\u23f3 예정 only'; }
+  applyFilters();
+}
+function toggleUpcomingOnly() { setUpcomingOnly(!upcomingOnly); }
 
 // 다크모드 토글 (해제 시 Ice white 테마, 선택은 이 브라우저에 기억)
 document.getElementById('themeToggle').addEventListener('click', () => {
