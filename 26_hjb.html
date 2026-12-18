@@ -599,6 +599,11 @@
   .sched-row .sa { color: var(--muted); font-size: 11px; white-space: nowrap; }
   .sched-row .sn { color: #ffe066; font-size: 11px; margin-left: 3px; }
   .sched-row.cont .st { visibility: hidden; }
+  .sched-row.go { cursor: pointer; border-radius: 6px; transition: background 0.15s; -webkit-tap-highlight-color: transparent; }
+  .sched-row.go:hover, .sched-row.go:active { background: rgba(0,201,255,0.10); }
+  .sched-row .sg { color: var(--muted); font-size: 15px; line-height: 1; align-self: center; flex-shrink: 0; }
+  @keyframes evFlash { 0%,100% { box-shadow: none; } 30%,70% { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(0,201,255,0.45); } }
+  .time-group.flash { animation: evFlash 1.6s ease-in-out; border-color: var(--accent); }
   .sched-row.ice .se { color: var(--muted); font-size: 11.5px; }
   .sched-row.end .se { color: var(--muted); font-weight: 700; }
   html[data-theme="light"] .sched-pop { background: rgba(20,45,70,0.35); }
@@ -2098,8 +2103,8 @@ function schedDayHtml(d) {
     const nm = `${SCHED_GRP[it.grp] || ''} ${it.dist.replace('M', 'm')} ${it.relay ? '계주' : ''}${it.round}`;
     const adv = /T\d/.test(it.adv) ? it.adv.replace(' (', '(') : '';
     const sn = it.heats.some(h => h.athletes.some(a => a.name && isSeongnam(a)));
-    h += `<div class="sched-row${cont ? ' cont' : ''}"><span class="st">${it.time}</span>
-      <span class="se"><b>${it.n}.</b>${nm} <span class="sa">${adv}</span>${sn ? '<span class="sn">\u2605</span>' : ''}</span></div>`;
+    h += `<div class="sched-row go${cont ? ' cont' : ''}" data-uid="${it._uid}"><span class="st">${it.time}</span>
+      <span class="se"><b>${it.n}.</b>${nm} <span class="sa">${adv}</span>${sn ? '<span class="sn">\u2605</span>' : ''}</span><span class="sg">\u203a</span></div>`;
   });
   return h;
 }
@@ -2123,9 +2128,40 @@ function openSchedPop() {
   const close = () => { pop.remove(); document.body.style.overflow = ''; };
   pop.querySelector('.sched-pop-close').onclick = close;
   pop.addEventListener('click', e => { if (e.target === pop) close(); });
+  body.addEventListener('click', e => {
+    const row = e.target.closest('.sched-row.go');
+    if (!row) return;
+    close();
+    goToEvent(row.dataset.uid);
+  });
   document.body.style.overflow = 'hidden';
   document.body.appendChild(pop);
   show(cur);
+}
+
+// 일정표에서 고른 경기로 이동: 필터 해제 → 펼치기 → 스크롤 → 반짝임
+function goToEvent(uid) {
+  const ev = items.find(x => x._uid === uid);
+  const evEl = document.getElementById(uid);
+  if (!ev || !evEl) return;
+  if (dayFilter !== 'all' || distFilter !== 'all' || grpFilter !== 'all') {
+    dayFilter = 'all'; distFilter = 'all'; grpFilter = 'all';
+    document.querySelectorAll('#dayTabs .day-tab').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    document.querySelectorAll('#distTabs .group-tab').forEach(b => b.classList.toggle('active', b.dataset.dist === 'all'));
+    document.querySelectorAll('#groupTabs .group-tab').forEach(b => b.classList.toggle('active', b.dataset.grp === 'all'));
+    applyFilters();
+  }
+  if (seongnamOnly && !ev.heats.some(h => h.athletes.some(a => a.name && isSeongnam(a)))) {
+    const btn = document.querySelector('.seongnam-btn');
+    if (btn) toggleSeongnamOnly(btn);
+  }
+  evEl.classList.remove('hidden');
+  evEl.classList.add('open');
+  setTimeout(() => {
+    evEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash');
+    setTimeout(() => evEl.classList.remove('flash'), 1700);
+  }, 60);
 }
 
 // 다크모드 토글 (해제 시 Ice white 테마, 선택은 이 브라우저에 기억)
