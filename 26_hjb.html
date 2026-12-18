@@ -609,6 +609,37 @@
   html[data-theme="light"] .sched-pop { background: rgba(20,45,70,0.35); }
   html[data-theme="light"] .sched-row .sn { color: #c07a00; }
 
+  /* 선수 기록 팝업 */
+  .athlete-name[data-k], table.master td.name[data-k] { cursor: pointer; text-decoration: underline dotted rgba(127,160,190,0.55);
+    text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
+  .ath-pop .sched-pop-box { max-width: 520px; }
+  .ath-head { flex: 1; min-width: 0; }
+  .ath-head .an { font-size: 16px; font-weight: 800; color: var(--text); }
+  .ath-head .an.seongnam { color: #ffe066; }
+  .ath-head .ao { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .ath-sum { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .ath-chip { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 20px; border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+  .ath-chip.m1 { border-color: #f5c842; color: #f5c842; } .ath-chip.m2 { border-color: #b8c4cc; color: #b8c4cc; } .ath-chip.m3 { border-color: #cd7f32; color: #cd7f32; }
+  .ath-row { display: grid; grid-template-columns: 44px 1fr auto 12px; gap: 2px 8px; align-items: center; padding: 8px 4px;
+    border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+  .ath-row:hover, .ath-row:active { background: rgba(0,201,255,0.10); }
+  .ath-row .ad { font-size: 10.5px; color: var(--accent); font-weight: 700; line-height: 1.3; }
+  .ath-row .ae { font-size: 12.5px; color: var(--text); line-height: 1.35; }
+  .ath-row .ae b { font-weight: 700; }
+  .ath-row .ah { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ath-row .ar { text-align: right; white-space: nowrap; }
+  .ath-row .ar .rk { font-size: 11px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+  .ath-row .ar .rk.r1 { color: #f5c842; } .ath-row .ar .rk.r2 { color: #b8c4cc; } .ath-row .ar .rk.r3 { color: #cd7f32; }
+  .ath-row .ar .rc { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+  .ath-row .ar .rc.dnf { color: #e63946; font-size: 11px; }
+  .ath-row .ar .wait { font-size: 11px; color: var(--muted); }
+  .ath-row .ar .q-badge, .ath-row .ar .pts-badge { margin-left: 4px; }
+  .ath-row .ago { color: var(--muted); font-size: 15px; }
+  html[data-theme="light"] .ath-head .an.seongnam { color: #c07a00; }
+  html[data-theme="light"] .ath-chip.m1, html[data-theme="light"] .ath-row .ar .rk.r1 { color: #c99a06; border-color: #e0b52a; }
+  html[data-theme="light"] .ath-chip.m2, html[data-theme="light"] .ath-row .ar .rk.r2 { color: #7d8a95; border-color: #a9b4bd; }
+  html[data-theme="light"] .ath-chip.m3, html[data-theme="light"] .ath-row .ar .rk.r3 { color: #a8612a; border-color: #c98a50; }
+
   /* Master control sheet */
   .master-block { margin-bottom: 18px; }
 
@@ -1465,7 +1496,7 @@ function renderHeats(ev) {
         html += `<li class="heat-athlete" data-name="${a.name}">
           ${rank}
           <span class="lane-dot ${a.lane.cls}" title="${a.lane.label}"></span>
-          <span class="athlete-name${isSeongnam(a) ? ' seongnam' : ''}">${a.name}</span>
+          <span class="athlete-name${isSeongnam(a) ? ' seongnam' : ''}" data-k="${akey(a)}">${a.name}</span>
           <span class="athlete-org">${a.org}</span>
           ${pt}${rec}${qb}
         </li>`;
@@ -1816,7 +1847,7 @@ function renderMaster() {
     rows.forEach((r, i) => {
       body += `<tr>
         <td class="c-no">${i + 1}</td>
-        <td class="name c-name${isSeongnam(r) ? ' seongnam' : ''}">${r.name}</td>
+        <td class="name c-name${isSeongnam(r) ? ' seongnam' : ''}" data-k="${r.name}|${r.org}">${r.name}</td>
         <td class="org">${r.org}</td>`;
       dists.forEach(d => {
         const c = r.d[d] || {};
@@ -2140,7 +2171,7 @@ function openSchedPop() {
 }
 
 // 일정표에서 고른 경기로 이동: 필터 해제 → 펼치기 → 스크롤 → 반짝임
-function goToEvent(uid) {
+function goToEvent(uid, key) {
   const ev = items.find(x => x._uid === uid);
   const evEl = document.getElementById(uid);
   if (!ev || !evEl) return;
@@ -2158,11 +2189,103 @@ function goToEvent(uid) {
   evEl.classList.remove('hidden');
   evEl.classList.add('open');
   setTimeout(() => {
+    if (key) {
+      clearHighlights();
+      evEl.querySelectorAll('.athlete-name[data-k]').forEach(n => {
+        if (n.dataset.k !== key) return;
+        const li = n.closest('.heat-athlete'), card = n.closest('.heat-card');
+        if (li) li.classList.add('highlighted');
+        if (card) { card.classList.remove('hidden'); card.classList.add('highlight'); }
+      });
+    }
     evEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash');
     setTimeout(() => evEl.classList.remove('flash'), 1700);
   }, 60);
 }
+
+
+// ============================================================
+// 선수 기록 팝업 — 조편성·종합 순위표의 이름 클릭
+// ============================================================
+function athleteEntries(key, grp) {
+  const out = [];
+  items.forEach(ev => {
+    if (ev.ice || (grp && ev.grp !== grp)) return;
+    ev.heats.forEach((h, hi) => {
+      const li = h.athletes.findIndex(a => a.name && akey(a) === key);
+      if (li < 0) return;
+      const a = h.athletes[li];
+      const hasRec = h.athletes.some(x => x.record);
+      let rank = null;
+      if (hasRec && a.record && !isSpecial(a.record) && parseRecord(a.record) !== Infinity) {
+        rank = [...h.athletes].sort(cmpAth).findIndex(x => akey(x) === key) + 1;
+      }
+      out.push({ ev, a, heatNo: hi + 1, nHeats: ev.heats.length, lane: LANES[li] || LANES[0], hasRec,
+                 rank, q: computeQualifiers(ev).get(key) || '' });
+    });
+  });
+  return out;
+}
+function athleteSummary(ents) {
+  const by = new Map();
+  ents.forEach(e => by.set(e.ev.dist + (e.ev.relay ? ' 계주' : ''), e));   // 종목별 마지막 라운드
+  return [...by.entries()].map(([d, e]) => {
+    const r = e.ev.round;
+    let t, cls = '';
+    if (!e.a.record) t = r === '결승' ? '결승 진출' : `${r} 경기 전`;
+    else if (isSpecial(e.a.record)) t = `${r} ${e.a.record.split(' ')[0]}`;
+    else if (r === '결승') { t = `결승 ${e.rank}위`; if (e.rank <= 3) { cls = 'm' + e.rank; t = ['', '\u{1F947}', '\u{1F948}', '\u{1F949}'][e.rank] + ' ' + t; } }
+    else t = e.q ? `${r} 통과` : `${r} 탈락`;
+    return `<span class="ath-chip ${cls}">${d} · ${t}</span>`;
+  }).join('');
+}
+function openAthletePop(key, grp) {
+  const ents = athleteEntries(key, grp);
+  if (!ents.length) return;
+  const a0 = ents[0].a, grpName = GROUPS[ents[0].ev.grp] || '';
+  const sn = isSeongnam(a0);
+  const rows = ents.map(e => {
+    const ev = e.ev, D = `${ev.day}일차<br>${ev.time}`;
+    const heat = e.nHeats > 1 ? `${e.heatNo}조 · ` : (ev.round === '결승' ? '' : '1조 · ');
+    let res;
+    if (!e.a.record) res = `<span class="wait">${e.hasRec ? '-' : '경기 전'}</span>`;
+    else {
+      const sp = isSpecial(e.a.record);
+      const rk = e.rank ? `<span class="rk${e.rank <= 3 && ev.round === '결승' ? ' r' + e.rank : ''}">${e.rank}위</span>` : '';
+      const pt = e.a.pts !== undefined ? `<span class="pts-badge">${e.a.pts}점</span>` : '';
+      const qb = e.q ? `<span class="q-badge${e.q === '+Q' ? ' plus' : (e.q === 'AD' ? ' ad' : '')}">${e.q}</span>` : '';
+      res = `${rk}<span class="rc${sp ? ' dnf' : ''}">${e.a.record}</span>${pt}${qb}`;
+    }
+    return `<div class="ath-row" data-uid="${ev._uid}"><span class="ad">${D}</span>
+      <span><div class="ae"><b>${ev.n}.</b> ${ev.dist} ${ev.relay ? '계주 ' : ''}${ev.round}</div>
+        <div class="ah"><span class="lane-dot ${e.lane.cls}"></span>${heat}${e.lane.label}</div></span>
+      <span class="ar">${res}</span><span class="ago">\u203a</span></div>`;
+  }).join('');
+  const pop = document.createElement('div');
+  pop.className = 'sched-pop ath-pop';
+  pop.innerHTML = `<div class="sched-pop-box" role="dialog" aria-label="선수 기록">
+      <div class="sched-pop-head"><div class="ath-head"><div class="an${sn ? ' seongnam' : ''}">${a0.name}${sn ? ' \u2713' : ''}</div>
+        <div class="ao">${a0.org} · ${grpName}</div></div><button class="sched-pop-close">닫기 \u2715</button></div>
+      <div class="ath-sum">${athleteSummary(ents)}</div>
+      <div class="sched-pop-body">${rows}<div class="sched-pop-sub">경기를 누르면 해당 조편성으로 이동합니다</div></div></div>`;
+  const close = () => { pop.remove(); document.body.style.overflow = ''; };
+  pop.querySelector('.sched-pop-close').onclick = close;
+  pop.addEventListener('click', e => {
+    if (e.target === pop) return close();
+    const row = e.target.closest('.ath-row');
+    if (row) { close(); goToEvent(row.dataset.uid, key); }
+  });
+  document.body.style.overflow = 'hidden';
+  document.body.appendChild(pop);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.athlete-name[data-k], table.master td.name[data-k]');
+  if (!t || t.closest('.sched-pop')) return;
+  e.stopPropagation();
+  const g = t.closest('.time-group, .master-block');
+  openAthletePop(t.dataset.k, g ? g.dataset.grp : '');
+}, true);
 
 // 다크모드 토글 (해제 시 Ice white 테마, 선택은 이 브라우저에 기억)
 document.getElementById('themeToggle').addEventListener('click', () => {
