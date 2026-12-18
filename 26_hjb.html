@@ -565,6 +565,44 @@
     box-shadow: 0 0 8px rgba(255,224,102,0.25);
   }
 
+
+  /* 경기일정표 팝업 */
+  .ctrl-btn.sched-btn { margin-left: auto; border-color: rgba(0,201,255,0.45); color: var(--accent); }
+  .ctrl-btn.sched-btn + .seongnam-btn { margin-left: 0; }
+  .sched-pop { position: fixed; inset: 0; z-index: 1000; background: rgba(5,12,24,0.72); display: flex;
+    align-items: center; justify-content: center; padding: 10px; }
+  .sched-pop-box { width: 100%; max-width: 560px; max-height: 100%; background: var(--deep); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
+  .sched-pop-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--card);
+    border-bottom: 1px solid var(--border); }
+  .sched-pop-head h3 { flex: 1; font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+  .sched-pop-close { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 8px;
+    padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .sched-pop-close:hover { border-color: var(--accent); color: var(--accent); }
+  .sched-pop-tabs { display: flex; gap: 5px; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .sched-pop-tab { flex: 1; padding: 7px 0; border-radius: 8px; border: 1px solid var(--border); background: transparent;
+    color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .sched-pop-tab.active { background: var(--day1); border-color: var(--day1); color: #fff; }
+  .sched-pop-tab.active[data-d="2"] { background: var(--day2); border-color: var(--day2); }
+  .sched-pop-tab.active[data-d="3"] { background: var(--day3); border-color: var(--day3); }
+  .sched-pop-body { overflow-y: auto; padding: 6px 12px 14px; -webkit-overflow-scrolling: touch; }
+  .sched-pop-sub { font-size: 11px; color: var(--muted); margin: 6px 2px 8px; }
+  .sched-row { display: flex; gap: 10px; padding: 5px 2px; border-bottom: 1px solid var(--border); font-size: 12.5px; align-items: baseline; }
+  .sched-row .st { width: 40px; flex-shrink: 0; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .sched-row .se { flex: 1; color: var(--text); line-height: 1.4; }
+  .sched-row .se b { font-weight: 700; margin-right: 3px; }
+  .sched-row .sa { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .sched-row .sn { color: #ffe066; font-size: 11px; margin-left: 3px; }
+  .sched-row.cont .st { visibility: hidden; }
+  .sched-row.ice .se { color: var(--muted); font-size: 11.5px; }
+  .sched-row.end .se { color: var(--muted); font-weight: 700; }
+  html[data-theme="light"] .sched-pop { background: rgba(20,45,70,0.35); }
+  @media (max-width: 420px) {
+    .section-controls { gap: 4px; }
+    .section-controls .ctrl-btn { padding: 6px 6px; font-size: 10.5px; letter-spacing: 0; }
+  }
+  html[data-theme="light"] .sched-row .sn { color: #c07a00; }
+
   /* Master control sheet */
   .master-block { margin-bottom: 18px; }
 
@@ -755,7 +793,7 @@
 // 다음 라운드 조편성이 나오면 숫자(예: 5)를 선수 배열로 바꿔 주세요.
 // UPDATED 값을 바꾸면 화면 하단 업데이트 시각이 바뀝니다.
 // ============================================================
-const UPDATED = '1일차 #5 여중 500M 준준결승 결과, #11~#13 500M 준결승 조편성 반영 (2026-12-18 09:06)';
+const UPDATED = '1일차 #5 여중 500M 준준결승 결과, #11~#13 500M 준결승 조편성 반영 (2026-12-18 09:06) · 일정표 보기 추가';
 
 // 성남팀 선수 명단 (이름만 적으면 노란색 + \u2713 로 강조됩니다)
 const SEONGNAM_TEAM = new Set([
@@ -1441,6 +1479,7 @@ function renderSchedule() {
   ctrl.innerHTML = `
     <button class="ctrl-btn" onclick="toggleAll(true)">\u25bc 모두 펼치기</button>
     <button class="ctrl-btn" onclick="toggleAll(false)">\u25b2 모두 접기</button>
+    <button class="ctrl-btn sched-btn" onclick="openSchedPop()">\ud83d\udcc5 일정표 보기</button>
     <button class="ctrl-btn seongnam-btn" onclick="toggleSeongnamOnly(this)">\u2b50 성남팀 only</button>
   `;
   c.appendChild(ctrl);
@@ -2008,6 +2047,55 @@ function openScoring(uid) {
   document.body.style.overflow = 'hidden';
   document.body.appendChild(pop);
 }
+
+// ============================================================
+// 경기일정표 팝업 — 1일·2일·3일 버튼으로 해당 날짜 시간표 표시 (PROGRAM 기준)
+// ============================================================
+const SCHED_GRP = { W12:'여초부 1,2학년', W34:'여초부 3,4학년', W56:'여초부 5,6학년', M12:'남초부 1,2학년', M34:'남초부 3,4학년', M56:'남초부 5,6학년',
+  WM:'여중부', WH:'여고부', WU:'여대부', WG:'여일반', MM:'남중부', MH:'남고부', MU:'남대부', MG:'남일반' };
+function schedDayHtml(d) {
+  const D = DAYS.find(x => x.d === d);
+  let prev = null, h = `<div class="sched-pop-sub">${D ? D.date : ''}</div>`;
+  items.filter(it => it.day === d).forEach(it => {
+    if (it.ice) {
+      const end = /종료/.test(it.ice);
+      h += `<div class="sched-row ${end ? 'end' : 'ice'}"><span class="st">${it.time}</span><span class="se">${end ? '경기 종료' : '\u{1F9CA} ' + it.ice}</span></div>`;
+      prev = null; return;
+    }
+    const cont = prev === it.time; prev = it.time;
+    const nm = `${SCHED_GRP[it.grp] || ''} ${it.dist.replace('M', 'm')} ${it.relay ? '계주' : ''}${it.round}`;
+    const adv = /T\d/.test(it.adv) ? it.adv.replace(' (', '(') : '';
+    const sn = it.heats.some(h => h.athletes.some(a => a.name && isSeongnam(a)));
+    h += `<div class="sched-row${cont ? ' cont' : ''}"><span class="st">${it.time}</span>
+      <span class="se"><b>${it.n}.</b>${nm} <span class="sa">${adv}</span>${sn ? '<span class="sn">\u2605</span>' : ''}</span></div>`;
+  });
+  return h;
+}
+function openSchedPop() {
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let cur = ({ '2026-12-18': 1, '2026-12-19': 2, '2026-12-20': 3 })[today] || 1;
+  const pop = document.createElement('div');
+  pop.className = 'sched-pop';
+  pop.innerHTML = `<div class="sched-pop-box" role="dialog" aria-label="경기일정표">
+      <div class="sched-pop-head"><h3>\u{1F4C5} 제42회 회장배 경기일정표</h3><button class="sched-pop-close">닫기 \u2715</button></div>
+      <div class="sched-pop-tabs">${DAYS.map(D => `<button class="sched-pop-tab" data-d="${D.d}">${D.d}일 ${D.date.slice(5, 10).replace('.', '/')}</button>`).join('')}</div>
+      <div class="sched-pop-body"></div></div>`;
+  const body = pop.querySelector('.sched-pop-body');
+  const show = d => {
+    cur = d;
+    pop.querySelectorAll('.sched-pop-tab').forEach(b => b.classList.toggle('active', +b.dataset.d === d));
+    body.innerHTML = schedDayHtml(d) + '<div class="sched-pop-sub">\u2605 성남팀 선수 출전 경기</div>';
+    body.scrollTop = 0;
+  };
+  pop.querySelectorAll('.sched-pop-tab').forEach(b => b.onclick = () => show(+b.dataset.d));
+  const close = () => { pop.remove(); document.body.style.overflow = ''; };
+  pop.querySelector('.sched-pop-close').onclick = close;
+  pop.addEventListener('click', e => { if (e.target === pop) close(); });
+  document.body.style.overflow = 'hidden';
+  document.body.appendChild(pop);
+  show(cur);
+}
+
 // 다크모드 토글 (해제 시 Ice white 테마, 선택은 이 브라우저에 기억)
 document.getElementById('themeToggle').addEventListener('click', () => {
   const root = document.documentElement;
