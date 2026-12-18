@@ -757,7 +757,7 @@
       <div id="searchResults"></div>
     </div>
     <span id="searchCount"></span>
-    <button class="sched-top-btn" type="button" onclick="openSchedPop()" title="경기일정표 보기">📅 일정표 보기</button>
+    <button class="sched-top-btn" type="button" onclick="openSchedPop()" title="경기일정표 보기">📅 일정표</button>
     <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크모드 전환" title="다크모드 켜기/끄기">
       <svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
@@ -795,7 +795,7 @@
 // 다음 라운드 조편성이 나오면 숫자(예: 5)를 선수 배열로 바꿔 주세요.
 // UPDATED 값을 바꾸면 화면 하단 업데이트 시각이 바뀝니다.
 // ============================================================
-const UPDATED = '1일차 #5 여중 500M 준준결승 결과, #11~#13 500M 준결승 조편성 반영 (2026-12-18 09:06) · 일정표 버튼 위치 이동';
+const UPDATED = '1일차 #6 여고 500M 준준결승 결과 반영 (2026-12-18 09:23)';
 
 // 성남팀 선수 명단 (이름만 적으면 노란색 + \u2713 로 강조됩니다)
 const SEONGNAM_TEAM = new Set([
@@ -866,9 +866,9 @@ const PROGRAM = [
   ]},
   { day:1, ice:'빙판정리 (Track)', time:'09:05' },
   { n:6, day:1, time:'09:15', dist:'500M', grp:'WH', round:'준준결승', adv:'3조 (T2+2)', heats:[
-    ['강민지 인천예일고','유수민 천천고','노유송 화정고','김설아 정화여고','김현서 만덕고'],
-    ['정재희 반포고','성지유 신도고','원주은 신서고','장유리 평촌고'],
-    ['진초록 여의도여고','나환희 연수여고','이서희 화정고','임정원 인천논현고'],
+    ['강민지 인천예일고 45.653','유수민 천천고 45.774','노유송 화정고 45.878','김설아 정화여고 PEN(ST6)','김현서 만덕고 1:16.188'],
+    ['정재희 반포고 46.669','성지유 신도고 46.290','원주은 신서고 46.739','장유리 평촌고 46.905'],
+    ['진초록 여의도여고 46.421','나환희 연수여고 46.501','이서희 화정고 46.734','임정원 인천논현고 46.626'],
   ]},
   { n:7, day:1, time:'09:15', dist:'500M', grp:'M34', round:'준준결승', adv:'3조 (T2+2)', heats:[
     ['조준형 안양부안초','김경현 전북공공SC','오정민 부산대연초','이시안 광주상무초','이하준 인천일반'],
