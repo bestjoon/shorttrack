@@ -652,6 +652,9 @@
   .ev-star { color: #ffe066; font-size: 12px; margin-left: 4px; white-space: nowrap; }
   html[data-theme="light"] .ev-star { color: #c07a00; }
 
+  .up-empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 13px; font-weight: 700;
+    border: 1px dashed var(--border); border-radius: 12px; margin: 8px 0 16px; }
+
   /* Master control sheet */
   .master-block { margin-bottom: 18px; }
 
@@ -861,7 +864,7 @@
 // 다음 라운드 조편성이 나오면 숫자(예: 5)를 선수 배열로 바꿔 주세요.
 // UPDATED 값을 바꾸면 화면 하단 업데이트 시각이 바뀝니다.
 // ============================================================
-const UPDATED = '3일차 조편성 반영(#6 신규, #7 남중 1000M 준준결승 재편성) (2026-12-19 21:21)';
+const UPDATED = '3일차 조편성 반영(#6 신규, #7 남중 1000M 준준결승 재편성) (2026-12-19 21:21) · 예정 only 지난 일차 제외(20시 기준)';
 
 // 성남팀 선수 명단 (이름만 적으면 노란색 + \u2713 로 강조됩니다)
 const SEONGNAM_TEAM = new Set([
@@ -2013,15 +2016,16 @@ function renderMaster() {
 // ============================================================
 // FILTERS
 // ============================================================
-// 기본 선택: 오늘 날짜(한국시간)에 맞는 일차. 19시 이후엔 다음 일차, 대회 후엔 전체
+// 현재 일차 번호(한국시간, 매일 20시에 다음 일차로 넘어감): 12/18 20시 전 1 … 12/20 20시 이후 4(대회 종료)
+function curDayNo() {
+  const start = Date.UTC(2026, 11, 17, 15, 0, 0);            // 2026-12-18 00:00 KST
+  return Math.floor((Date.now() + 4 * 3600e3 - start) / 86400e3) + 1;   // +4시간 → 20시에 다음 날
+}
+// 기본 선택: 현재 일차. 대회 전엔 1일차, 대회 종료 후엔 전체
 function autoDayFilter() {
-  const k = new Date(Date.now() + 9 * 3600e3);              // KST
-  const ymd = k.toISOString().slice(0, 10), hh = k.getUTCHours();
-  const DAYMAP = { '2026-12-18': 1, '2026-12-19': 2, '2026-12-20': 3 };
-  if (ymd < '2026-12-18') return '1';
-  if (ymd > '2026-12-20') return 'all';
-  let d = DAYMAP[ymd];
-  if (hh >= 19 && d < 3) d += 1;
+  const d = curDayNo();
+  if (d < 1) return '1';
+  if (d > 3) return 'all';
   return String(d);
 }
 let dayFilter = autoDayFilter();
@@ -2075,7 +2079,7 @@ function applyFilters() {
     const ok = (dayFilter === 'all' || tg.dataset.day === dayFilter) &&
                (distFilter === 'all' || tg.dataset.dist === distFilter) &&
                (grpFilter === 'all' || tg.dataset.grp === grpFilter) &&
-               !(upcomingOnly && tg.dataset.done === '1') &&
+               !(upcomingOnly && (tg.dataset.done === '1' || +tg.dataset.day < curDayNo())) &&
                !(upcomingOnly && seongnamOnly && !tg.querySelector('.athlete-name.seongnam'));
     tg.classList.toggle('hidden', !ok);
   });
@@ -2095,6 +2099,13 @@ function applyFilters() {
     }
     el.classList.toggle('hidden', hide);
   });
+  let em = document.getElementById('upEmpty');
+  const none = upcomingOnly && !document.querySelector('#schedule .time-group:not(.hidden)');
+  if (none && !em) {
+    em = document.createElement('div'); em.id = 'upEmpty'; em.className = 'up-empty';
+    em.textContent = '\u23f3 남은 경기가 없습니다';
+    document.getElementById('schedule').prepend(em);
+  } else if (!none && em) em.remove();
 
   // 남는 경기가 없는 일차 블록은 통째로 숨김
   document.querySelectorAll('.day-block').forEach(sec => {
@@ -2190,7 +2201,7 @@ function handleSearch() {
 
 function goToAthlete(idx) {
   const r = athleteIndex[idx];
-  if (upcomingOnly) { const t = document.getElementById(r.eventUid); if (t && t.dataset.done === '1') setUpcomingOnly(false); }
+  if (upcomingOnly) { const t = document.getElementById(r.eventUid); if (t && (t.dataset.done === '1' || +t.dataset.day < curDayNo())) setUpcomingOnly(false); }
   closeSearch();
   clearHighlights();
   searchInput.value = r.name;
@@ -2283,7 +2294,7 @@ function schedDayHtml(d) {
   return h;
 }
 function openSchedPop() {
-  const ad = autoDayFilter();                       // 메인 화면과 같은 기준(19시 이후 다음 일차)
+  const ad = autoDayFilter();                       // 메인 화면과 같은 기준(20시 이후 다음 일차)
   let cur = ad === 'all' ? 1 : +ad;
   const pop = document.createElement('div');
   pop.className = 'sched-pop';
@@ -2325,7 +2336,7 @@ function goToEvent(uid, key) {
     document.querySelectorAll('#groupTabs .group-tab').forEach(b => b.classList.toggle('active', b.dataset.grp === 'all'));
     applyFilters();
   }
-  if (upcomingOnly && evEl.dataset.done === '1') setUpcomingOnly(false);
+  if (upcomingOnly && (evEl.dataset.done === '1' || +evEl.dataset.day < curDayNo())) setUpcomingOnly(false);
   if (seongnamOnly && !ev.heats.some(h => h.athletes.some(a => a.name && isSeongnam(a)))) {
     const btn = document.querySelector('.seongnam-btn');
     if (btn) toggleSeongnamOnly(btn);
