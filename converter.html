@@ -125,7 +125,7 @@
                 <li>선수 데이터가 포함된 엑셀 파일(.xlsx)을 선택하세요</li>
                 <li>데이터가 자동으로 파싱되어 JavaScript 형식으로 변환됩니다</li>
                 <li>변환된 <code>players_data.js</code> 파일을 다운로드하세요</li>
-                <li>다운로드한 파일을 <code>index.html</code>과 같은 폴더에 놓으세요</li>
+                <li>다운로드한 파일을 <code>history.html</code>과 같은 폴더에 놓으세요</li>
             </ol>
         </div>
 
@@ -482,7 +482,7 @@
             if (!parsedData) return;
             
             const jsContent = `// 선수 데이터 - 자동 생성된 파일
-// 이 파일은 index.html과 같은 폴더에 있어야 합니다.
+// 이 파일은 history.html과 같은 폴더에 있어야 합니다.
 // 생성 시간: ${new Date().toLocaleString('ko-KR')}
 
 const defaultPlayersData = ${JSON.stringify(parsedData, null, 2)};

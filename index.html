@@ -1,1262 +1,222 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>쇼트트랙 기록 History</title>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <!-- 선수 데이터 파일 로드 -->
-    <script src="players_data.js"></script>
-    <style>
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            margin: 0;
-            padding: 0;
-        }
-        .glass-effect {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 4px 16px 0 rgba(31, 38, 135, 0.25);
-        }
-        .record-card {
-            transition: all 0.2s ease;
-        }
-        .record-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-        }
-        .badge {
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-        .event-tab {
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .event-tab:hover {
-            background-color: rgba(102, 126, 234, 0.1);
-        }
-        .event-tab.active {
-            background-color: rgba(102, 126, 234, 0.2);
-            border-bottom: 2px solid #667eea;
-        }
-        .upload-area {
-            border: 2px dashed #667eea;
-            transition: all 0.2s ease;
-        }
-        .upload-area:hover {
-            border-color: #764ba2;
-            background-color: rgba(102, 126, 234, 0.05);
-        }
-        .upload-area.dragover {
-            border-color: #764ba2;
-            background-color: rgba(102, 126, 234, 0.1);
-        }
-        
-        /* 모바일 최적화 */
-        @media (max-width: 768px) {
-            body {
-                font-size: 14px;
-            }
-            .glass-effect {
-                box-shadow: 0 2px 8px 0 rgba(31, 38, 135, 0.2);
-                padding: 1rem !important;
-            }
-            table {
-                font-size: 12px;
-            }
-            .mobile-compact td, .mobile-compact th {
-                padding: 6px 4px !important;
-            }
-            .mobile-hidden {
-                display: none;
-            }
-            .mobile-text-sm {
-                font-size: 11px;
-            }
-            .mobile-text-xs {
-                font-size: 10px;
-            }
-            /* 모바일에서 버튼 여백 최소화 */
-            .mobile-btn-container {
-                gap: 0.4rem !important;
-            }
-        }
-        
-        /* 스크롤바 스타일링 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.1);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(102, 126, 234, 0.5);
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(102, 126, 234, 0.7);
-        }
-        
-        /* 로딩 스피너 */
-        .loader {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 20px auto;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>성남팀 쇼트트랙 경기 기록 포털</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #07121f; --card: #0d1d30; --card2: #0d2238; --line: #1a3250; --line2: #1f3a55;
+    --text: #e0eefa; --strong: #ffffff; --muted: #9fb6cc; --faint: #6f879e;
+    --accent: #00c9ff; --on-accent: #04121f; --sn: #ffd166; --live: #ff5d73;
+    --chip-done-bg: #16324d; --chip-done: #8fc7ee;
+  }
+  html[data-theme="light"] {
+    --bg: #eef5fb; --card: #ffffff; --card2: #ffffff; --line: #d3e2ef; --line2: #c6d8e8;
+    --text: #1c3347; --strong: #0b2236; --muted: #4f6a82; --faint: #6b8299;
+    --accent: #0a8fc7; --on-accent: #ffffff; --sn: #b7791f; --live: #d6344d;
+    --chip-done-bg: #e3eef8; --chip-done: #2d6a96;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 18px 56px; display: flex; flex-direction: column; gap: 26px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--accent); }
+  h1 { margin: 6px 0 4px; font-size: clamp(28px, 5vw, 40px); font-weight: 900; letter-spacing: -1px; color: var(--strong); }
+  .sub { font-size: 15px; color: var(--muted); }
+  .theme-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card);
+    color: var(--accent); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+  .hero { background: var(--card2); border: 1px solid var(--accent); border-radius: 20px; padding: 26px;
+    display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+  .hero-main { flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+  .hero-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .hero-name { font-size: clamp(20px, 3.4vw, 26px); font-weight: 900; color: var(--strong); line-height: 1.3; }
+  .hero-info { font-size: 15px; color: var(--muted); }
+  .hero-sn { font-size: 14px; color: var(--sn); font-weight: 700; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { padding: 14px 22px; border-radius: 12px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; min-height: 44px; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+
+  .chip { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .chip.soon { background: var(--sn); color: #2a1d00; }
+  .chip.live { background: var(--live); color: #fff; }
+  .chip.done { background: var(--chip-done-bg); color: var(--chip-done); }
+  .kind { font-size: 12px; color: var(--muted); }
+
+  .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--strong); }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fbtn { padding: 8px 14px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line2); background: transparent;
+    color: var(--muted); font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  .fbtn.on { border-color: var(--accent); color: var(--accent); background: rgba(0, 201, 255, 0.12); }
+  .sep { width: 1px; background: var(--line2); margin: 4px 4px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 9px; transition: border-color .15s, transform .15s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-date { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .card-name { font-size: 17px; font-weight: 800; color: var(--strong); line-height: 1.4; }
+  .card-venue { font-size: 13px; color: var(--muted); }
+  .card-foot { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+  .medals { color: var(--sn); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .medals .none { color: var(--faint); font-weight: 600; }
+  .go { margin-left: auto; color: var(--accent); font-weight: 800; white-space: nowrap; }
+  .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed var(--line2); border-radius: 16px; }
+
+  footer { font-size: 12px; color: var(--faint); border-top: 1px solid var(--line); padding-top: 16px; line-height: 1.7; }
+  footer a { color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+</style>
 </head>
 <body>
-    <div id="root"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">SEONGNAM SHORT TRACK</div>
+      <h1>성남팀 경기 기록 포털</h1>
+      <div class="sub">대회별 일정 · 조편성 · 실시간 결과를 한곳에서</div>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="밝은 화면 / 어두운 화면 전환"></button>
+  </header>
 
-    <script type="text/babel">
-        const { useState, useEffect } = React;
+  <section class="hero" id="hero" aria-label="다가오는 대회"></section>
 
-        function parseTime2000M(timeStr) {
-            // 2000M 기록에서 포인트 제거하고 시간만 추출
-            // 예: "(15)03:53.692" -> "03:53.692"
-            if (!timeStr) return null;
-            
-            const cleanedStr = String(timeStr).replace(/^\(\d+\)/, '');
-            return cleanedStr;
-        }
+  <section aria-label="대회 목록" style="display:flex;flex-direction:column;gap:14px">
+    <div class="list-head">
+      <h2>대회 기록</h2>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
 
-        function parseSheetData(jsonData) {
-            // 선수 정보 파싱 (행 2-5)
-            const playerInfo = {
-                '이름': jsonData[2]?.[1] || '',
-                '성별': jsonData[2]?.[3] || '',
-                '출생년도': jsonData[3]?.[1] || '',
-                '종별': jsonData[3]?.[3] || '',
-                '소속팀': jsonData[4]?.[1] || '',
-                '시도': jsonData[4]?.[3] || '',
-                '최종등록년도': jsonData[5]?.[1] || '',
-                '등록구분': jsonData[5]?.[3] || ''
-            };
+  <footer>
+    메달: 각 대회 페이지의 개인 종목 결승(Final A) 1~3위 중 성남팀 선수 수 (계주 제외).<br>
+    지난 기록 모음은 <a href="history.html">기록 History</a> 에서 볼 수 있습니다.
+  </footer>
+</div>
 
-            // 대회 기록 파싱 (행 10부터 시작)
-            const competitions = [];
-            let currentComp = null;
-            let records = [];
+<script>
+// ============================================================
+// 대회 목록 — 새 대회는 맨 위에 한 줄 추가 (start/end: YYYY-MM-DD, 한국 날짜)
+//   kind: '전국대회' | '도대표 선발' | '꿈나무'
+//   medals: [금, 은, 동] (대회 종료 후 집계, 계주 제외) / 집계 전이면 null
+//   seongnam: 다가오는 대회 카드에 표시할 성남팀 출전 안내 (선택)
+// ============================================================
+const UPDATED = '2026-12-21';
+const TOURNAMENTS = [
+  { name: '제108회 전국동계체육대회 쇼트트랙 경기도대표 선발대회', kind: '도대표 선발',
+    start: '2026-12-26', end: '2026-12-27', venue: '성남 탄천실내빙상장', url: '26_winter.html',
+    medals: null, seongnam: '성남팀 25명 출전' },
+  { name: '제42회 회장배 전국남녀 쇼트트랙 스피드스케이팅 대회', kind: '전국대회',
+    start: '2026-12-18', end: '2026-12-20', venue: '청주실내빙상장', url: '26_hjb.html', medals: [12, 5, 7] },
+  { name: '제5회 국무총리배 전국남녀 쇼트트랙스피드스케이팅 대회', kind: '전국대회',
+    start: '2026-10-30', end: '2026-11-01', venue: '춘천의암빙상장', url: '5th_kookchong.html', medals: [11, 7, 6] },
+  { name: '제29회 전국남녀 쇼트트랙스피드스케이팅 꿈나무 선수권대회', kind: '꿈나무',
+    start: '2026-09-19', end: '2026-09-20', venue: '전주 화산체육관빙상장', url: 'dream_29_national_2026.html', medals: [1, 1, 3] },
+  { name: '제29회 전국남녀 쇼트트랙 꿈나무선수권 경기도대표 선발대회', kind: '도대표 선발',
+    start: '2026-08-15', end: '2026-08-15', venue: '성남 탄천실내빙상장', url: 'dream_29_kk.html', medals: [3, 2, 4] },
+  { name: '제42회 교보생명컵 꿈나무 체육대회 (쇼트트랙)', kind: '꿈나무',
+    start: '2026-07-23', end: '2026-07-24', venue: '고양어울림빙상장', url: 'kyobo42_schedule.html', medals: [3, 2, 2] },
+  { name: '제40회 전국남녀 종별종합 쇼트트랙 스피드스케이팅 선수권대회', kind: '전국대회',
+    start: '2026-03-20', end: '2026-03-22', venue: '탄천종합운동장', url: 'shorttrack_schedule.html', medals: [4, 7, 8] },
+];
 
-            for (let i = 10; i < jsonData.length; i++) {
-                const row = jsonData[i];
-                if (!row || row.length === 0) continue;
-                
-                // 첫 번째 컬럼의 값을 정규화 (문자열화, 공백 제거)
-                const firstCol = row[0];
-                const secondCol = row[1];
-                
-                // 첫 번째 컬럼이 날짜(8자리 숫자) 형식인지 확인
-                const isDateFormat = firstCol && String(firstCol).match(/^\d{8}$/);
-                
-                // 대회명 행 (첫 번째 컬럼에만 값이 있고 두 번째 컬럼이 없는 경우)
-                if (firstCol && !secondCol && !isDateFormat) {
-                    if (currentComp && records.length > 0) {
-                        competitions.push({
-                            name: currentComp,
-                            records: records
-                        });
-                    }
-                    currentComp = String(firstCol).trim();
-                    records = [];
-                }
-                // 기록 행 (일자가 8자리 숫자인 경우)
-                else if (isDateFormat) {
-                    const dateNum = parseInt(String(firstCol));
-                    if (dateNum > 20000000) {
-                        const record = {
-                            '일자': String(firstCol),
-                            '종별': row[1] ? String(row[1]).trim() : '',
-                            '세부종목': row[2] ? String(row[2]).trim() : '',
-                            '라운드': row[3] ? String(row[3]).trim() : '',
-                            '소속': row[4] ? String(row[4]).trim() : '',
-                            '기록': row[5] ? String(row[5]).trim() : '',
-                            '순위': row[6] !== undefined && row[6] !== null && row[6] !== '' ? parseInt(row[6]) : ''
-                        };
-                        records.push(record);
-                    }
-                }
-            }
+// ── 날짜·상태 (한국시간 기준) ────────────────────────────────
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const kstToday = () => {
+  const d = new Date(Date.now() + 9 * 3600e3);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+};
+const dayVal = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const fmt = s => { const d = new Date(dayVal(s)); return `${d.getUTCMonth() + 1}.${d.getUTCDate()}(${WD[d.getUTCDay()]})`; };
+const range = t => {
+  const y = t.start.slice(0, 4);
+  return t.start === t.end ? `${y}.${fmt(t.start)}` : `${y}.${fmt(t.start)} ~ ${fmt(t.end)}`;
+};
+function statusOf(t) {
+  const today = kstToday(), s = dayVal(t.start), e = dayVal(t.end);
+  if (today < s) return { key: 'soon', label: `D-${Math.round((s - today) / 864e5)}` };
+  if (today <= e) return { key: 'live', label: 'LIVE · 진행 중' };
+  return { key: 'done', label: '종료' };
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const medalHtml = m => m
+  ? `\u{1F947}${m[0]} &nbsp;\u{1F948}${m[1]} &nbsp;\u{1F949}${m[2]}`
+  : '<span class="none">메달 집계 전</span>';
 
-            // 마지막 대회 추가
-            if (currentComp && records.length > 0) {
-                competitions.push({
-                    name: currentComp,
-                    records: records
-                });
-            }
+// ── 히어로: 진행 중 → 가장 가까운 예정 → 가장 최근 종료 ──────────
+function renderHero() {
+  const withSt = TOURNAMENTS.map(t => ({ t, st: statusOf(t) }));
+  const pick = withSt.find(x => x.st.key === 'live')
+    || withSt.filter(x => x.st.key === 'soon').sort((a, b) => dayVal(a.t.start) - dayVal(b.t.start))[0]
+    || withSt.sort((a, b) => dayVal(b.t.end) - dayVal(a.t.end))[0];
+  const { t, st } = pick;
+  const title = st.key === 'live' ? '진행 중인 대회' : (st.key === 'soon' ? '다가오는 대회' : '최근 대회');
+  document.getElementById('hero').innerHTML = `
+    <div class="hero-main">
+      <div class="hero-top"><span class="chip ${st.key}">${st.key === 'soon' ? st.label + ' · ' : ''}${st.key === 'done' ? '종료' : (st.key === 'live' ? st.label : title)}</span>
+        <span class="kind">${esc(t.kind)}</span></div>
+      <div class="hero-name">${esc(t.name)}</div>
+      <div class="hero-info">${range(t)} · ${esc(t.venue)}</div>
+      ${st.key === 'done' ? `<div class="hero-sn">성남팀 ${medalHtml(t.medals)}</div>` : (t.seongnam ? `<div class="hero-sn">\u2605 ${esc(t.seongnam)}</div>` : '')}
+    </div>
+    <div class="hero-actions"><a class="btn primary" href="${esc(t.url)}">경기 기록 보기</a></div>`;
+}
 
-            // 연도별 최고 기록 계산
-            const yearlyBest = {};
-            const allEvents = new Set();
+// ── 목록 + 필터 ─────────────────────────────────────────────
+let kindF = '전체', yearF = '전체';
+function renderFilters() {
+  const kinds = ['전체', '전국대회', '도대표 선발', '꿈나무'];
+  const years = ['전체', ...[...new Set(TOURNAMENTS.map(t => t.start.slice(0, 4)))].sort().reverse()];
+  const btn = (v, cur, grp) => `<button class="fbtn${v === cur ? ' on' : ''}" data-g="${grp}" data-v="${esc(v)}">${esc(v === '전체' && grp === 'y' ? '전체 연도' : v)}</button>`;
+  const f = document.getElementById('filters');
+  f.innerHTML = kinds.map(k => btn(k, kindF, 'k')).join('') +
+    (years.length > 2 ? '<span class="sep" aria-hidden="true"></span>' + years.map(y => btn(y, yearF, 'y')).join('') : '');
+  f.querySelectorAll('.fbtn').forEach(b => b.onclick = () => {
+    if (b.dataset.g === 'k') kindF = b.dataset.v; else yearF = b.dataset.v;
+    renderFilters(); renderGrid();
+  });
+}
+function renderGrid() {
+  const list = TOURNAMENTS
+    .filter(t => (kindF === '전체' || t.kind === kindF) && (yearF === '전체' || t.start.startsWith(yearF)))
+    .sort((a, b) => dayVal(b.start) - dayVal(a.start));
+  document.getElementById('grid').innerHTML = list.length ? list.map(t => {
+    const st = statusOf(t);
+    return `<a class="card" href="${esc(t.url)}">
+      <div class="card-top"><span class="chip ${st.key}">${st.label}</span><span class="kind">${esc(t.kind)}</span>
+        <span class="card-date">${range(t)}</span></div>
+      <div class="card-name">${esc(t.name)}</div>
+      <div class="card-venue">${esc(t.venue)}</div>
+      <div class="card-foot"><span class="medals">${st.key === 'done' ? medalHtml(t.medals) : (t.seongnam ? '\u2605 ' + esc(t.seongnam) : '')}</span>
+        <span class="go">기록 보기 \u203a</span></div>
+    </a>`;
+  }).join('') : '<div class="empty">해당하는 대회가 없습니다</div>';
+}
 
-            const timeToSeconds = (timeStr) => {
-                if (!timeStr || timeStr === '-' || timeStr === '') return null;
-                
-                // 2000M 포인트 제거: "(15)03:53.692" -> "03:53.692"
-                const cleanedStr = parseTime2000M(timeStr).trim();
-                
-                // 다양한 시간 형식 처리
-                // 형식 1: "00:01:23.456" 또는 "00:01:23.456000"
-                let match = cleanedStr.match(/(\d{1,2}):(\d{2}):(\d{2})\.?(\d*)/);
-                if (match) {
-                    const hours = parseInt(match[1]) || 0;
-                    const minutes = parseInt(match[2]) || 0;
-                    const seconds = parseInt(match[3]) || 0;
-                    const millisStr = match[4] || '0';
-                    const milliseconds = parseInt(millisStr.substring(0, 3).padEnd(3, '0'));
-                    return hours * 3600 + minutes * 60 + seconds + milliseconds / 1000;
-                }
-                
-                // 형식 2: "01:23.456" (분:초.밀리초)
-                match = cleanedStr.match(/^(\d{1,2}):(\d{2})\.(\d+)$/);
-                if (match) {
-                    const minutes = parseInt(match[1]) || 0;
-                    const seconds = parseInt(match[2]) || 0;
-                    const millisStr = match[3] || '0';
-                    const milliseconds = parseInt(millisStr.substring(0, 3).padEnd(3, '0'));
-                    return minutes * 60 + seconds + milliseconds / 1000;
-                }
-                
-                // 형식 3: "23.456" (초.밀리초)
-                match = cleanedStr.match(/^(\d{1,2})\.(\d+)$/);
-                if (match) {
-                    const seconds = parseInt(match[1]) || 0;
-                    const millisStr = match[2] || '0';
-                    const milliseconds = parseInt(millisStr.substring(0, 3).padEnd(3, '0'));
-                    return seconds + milliseconds / 1000;
-                }
-                
-                return null;
-            };
+// ── 테마 (다른 대회 페이지와 같은 저장값 사용) ─────────────────
+const SUN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeBtn').innerHTML = t === 'light' ? SUN : MOON;
+  try { localStorage.setItem('hjb-theme', t); } catch (e) {}
+}
+let saved = 'dark';
+try { saved = localStorage.getItem('hjb-theme') || 'dark'; } catch (e) {}
+setTheme(saved);
+document.getElementById('themeBtn').onclick = () =>
+  setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 
-            competitions.forEach(comp => {
-                comp.records.forEach(record => {
-                    const dateStr = record['일자'];
-                    if (dateStr && dateStr.length >= 8) {
-                        const year = dateStr.substring(0, 4);
-                        const event = String(record['세부종목']).toUpperCase();
-                        const timeSeconds = timeToSeconds(record['기록']);
-                        
-                        if (timeSeconds) {
-                            allEvents.add(event);
-                            
-                            if (!yearlyBest[year]) {
-                                yearlyBest[year] = {};
-                            }
-                            
-                            if (!yearlyBest[year][event] || timeSeconds < yearlyBest[year][event].time) {
-                                yearlyBest[year][event] = {
-                                    time: timeSeconds,
-                                    time_str: record['기록'],
-                                    competition: comp.name,
-                                    date: dateStr,
-                                    rank: record['순위']
-                                };
-                            }
-                        }
-                    }
-                });
-            });
-
-            return {
-                player_info: playerInfo,
-                yearly_best: yearlyBest,
-                competitions: competitions,
-                events: Array.from(allEvents).sort()
-            };
-        }
-
-        function parseExcelFile(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    try {
-                        const data = new Uint8Array(e.target.result);
-                        const workbook = XLSX.read(data, { type: 'array' });
-                        
-                        console.log('Sheet names:', workbook.SheetNames);
-                        
-                        const allPlayers = {};
-                        
-                        // 모든 시트 읽기
-                        workbook.SheetNames.forEach(sheetName => {
-                            const worksheet = workbook.Sheets[sheetName];
-                            
-                            // 셀을 직접 읽어서 포맷 유지
-                            const range = XLSX.utils.decode_range(worksheet['!ref']);
-                            const jsonData = [];
-                            
-                            for (let R = range.s.r; R <= range.e.r; ++R) {
-                                const row = [];
-                                for (let C = range.s.c; C <= range.e.c; ++C) {
-                                    const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-                                    const cell = worksheet[cellAddress];
-                                    
-                                    if (cell && cell.v !== undefined) {
-                                        // 기록 컬럼(5번 컬럼) 특별 처리
-                                        if (C === 5) {
-                                            if (typeof cell.v === 'string') {
-                                                // 문자열인 경우 (2000M 포인트 기록 등)
-                                                row[C] = cell.v;
-                                            } else if (typeof cell.v === 'number' && cell.v < 1) {
-                                                // Excel의 시간 값 (하루의 비율로 저장됨)
-                                                const totalSeconds = cell.v * 86400;
-                                                const hours = Math.floor(totalSeconds / 3600);
-                                                const minutes = Math.floor((totalSeconds % 3600) / 60);
-                                                const seconds = Math.floor(totalSeconds % 60);
-                                                const milliseconds = Math.round((totalSeconds % 1) * 1000);
-                                                
-                                                // 시간 문자열 생성
-                                                row[C] = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}000`;
-                                            } else if (cell.w && cell.w.includes(':')) {
-                                                // 이미 시간 형식으로 포맷된 경우
-                                                row[C] = cell.w;
-                                            } else if (cell.w && /^\d+\.\d+$/.test(cell.w)) {
-                                                // "0138.6" 같은 형식 처리
-                                                const parts = cell.w.match(/^(\d+)(\d{2})\.(\d+)$/);
-                                                if (parts) {
-                                                    const minutes = parseInt(parts[1]);
-                                                    const seconds = parseInt(parts[2]);
-                                                    const decimal = parts[3];
-                                                    row[C] = `00:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${decimal.padEnd(3, '0')}000`;
-                                                } else {
-                                                    // 일반적인 초.밀리초 형식
-                                                    const totalSeconds = parseFloat(cell.w);
-                                                    const minutes = Math.floor(totalSeconds / 60);
-                                                    const seconds = Math.floor(totalSeconds % 60);
-                                                    const milliseconds = Math.round((totalSeconds % 1) * 1000);
-                                                    row[C] = `00:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}000`;
-                                                }
-                                            } else {
-                                                row[C] = cell.w || cell.v;
-                                            }
-                                        } else {
-                                            // 다른 컬럼들 - 값을 그대로 사용
-                                            row[C] = cell.w !== undefined ? cell.w : cell.v;
-                                        }
-                                    } else {
-                                        row[C] = null;
-                                    }
-                                }
-                                jsonData.push(row);
-                            }
-                            
-                            console.log('Sheet data sample:', jsonData.slice(0, 15));
-                            
-                            const parsedData = parseSheetData(jsonData);
-                            parsedData.sheetName = sheetName;
-                            
-                            // 이름이 있는 경우만 추가
-                            const playerName = parsedData.player_info['이름'];
-                            if (playerName && String(playerName).trim()) {
-                                allPlayers[String(playerName).trim()] = parsedData;
-                                console.log('Added player:', playerName, parsedData);
-                            } else {
-                                console.warn('No player name found in sheet:', sheetName);
-                            }
-                        });
-                        
-                        if (Object.keys(allPlayers).length === 0) {
-                            reject(new Error('엑셀 파일에서 선수 데이터를 찾을 수 없습니다. 파일 형식을 확인해주세요.'));
-                        } else {
-                            resolve(allPlayers);
-                        }
-                    } catch (error) {
-                        console.error('Error parsing Excel:', error);
-                        reject(new Error(`파일 처리 중 오류: ${error.message}`));
-                    }
-                };
-                reader.onerror = () => {
-                    reject(new Error('파일 읽기 실패'));
-                };
-                reader.readAsArrayBuffer(file);
-            });
-        }
-
-        function App() {
-            const [playersData, setPlayersData] = useState(null);
-            const [selectedPlayer, setSelectedPlayer] = useState(null);
-            const [selectedEvent, setSelectedEvent] = useState('ALL');
-            const [selectedYear, setSelectedYear] = useState('ALL');
-            const [selectedRegion, setSelectedRegion] = useState('ALL');
-            const [selectedBirthYears, setSelectedBirthYears] = useState([]); // 배열로 변경 (복수 선택)
-            const [selectedGender, setSelectedGender] = useState('여'); // 기본값을 "여"로 설정
-            const [loading, setLoading] = useState(true);
-            const [uploadStatus, setUploadStatus] = useState('');
-            const [dragOver, setDragOver] = useState(false);
-            const [dataSource, setDataSource] = useState('default'); // 'default' or 'uploaded'
-            const [originalDefaultData, setOriginalDefaultData] = useState(null);
-            const [showAllRounds, setShowAllRounds] = useState(false); // 전체 라운드 표시 여부
-
-            // 초기 데이터 로드
-            useEffect(() => {
-                function loadDefaultData() {
-                    // 전역 변수에서 데이터 확인
-                    if (typeof defaultPlayersData !== 'undefined') {
-                        setOriginalDefaultData(defaultPlayersData);
-                        setPlayersData(defaultPlayersData);
-                        
-                        // 첫 번째 선수 자동 선택
-                        const firstPlayer = Object.keys(defaultPlayersData)[0];
-                        if (firstPlayer) {
-                            setSelectedPlayer(firstPlayer);
-                        }
-                        setDataSource('default');
-                        setLoading(false);
-                        setUploadStatus('');
-                    } else {
-                        // 데이터가 아직 로드되지 않은 경우 이벤트 리스너 추가
-                        const handleDataLoaded = () => {
-                            if (typeof defaultPlayersData !== 'undefined') {
-                                setOriginalDefaultData(defaultPlayersData);
-                                setPlayersData(defaultPlayersData);
-                                
-                                const firstPlayer = Object.keys(defaultPlayersData)[0];
-                                if (firstPlayer) {
-                                    setSelectedPlayer(firstPlayer);
-                                }
-                                setDataSource('default');
-                                setLoading(false);
-                                setUploadStatus('');
-                            }
-                        };
-                        
-                        window.addEventListener('playersDataLoaded', handleDataLoaded);
-                        
-                        // 3초 후에도 데이터가 없으면 에러 메시지 표시
-                        setTimeout(() => {
-                            if (loading) {
-                                setUploadStatus('기본 데이터 파일(players_data.js)을 찾을 수 없습니다. 엑셀 파일을 업로드해주세요.');
-                                setLoading(false);
-                            }
-                        }, 3000);
-                        
-                        return () => {
-                            window.removeEventListener('playersDataLoaded', handleDataLoaded);
-                        };
-                    }
-                }
-                
-                loadDefaultData();
-            }, []);
-
-            const handleFileInput = async (e) => {
-                const file = e.target.files[0];
-                if (file) {
-                    await handleFile(file);
-                }
-            };
-
-            const handleFile = async (file) => {
-                if (!file.name.match(/\.(xlsx|xls)$/)) {
-                    setUploadStatus('엑셀 파일(.xlsx, .xls)만 업로드 가능합니다.');
-                    return;
-                }
-
-                setLoading(true);
-                setUploadStatus('파일 처리 중...');
-                
-                try {
-                    const parsedData = await parseExcelFile(file);
-                    setPlayersData(parsedData);
-                    setDataSource('uploaded');
-                    
-                    const firstPlayer = Object.keys(parsedData)[0];
-                    if (firstPlayer) {
-                        setSelectedPlayer(firstPlayer);
-                    }
-                    
-                    setUploadStatus(`${Object.keys(parsedData).length}명의 선수 데이터를 성공적으로 로드했습니다.`);
-                } catch (error) {
-                    console.error('File processing error:', error);
-                    setUploadStatus('파일 처리 중 오류가 발생했습니다.');
-                } finally {
-                    setLoading(false);
-                }
-            };
-
-            const handleDragOver = (e) => {
-                e.preventDefault();
-                setDragOver(true);
-            };
-
-            const handleDragLeave = (e) => {
-                e.preventDefault();
-                setDragOver(false);
-            };
-
-            const handleDrop = async (e) => {
-                e.preventDefault();
-                setDragOver(false);
-                
-                const file = e.dataTransfer.files[0];
-                if (file) {
-                    await handleFile(file);
-                }
-            };
-
-            const handleResetToDefault = () => {
-                if (originalDefaultData) {
-                    setPlayersData(originalDefaultData);
-                    setDataSource('default');
-                    const firstPlayer = Object.keys(originalDefaultData)[0];
-                    if (firstPlayer) {
-                        setSelectedPlayer(firstPlayer);
-                    }
-                    setUploadStatus('기본 데이터로 초기화되었습니다.');
-                }
-            };
-
-            const formatTime = (seconds) => {
-                if (!seconds) return '-';
-                const mins = Math.floor(seconds / 60);
-                const secs = seconds % 60;
-                return `${mins}:${secs.toFixed(3).padStart(6, '0')}`;
-            };
-
-            const formatRecordTime = (timeStr) => {
-                if (!timeStr || timeStr === '-' || timeStr === '') return '-';
-                
-                // 2000M 포인트 제거: "(15)03:53.692" -> "03:53.692"
-                const cleanedStr = parseTime2000M(timeStr).trim();
-                
-                // 시간:분:초.밀리초 형식
-                let match = cleanedStr.match(/(\d{1,2}):(\d{2}):(\d{2})\.?(\d*)/);
-                if (match) {
-                    const hours = parseInt(match[1]) || 0;
-                    const minutes = parseInt(match[2]) || 0;
-                    const seconds = parseInt(match[3]) || 0;
-                    const millisStr = match[4] || '0';
-                    const millis = millisStr.substring(0, 3).padEnd(3, '0');
-                    
-                    // 시간과 분이 0인 경우 생략
-                    if (hours === 0 && minutes === 0) {
-                        return `${seconds}.${millis}`;
-                    } else if (hours === 0) {
-                        return `${minutes}:${String(seconds).padStart(2, '0')}.${millis}`;
-                    } else {
-                        return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${millis}`;
-                    }
-                }
-                
-                // 분:초.밀리초 형식
-                match = cleanedStr.match(/^(\d{1,2}):(\d{2})\.(\d+)$/);
-                if (match) {
-                    const minutes = parseInt(match[1]) || 0;
-                    const seconds = parseInt(match[2]) || 0;
-                    const millisStr = match[3] || '0';
-                    const millis = millisStr.substring(0, 3).padEnd(3, '0');
-                    
-                    if (minutes === 0) {
-                        return `${seconds}.${millis}`;
-                    }
-                    return `${minutes}:${String(seconds).padStart(2, '0')}.${millis}`;
-                }
-                
-                // 초.밀리초 형식
-                match = cleanedStr.match(/^(\d{1,2})\.(\d+)$/);
-                if (match) {
-                    const seconds = parseInt(match[1]) || 0;
-                    const millisStr = match[2] || '0';
-                    const millis = millisStr.substring(0, 3).padEnd(3, '0');
-                    return `${seconds}.${millis}`;
-                }
-                
-                return timeStr;
-            };
-
-            const formatDate = (dateStr) => {
-                if (!dateStr) return '-';
-                if (dateStr.length === 8) {
-                    return `${dateStr.substring(0, 4)}.${dateStr.substring(4, 6)}.${dateStr.substring(6, 8)}`;
-                }
-                return dateStr;
-            };
-
-            // 라운드 진행 순서 정의 (문자열 시작 기준)
-            const getRoundOrder = (roundStr) => {
-                if (!roundStr) return -1;
-                
-                roundStr = String(roundStr).trim();
-                
-                // 시작 문자열 기준으로 판단
-                if (roundStr.startsWith('예선')) return 0;
-                if (roundStr.startsWith('준준결승')) return 1;
-                if (roundStr.startsWith('준결승')) return 2;
-                if (roundStr.startsWith('결승B')) return 3;
-                if (roundStr.startsWith('결승')) return 4;
-                
-                return -1;
-            };
-
-            // 라운드 정렬 함수
-            const compareRounds = (a, b) => {
-                return getRoundOrder(a) - getRoundOrder(b);
-            };
-
-            // 종목 순서 정의 (500M, 1000M, 1500M, 2000M)
-            const getEventOrder = (eventStr) => {
-                const eventMap = {
-                    '500M': 0,
-                    '1000M': 1,
-                    '1500M': 2,
-                    '2000M': 3
-                };
-                return eventMap[eventStr] !== undefined ? eventMap[eventStr] : 999;
-            };
-
-            // 종목 정렬 함수
-            const compareEvents = (a, b) => {
-                return getEventOrder(a) - getEventOrder(b);
-            };
-
-            // 출생년도별 색상 맵 - 밝은 색상으로 변경 (학년별)
-            // 2024년 현재 기준: 2010년생=고3, 2011년생=고2, 2012년생=고1, 2013년생=중3, 2014년생=중2, 2015년생=중1 등
-            const getBirthYearColor = (birthYear) => {
-                const colorMap = {
-                    '2010': 'bg-red-100 text-red-800 border-red-300',      // 고3
-                    '2011': 'bg-orange-100 text-orange-800 border-orange-300',  // 고2
-                    '2012': 'bg-yellow-100 text-yellow-800 border-yellow-300',  // 고1
-                    '2013': 'bg-green-100 text-green-800 border-green-300',     // 중3
-                    '2014': 'bg-blue-100 text-blue-800 border-blue-300',        // 중2
-                    '2015': 'bg-indigo-100 text-indigo-800 border-indigo-300',  // 중1
-                    '2016': 'bg-purple-100 text-purple-800 border-purple-300',  // 초6
-                    '2017': 'bg-pink-100 text-pink-800 border-pink-300',        // 초5
-                    '2018': 'bg-cyan-100 text-cyan-800 border-cyan-300',        // 초4
-                    '2019': 'bg-teal-100 text-teal-800 border-teal-300',        // 초3
-                    '2020': 'bg-lime-100 text-lime-800 border-lime-300',        // 초2
-                    '2021': 'bg-emerald-100 text-emerald-800 border-emerald-300', // 초1
-                    '2022': 'bg-sky-100 text-sky-800 border-sky-300',           // 취학전
-                    '2023': 'bg-violet-100 text-violet-800 border-violet-300',  // 미취학
-                    '2024': 'bg-rose-100 text-rose-800 border-rose-300'        // 미취학
-                };
-                return colorMap[String(birthYear)] || 'bg-gray-100 text-gray-800 border-gray-300';
-            };
-
-            const calculateImprovement = (currentTime, previousTime) => {
-                if (!currentTime || !previousTime) return null;
-                const diff = previousTime - currentTime;
-                return diff > 0 ? `▼ ${diff.toFixed(3)}s` : null;
-            };
-
-            const getEventStats = (playerData, event) => {
-                const times = [];
-                Object.entries(playerData.yearly_best || {}).forEach(([year, events]) => {
-                    if (events[event]) {
-                        times.push({
-                            year,
-                            time: events[event].time,
-                            rank: events[event].rank
-                        });
-                    }
-                });
-                
-                if (times.length === 0) return null;
-                
-                times.sort((a, b) => a.time - b.time);
-                const best = times[0];
-                const latest = times[times.length - 1];
-                const average = times.reduce((acc, t) => acc + t.time, 0) / times.length;
-                
-                return {
-                    best: best.time,
-                    bestYear: best.year,
-                    latest: latest.time,
-                    latestYear: latest.year,
-                    average,
-                    count: times.length
-                };
-            };
-
-            // 지역, 성별 및 출생년도 목록 추출
-            const availableRegions = playersData ? 
-                [...new Set(Object.values(playersData).map(p => p.player_info['시도']).filter(Boolean))].sort() : [];
-            const availableGenders = playersData ? 
-                [...new Set(Object.values(playersData).map(p => p.player_info['성별']).filter(Boolean))].sort() : [];
-            const availableBirthYears = playersData ? 
-                [...new Set(Object.values(playersData).map(p => p.player_info['출생년도']).filter(Boolean))].sort() : [];
-
-            // 성별 기본값 설정: "여"가 있으면 "여", 없으면 "전체"
-            useEffect(() => {
-                if (playersData && availableGenders.length > 0) {
-                    if (availableGenders.includes('여')) {
-                        setSelectedGender('여');
-                    } else {
-                        setSelectedGender('ALL');
-                    }
-                }
-            }, [playersData]);
-
-            // 필터링된 선수 목록
-            const filteredPlayers = playersData ? 
-                Object.keys(playersData).filter(name => {
-                    const player = playersData[name];
-                    const regionMatch = selectedRegion === 'ALL' || player.player_info['시도'] === selectedRegion;
-                    const genderMatch = selectedGender === 'ALL' || player.player_info['성별'] === selectedGender;
-                    // 출생년도: 배열이 비어있으면 모두 선택, 값이 있으면 배열에 포함된 것만 선택
-                    const birthYearMatch = selectedBirthYears.length === 0 || selectedBirthYears.includes(player.player_info['출생년도']);
-                    return regionMatch && genderMatch && birthYearMatch;
-                }) : [];
-
-            const currentPlayerData = playersData && selectedPlayer ? playersData[selectedPlayer] : null;
-            const availableYears = currentPlayerData ? 
-                [...new Set(Object.keys(currentPlayerData.yearly_best || {}))].sort((a, b) => b - a) : [];
-            const availableEvents = currentPlayerData ? 
-                (currentPlayerData.events || []) : [];
-
-            // 필터링된 연도 목록
-            const displayYears = selectedYear === 'ALL' ? availableYears : [selectedYear];
-
-            return (
-                <div className="min-h-screen py-4 px-2 md:py-8 md:px-4">
-                    <div className="max-w-7xl mx-auto">
-                        <div className="glass-effect rounded-lg p-4 md:p-8 mb-6">
-                            <h1 className="text-2xl md:text-4xl font-bold text-gray-800 mb-4 text-center">
-                                🏁 쇼트트랙 기록 History 🏆
-                            </h1>
-                            
-                            {/* 파일 업로드 영역 */}
-                            <div className="mb-6">
-                                <div 
-                                    className={`upload-area p-6 rounded-lg text-center ${dragOver ? 'dragover' : ''}`}
-                                    onDragOver={handleDragOver}
-                                    onDragLeave={handleDragLeave}
-                                    onDrop={handleDrop}
-                                >
-                                    <input
-                                        type="file"
-                                        accept=".xlsx,.xls"
-                                        onChange={handleFileInput}
-                                        className="hidden"
-                                        id="file-input"
-                                    />
-                                    <label 
-                                        htmlFor="file-input" 
-                                        className="cursor-pointer inline-block px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-lg hover:from-purple-600 hover:to-indigo-700 transition-all"
-                                    >
-                                        엑셀 파일 선택
-                                    </label>
-                                    <p className="mt-2 text-gray-600 text-sm">
-                                        또는 파일을 여기로 드래그하세요
-                                    </p>
-                                </div>
-                                
-                                {uploadStatus && (
-                                    <div className={`mt-2 p-2 rounded text-sm ${
-                                        uploadStatus.includes('오류') || uploadStatus.includes('찾을 수 없습니다') 
-                                            ? 'bg-red-100 text-red-700' 
-                                            : 'bg-green-100 text-green-700'
-                                    }`}>
-                                        {uploadStatus}
-                                    </div>
-                                )}
-                                
-                                {/* 데이터 관리 버튼 */}
-                                <div className="mt-4 flex flex-wrap gap-2 justify-center">
-                                    {originalDefaultData && dataSource === 'uploaded' && (
-                                        <button
-                                            onClick={handleResetToDefault}
-                                            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-all text-sm"
-                                        >
-                                            🔄 기본 데이터로 초기화
-                                        </button>
-                                    )}
-                                    {dataSource === 'uploaded' && (
-                                        <span className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm">
-                                            📊 업로드된 데이터 사용 중
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-
-                            {loading && <div className="loader"></div>}
-
-                            {!loading && playersData && (
-                                <>
-                                    {/* 지역, 성별 및 출생년도 필터 */}
-                                    <div className="mb-6 bg-gray-50 rounded-lg p-4">
-                                        <h2 className="text-lg font-semibold mb-3 text-gray-700">필터</h2>
-                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                            <div>
-                                                <h3 className="text-sm font-semibold mb-2 text-gray-600">성별</h3>
-                                                <div className="flex flex-wrap gap-1">
-                                                    <button
-                                                        onClick={() => setSelectedGender('ALL')}
-                                                        className={`px-3 py-1 rounded text-xs transition-all ${
-                                                            selectedGender === 'ALL' 
-                                                                ? 'bg-purple-600 text-white' 
-                                                                : 'bg-white text-gray-700 hover:bg-gray-100'
-                                                        }`}
-                                                    >
-                                                        전체
-                                                    </button>
-                                                    {availableGenders.map(gender => (
-                                                        <button
-                                                            key={gender}
-                                                            onClick={() => setSelectedGender(gender)}
-                                                            className={`px-3 py-1 rounded text-xs transition-all ${
-                                                                selectedGender === gender 
-                                                                    ? 'bg-purple-600 text-white' 
-                                                                    : 'bg-white text-gray-700 hover:bg-gray-100'
-                                                            }`}
-                                                        >
-                                                            {gender}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-semibold mb-2 text-gray-600">지역</h3>
-                                                <div className="flex flex-wrap gap-1">
-                                                    <button
-                                                        onClick={() => setSelectedRegion('ALL')}
-                                                        className={`px-3 py-1 rounded text-xs transition-all ${
-                                                            selectedRegion === 'ALL' 
-                                                                ? 'bg-blue-600 text-white' 
-                                                                : 'bg-white text-gray-700 hover:bg-gray-100'
-                                                        }`}
-                                                    >
-                                                        전체
-                                                    </button>
-                                                    {availableRegions.map(region => (
-                                                        <button
-                                                            key={region}
-                                                            onClick={() => setSelectedRegion(region)}
-                                                            className={`px-3 py-1 rounded text-xs transition-all ${
-                                                                selectedRegion === region 
-                                                                    ? 'bg-blue-600 text-white' 
-                                                                    : 'bg-white text-gray-700 hover:bg-gray-100'
-                                                            }`}
-                                                        >
-                                                            {region}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-semibold mb-2 text-gray-600">출생년도</h3>
-                                                <div className="flex flex-wrap gap-1">
-                                                    <button
-                                                        onClick={() => setSelectedBirthYears([])}
-                                                        className={`px-3 py-1 rounded text-xs transition-all ${
-                                                            selectedBirthYears.length === 0 
-                                                                ? 'bg-green-600 text-white' 
-                                                                : 'bg-white text-gray-700 hover:bg-gray-100'
-                                                        }`}
-                                                    >
-                                                        전체
-                                                    </button>
-                                                    {availableBirthYears.map(year => (
-                                                        <button
-                                                            key={year}
-                                                            onClick={() => {
-                                                                if (selectedBirthYears.includes(year)) {
-                                                                    setSelectedBirthYears(selectedBirthYears.filter(y => y !== year));
-                                                                } else {
-                                                                    setSelectedBirthYears([...selectedBirthYears, year]);
-                                                                }
-                                                            }}
-                                                            className={`px-3 py-1 rounded text-xs transition-all ${
-                                                                selectedBirthYears.includes(year)
-                                                                    ? 'bg-green-600 text-white' 
-                                                                    : 'bg-white text-gray-700 hover:bg-gray-100'
-                                                            }`}
-                                                        >
-                                                            {year}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* 선수 선택 버튼 */}
-                                    <div className="mb-6">
-                                        <h2 className="text-lg font-semibold mb-3 text-gray-700">
-                                            선수 선택 
-                                            {(selectedGender !== 'ALL' || selectedRegion !== 'ALL' || selectedBirthYears.length > 0) && 
-                                                <span className="text-sm font-normal text-gray-500 ml-2">
-                                                    ({filteredPlayers.length}명)
-                                                </span>
-                                            }
-                                        </h2>
-                                        {(() => {
-                                            // 출생년도별로 선수 그룹화
-                                            const playersByBirthYear = {};
-                                            filteredPlayers.sort().forEach(playerName => {
-                                                const birthYear = playersData[playerName].player_info['출생년도'];
-                                                if (!playersByBirthYear[birthYear]) {
-                                                    playersByBirthYear[birthYear] = [];
-                                                }
-                                                playersByBirthYear[birthYear].push(playerName);
-                                            });
-
-                                            // 출생년도 오름차순으로 정렬
-                                            const sortedBirthYears = Object.keys(playersByBirthYear).sort();
-
-                                            return (
-                                                <div className="space-y-3">
-                                                    {sortedBirthYears.map(birthYear => (
-                                                        <div key={birthYear}>
-                                                            <div className="text-xs font-semibold text-gray-600 mb-2 pl-1">
-                                                                {birthYear}
-                                                            </div>
-                                                            <div className="flex flex-wrap gap-1">
-                                                                {playersByBirthYear[birthYear].map(playerName => {
-                                                                    const colorClass = getBirthYearColor(birthYear);
-                                                                    
-                                                                    return (
-                                                                        <button
-                                                                            key={playerName}
-                                                                            onClick={() => {
-                                                                                setSelectedPlayer(playerName);
-                                                                                setShowAllRounds(false);
-                                                                            }}
-                                                                            className={`px-3 py-1 rounded text-xs transition-all border ${
-                                                                                selectedPlayer === playerName
-                                                                                    ? 'bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-purple-700 shadow-md'
-                                                                                    : `${colorClass} hover:shadow-sm`
-                                                                            }`}
-                                                                            title={`출생년도: ${birthYear}`}
-                                                                        >
-                                                                            {playerName}
-                                                                        </button>
-                                                                    );
-                                                                })}
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            );
-                                        })()}
-                                    </div>
-
-                                    {/* 선수 정보 및 기록 표시 */}
-                                    {currentPlayerData && (
-                                        <>
-                                            {/* 선수 정보 카드 */}
-                                            <div className="mb-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border-2 border-purple-300">
-                                                <h2 className="text-xl font-bold mb-3 text-gray-800">
-                                                    {currentPlayerData.player_info['이름']} 선수 정보
-                                                </h2>
-                                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                                                    <div>
-                                                        <span className="text-gray-600">성별:</span>
-                                                        <span className="ml-2 font-semibold">{currentPlayerData.player_info['성별']}</span>
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-gray-600">출생년도:</span>
-                                                        <span className="ml-2 font-semibold">{currentPlayerData.player_info['출생년도']}</span>
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-gray-600">지역:</span>
-                                                        <span className="ml-2 font-semibold">{currentPlayerData.player_info['시도']}</span>
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-gray-600">종별:</span>
-                                                        <span className="ml-2 font-semibold">{currentPlayerData.player_info['종별']}</span>
-                                                    </div>
-                                                    <div className="md:col-span-2">
-                                                        <span className="text-gray-600">소속팀:</span>
-                                                        <span className="ml-2 font-semibold">{currentPlayerData.player_info['소속팀']}</span>
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-gray-600">최종등록:</span>
-                                                        <span className="ml-2 font-semibold">{currentPlayerData.player_info['최종등록년도']}</span>
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-gray-600">등록구분:</span>
-                                                        <span className="ml-2 font-semibold">{currentPlayerData.player_info['등록구분']}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* 종목 및 연도 필터 */}
-                                            <div className="mb-4 space-y-4">
-                                                <div>
-                                                    <h3 className="text-sm font-semibold mb-2 text-gray-600">종목별 필터</h3>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        <button
-                                                            onClick={() => setSelectedEvent('ALL')}
-                                                            className={`px-3 py-1 rounded text-xs event-tab ${
-                                                                selectedEvent === 'ALL' ? 'active' : ''
-                                                            }`}
-                                                        >
-                                                            전체
-                                                        </button>
-                                                        {availableEvents.map(event => (
-                                                            <button
-                                                                key={event}
-                                                                onClick={() => setSelectedEvent(event)}
-                                                                className={`px-3 py-1 rounded text-xs event-tab ${
-                                                                    selectedEvent === event ? 'active' : ''
-                                                                }`}
-                                                            >
-                                                                {event}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                <div>
-                                                    <h3 className="text-sm font-semibold mb-2 text-gray-600">연도별 필터</h3>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        <button
-                                                            onClick={() => setSelectedYear('ALL')}
-                                                            className={`px-3 py-1 rounded text-xs event-tab ${
-                                                                selectedYear === 'ALL' ? 'active' : ''
-                                                            }`}
-                                                        >
-                                                            전체
-                                                        </button>
-                                                        {availableYears.map(year => (
-                                                            <button
-                                                                key={year}
-                                                                onClick={() => setSelectedYear(year)}
-                                                                className={`px-3 py-1 rounded text-xs event-tab ${
-                                                                    selectedYear === year ? 'active' : ''
-                                                                }`}
-                                                            >
-                                                                {year}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* 연도별 최고 기록 표 */}
-                                            <div className="mb-6">
-                                                <h3 className="text-lg font-bold mb-3 text-gray-800">연도별 최고 기록</h3>
-                                                <div className="overflow-x-auto">
-                                                    <table className="w-full text-left border-collapse">
-                                                        <thead>
-                                                            <tr className="bg-gray-100 border-b">
-                                                                <th className="p-3 text-center font-semibold">연도</th>
-                                                                <th className="p-3 text-center font-semibold">500M</th>
-                                                                <th className="p-3 text-center font-semibold">1000M</th>
-                                                                <th className="p-3 text-center font-semibold">1500M</th>
-                                                                <th className="p-3 text-center font-semibold">2000M</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            {displayYears.map(year => {
-                                                                const yearData = currentPlayerData.yearly_best[year];
-                                                                if (!yearData) return null;
-
-                                                                return (
-                                                                    <tr key={year} className="border-b hover:bg-gray-50">
-                                                                        <td className="p-3 text-center font-bold text-purple-600">{year}</td>
-                                                                        {['500M', '1000M', '1500M', '2000M'].map(event => {
-                                                                            const record = yearData[event];
-                                                                            if (!record) {
-                                                                                return <td key={event} className="p-3 text-center text-gray-400">-</td>;
-                                                                            }
-                                                                            return (
-                                                                                <td key={event} className="p-3 text-center">
-                                                                                    <div className="font-mono font-semibold">
-                                                                                        {formatRecordTime(record.time_str)}
-                                                                                    </div>
-                                                                                    <div className="text-xs text-gray-500">
-                                                                                        {formatDate(record.date)}
-                                                                                    </div>
-                                                                                </td>
-                                                                            );
-                                                                        })}
-                                                                    </tr>
-                                                                );
-                                                            })}
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-
-                                            {/* 종목별 통계 */}
-                                            {selectedEvent !== 'ALL' && (
-                                                <div className="mb-6 bg-yellow-50 rounded-lg p-4">
-                                                    <h3 className="text-lg font-bold mb-3 text-gray-800">
-                                                        {selectedEvent} 통계
-                                                    </h3>
-                                                    {(() => {
-                                                        const stats = getEventStats(currentPlayerData, selectedEvent);
-                                                        if (!stats) return <p className="text-gray-600">기록 없음</p>;
-                                                        
-                                                        return (
-                                                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                                                                <div>
-                                                                    <div className="text-gray-600">최고 기록</div>
-                                                                    <div className="font-bold text-lg">{formatTime(stats.best)}</div>
-                                                                    <div className="text-xs text-gray-500">({stats.bestYear}년)</div>
-                                                                </div>
-                                                                <div>
-                                                                    <div className="text-gray-600">최근 기록</div>
-                                                                    <div className="font-bold text-lg">{formatTime(stats.latest)}</div>
-                                                                    <div className="text-xs text-gray-500">({stats.latestYear}년)</div>
-                                                                </div>
-                                                                <div>
-                                                                    <div className="text-gray-600">평균 기록</div>
-                                                                    <div className="font-bold text-lg">{formatTime(stats.average)}</div>
-                                                                </div>
-                                                                <div>
-                                                                    <div className="text-gray-600">총 참가</div>
-                                                                    <div className="font-bold text-lg">{stats.count}회</div>
-                                                                </div>
-                                                            </div>
-                                                        );
-                                                    })()}
-                                                </div>
-                                            )}
-
-                                            {/* 대회별 상세 기록 */}
-                                            <div className="mb-6">
-                                                <div className="flex justify-between items-center mb-3">
-                                                    <h3 className="text-lg font-bold text-gray-800">대회별 상세 기록</h3>
-                                                    <button
-                                                        onClick={() => setShowAllRounds(!showAllRounds)}
-                                                        className={`px-3 py-1 rounded text-xs font-semibold transition-all ${
-                                                            showAllRounds
-                                                                ? 'bg-orange-500 text-white'
-                                                                : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
-                                                        }`}
-                                                    >
-                                                        {showAllRounds ? '✓ 전체표시' : '전체표시'}
-                                                    </button>
-                                                </div>
-                                                <div className="overflow-x-auto">
-                                                    <table className="w-full text-left mobile-compact">
-                                                        <thead>
-                                                            <tr className="bg-gray-100">
-                                                                <th className="p-2 mobile-text-xs">대회명</th>
-                                                                <th className="p-2 mobile-text-xs">일자</th>
-                                                                <th className="p-2 mobile-text-xs">종목</th>
-                                                                <th className="p-2 mobile-text-xs">라운드</th>
-                                                                <th className="p-2 mobile-text-xs text-right">기록</th>
-                                                                <th className="p-2 mobile-text-xs">순위</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            {(() => {
-                                                                // 모든 기록을 그룹화: (대회명, 일자, 종목) 기준
-                                                                const groupedRecords = {};
-                                                                
-                                                                currentPlayerData.competitions.forEach((comp, compIdx) => {
-                                                                    comp.records.forEach((record, recordIdx) => {
-                                                                        const yearMatch = selectedYear === 'ALL' || 
-                                                                            record['일자'].substring(0, 4) === selectedYear;
-                                                                        const eventMatch = selectedEvent === 'ALL' || 
-                                                                            String(record['세부종목']).toUpperCase() === selectedEvent;
-                                                                        
-                                                                        if (!yearMatch || !eventMatch) return;
-                                                                        
-                                                                        // 그룹 키: 대회명 + 일자 + 종목
-                                                                        const groupKey = `${comp.name}||${record['일자']}||${record['세부종목']}`;
-                                                                        if (!groupedRecords[groupKey]) {
-                                                                            groupedRecords[groupKey] = {
-                                                                                compName: comp.name,
-                                                                                date: record['일자'],
-                                                                                event: record['세부종목'],
-                                                                                records: []
-                                                                            };
-                                                                        }
-                                                                        groupedRecords[groupKey].records.push({
-                                                                            ...record,
-                                                                            compIdx,
-                                                                            recordIdx
-                                                                        });
-                                                                    });
-                                                                });
-
-                                                                // 각 그룹의 기록들을 라운드 순서대로 정렬
-                                                                Object.keys(groupedRecords).forEach(key => {
-                                                                    groupedRecords[key].records.sort((a, b) => {
-                                                                        return compareRounds(a['라운드'], b['라운드']);
-                                                                    });
-                                                                });
-
-                                                                // 그룹을 일자(최신순), 종목, 라운드 순서로 정렬
-                                                                const sortedGroupKeys = Object.keys(groupedRecords).sort((keyA, keyB) => {
-                                                                    const groupA = groupedRecords[keyA];
-                                                                    const groupB = groupedRecords[keyB];
-                                                                    
-                                                                    // 1. 일자 정렬 (최신순)
-                                                                    if (groupA.date !== groupB.date) {
-                                                                        return parseInt(groupB.date) - parseInt(groupA.date);
-                                                                    }
-                                                                    // 2. 종목 정렬 (500M, 1000M, 1500M, 2000M 순)
-                                                                    const eventCompare = compareEvents(groupA.event, groupB.event);
-                                                                    if (eventCompare !== 0) {
-                                                                        return eventCompare;
-                                                                    }
-                                                                    // 3. 대회명 정렬 (사전순)
-                                                                    return groupA.compName.localeCompare(groupB.compName);
-                                                                });
-
-                                                                // 렌더링
-                                                                return sortedGroupKeys.map((groupKey, idx) => {
-                                                                    const group = groupedRecords[groupKey];
-                                                                    let recordsToShow = group.records;
-                                                                    
-                                                                    // 전체표시가 아닌 경우, 가장 진행된 라운드만 표시
-                                                                    if (!showAllRounds && group.records.length > 0) {
-                                                                        const bestRound = group.records[group.records.length - 1];
-                                                                        recordsToShow = [bestRound];
-                                                                    }
-                                                                    
-                                                                    return recordsToShow.map((record, ridx) => (
-                                                                        <tr key={`${groupKey}-${ridx}`} className="border-b hover:bg-gray-50">
-                                                                            {ridx === 0 && (
-                                                                                <>
-                                                                                    <td className="p-2 mobile-text-xs" rowSpan={recordsToShow.length}>{group.compName}</td>
-                                                                                    <td className="p-2 mobile-text-xs" rowSpan={recordsToShow.length}>{formatDate(group.date)}</td>
-                                                                                    <td className="p-2 mobile-text-xs font-semibold" rowSpan={recordsToShow.length}>{group.event}</td>
-                                                                                </>
-                                                                            )}
-                                                                            <td className="p-2 mobile-text-xs">{record['라운드']}</td>
-                                                                            <td className="p-2 mobile-text-xs font-mono text-right">{formatRecordTime(record['기록'])}</td>
-                                                                            <td className="p-2 mobile-text-xs">
-                                                                                {record['순위'] === 1 && '🥇'}
-                                                                                {record['순위'] === 2 && '🥈'}
-                                                                                {record['순위'] === 3 && '🥉'}
-                                                                                {record['순위'] && ` ${record['순위']}위`}
-                                                                            </td>
-                                                                        </tr>
-                                                                    ));
-                                                                });
-                                                            })()}
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </>
-                                    )}
-                                </>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            );
-        }
-
-        ReactDOM.render(<App />, document.getElementById('root'));
-    </script>
+renderHero(); renderFilters(); renderGrid();
+</script>
 </body>
 </html>
