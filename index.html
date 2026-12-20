@@ -25,11 +25,12 @@
   a { color: inherit; text-decoration: none; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 18px 56px; display: flex; flex-direction: column; gap: 26px; }
 
-  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  header { display: flex; flex-direction: column; }
+  .title-row { display: flex; align-items: center; gap: 12px; }
   .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--accent); }
   h1 { margin: 6px 0 4px; font-size: clamp(28px, 5vw, 40px); font-weight: 900; letter-spacing: -1px; color: var(--strong); }
   .sub { font-size: 15px; color: var(--muted); }
-  .theme-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card);
+  .theme-btn { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card);
     color: var(--accent); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
   .hero { background: var(--card2); border: 1px solid var(--accent); border-radius: 20px; padding: 26px;
@@ -79,12 +80,12 @@
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <div class="eyebrow">SEONGNAM SHORT TRACK</div>
+    <div class="eyebrow">SEONGNAM SHORT TRACK</div>
+    <div class="title-row">
       <h1>성남팀 경기 기록 포털</h1>
-      <div class="sub">대회별 일정 · 조편성 · 실시간 결과를 한곳에서</div>
+      <button class="theme-btn" id="themeBtn" aria-label="밝은 화면 / 어두운 화면 전환"></button>
     </div>
-    <button class="theme-btn" id="themeBtn" aria-label="밝은 화면 / 어두운 화면 전환"></button>
+    <div class="sub">대회별 일정 · 조편성 · 실시간 결과를 한곳에서</div>
   </header>
 
   <section class="hero" id="hero" aria-label="다가오는 대회"></section>
@@ -98,8 +99,7 @@
   </section>
 
   <footer>
-    메달: 각 대회 페이지의 개인 종목 결승(Final A) 1~3위 중 성남팀 선수 수 (계주 제외).<br>
-    지난 기록 모음은 <a href="history.html">기록 History</a> 에서 볼 수 있습니다.
+    메달: 각 대회 페이지의 개인 종목 결승(Final A) 1~3위 중 성남팀 선수 수 (계주 제외).
   </footer>
 </div>
 
