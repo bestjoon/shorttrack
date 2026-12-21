@@ -874,15 +874,15 @@
   html[data-theme="light"] .player-medal-table td { border-bottom-color: var(--border); }
   html[data-theme="light"] .player-medal-table thead tr { background: rgba(10,40,70,0.03); }
 
-  /* 메달 표: 좁은 화면에서 수상 종목·기록이 잘리지 않도록 줄바꿈 허용 */
+  /* 메달 표: 메달 칸 없이 선수 / 수상 종목·기록 두 칸, 줄바꿈 없음 */
   .player-medal-table { table-layout: auto; }
-  .pmt-detail-item { white-space: normal; }
-  .pmt-detail-item > span { display: inline-block; white-space: nowrap; }
-  .pmt-detail-item + .pmt-detail-item { margin-top: 1px; }
+  .player-medal-table th:first-child, .player-medal-table td:first-child { width: 1%; white-space: nowrap; }
+  .pmt-name, .pmt-org { white-space: nowrap; }
+  .pmt-detail-item { white-space: nowrap; }
   @media (max-width: 600px) {
-    .player-medal-table th, .player-medal-table td { padding: 7px 6px; }
+    .player-medal-table th, .player-medal-table td { padding: 7px 8px; }
     .player-medal-table th:first-child, .player-medal-table td:first-child { padding-left: 10px; }
-    .pmt-org { white-space: normal; word-break: keep-all; font-size: 10px; }
+    .pmt-org { font-size: 10px; }
   }
 </style>
 </head>
@@ -923,7 +923,7 @@
     <div class="player-medal-wrap">
       <div class="player-medal-title">🏅 선수별 메달 집계<span class="pmt-note">개인전 결승 1~3위 · 계주 제외</span></div>
       <table class="player-medal-table">
-        <thead><tr><th style="width:80px">선수</th><th style="width:62px">메달</th><th>수상 종목 / 기록</th></tr></thead>
+        <thead><tr><th>선수</th><th>수상 종목 / 기록</th></tr></thead>
         <tbody id="playerMedalBody"></tbody>
       </table>
     </div>
@@ -2689,7 +2689,7 @@ function renderMedalSummary() {
   const score = p => p.medals.reduce((n, m) => n + (m.type === 'G' ? 100 : m.type === 'S' ? 10 : 1), 0);
   list.sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name, 'ko'));
   const tbody = document.getElementById('playerMedalBody');
-  if (!list.length) { tbody.innerHTML = '<tr><td colspan="3" class="pmt-empty">아직 메달 기록이 없습니다</td></tr>'; return; }
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="2" class="pmt-empty">아직 메달 기록이 없습니다</td></tr>'; return; }
   tbody.innerHTML = list.map(p => {
     const pips = p.medals.map(m => `<span class="medal-pip ${m.type.toLowerCase()}">${m.type === 'G' ? '金' : m.type === 'S' ? '銀' : '銅'}</span>`).join('');
     const det = p.medals.map(m => {
@@ -2698,7 +2698,6 @@ function renderMedalSummary() {
       return `<div class="pmt-detail-item"><span class="${cls}">${ic} ${m.event}</span>${m.record ? `<span class="rec">${m.record}</span>` : ''}</div>`;
     }).join('');
     return `<tr><td><div class="pmt-name">${p.name}</div><div class="pmt-org">${p.org}</div></td>
-      <td style="white-space:nowrap; width:62px; vertical-align:middle"><div class="pmt-medals">${pips}</div></td>
       <td><div class="pmt-detail">${det}</div></td></tr>`;
   }).join('');
 }
