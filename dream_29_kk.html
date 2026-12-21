@@ -631,6 +631,123 @@
     .player-medal-table th:first-child, .player-medal-table td:first-child { padding-left: 10px; }
     .pmt-org { font-size: 10px; }
   }
+
+  /* ===== 선수 기록 팝업 (회장배에서 이식) ===== */
+  .sched-pop { position: fixed; inset: 0; z-index: 1000; background: rgba(5,12,24,0.72); display: flex;
+    align-items: center; justify-content: center; padding: 10px; }
+  .sched-pop-box { width: 100%; max-width: 560px; max-height: 100%; background: var(--deep); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
+  .sched-pop-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--card);
+    border-bottom: 1px solid var(--border); }
+  .sched-pop-head h3 { flex: 1; font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+  .sched-pop-close { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 8px;
+    padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .sched-pop-close:hover { border-color: var(--accent); color: var(--accent); }
+  .sched-pop-body { overflow-y: auto; padding: 6px 12px 14px; -webkit-overflow-scrolling: touch; }
+  .sched-pop-sub { font-size: 11px; color: var(--muted); margin: 6px 2px 8px; }
+  @keyframes evFlash { 0%,100% { box-shadow: none; } 30%,70% { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(0,201,255,0.45); } }
+  .time-group.flash { animation: evFlash 1.6s ease-in-out; border-color: var(--accent); }
+
+  /* 선수 기록 팝업 */
+  .athlete-name[data-k], table.master td.name[data-k] { cursor: pointer; text-decoration: underline dotted rgba(127,160,190,0.55);
+    text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
+  .ath-pop .sched-pop-box { max-width: 520px; }
+  .ath-head { flex: 1; min-width: 0; }
+  .ath-head .an { font-size: 16px; font-weight: 800; color: var(--text); }
+  .ath-head .an.seongnam { color: #ffe066; }
+  .ath-head .ao { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .ath-sum { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .ath-chip { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 20px; border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+  .ath-chip.m1 { border-color: #f5c842; color: #f5c842; } .ath-chip.m2 { border-color: #b8c4cc; color: #b8c4cc; } .ath-chip.m3 { border-color: #cd7f32; color: #cd7f32; }
+  .ath-row { display: grid; grid-template-columns: 44px 1fr auto 12px; gap: 2px 8px; align-items: center; padding: 8px 4px;
+    border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+  .ath-row:hover, .ath-row:active { background: rgba(0,201,255,0.10); }
+  .ath-row .ad { font-size: 10.5px; color: var(--accent); font-weight: 700; line-height: 1.3; }
+  .ath-row .ae { font-size: 12.5px; color: var(--text); line-height: 1.35; }
+  .ath-row .ae b { font-weight: 700; }
+  .ath-row .ah { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ath-row .ar { text-align: right; white-space: nowrap; }
+  .ath-row .ar .rk { font-size: 11px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+  .ath-row .ar .rk.r1 { color: #f5c842; } .ath-row .ar .rk.r2 { color: #b8c4cc; } .ath-row .ar .rk.r3 { color: #cd7f32; }
+  .ath-row .ar .rc { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+  .ath-row .ar .rc.dnf { color: #e63946; font-size: 11px; }
+  .ath-row .ar .wait { font-size: 11px; color: var(--muted); }
+  .ath-row .ar .q-badge, .ath-row .ar .pts-badge { margin-left: 4px; }
+  .ath-row .ago { color: var(--muted); font-size: 15px; }
+  html[data-theme="light"] .ath-head .an.seongnam { color: #c07a00; }
+  html[data-theme="light"] .ath-chip.m1, html[data-theme="light"] .ath-row .ar .rk.r1 { color: #c99a06; border-color: #e0b52a; }
+  html[data-theme="light"] .ath-chip.m2, html[data-theme="light"] .ath-row .ar .rk.r2 { color: #7d8a95; border-color: #a9b4bd; }
+  html[data-theme="light"] .ath-chip.m3, html[data-theme="light"] .ath-row .ar .rk.r3 { color: #a8612a; border-color: #c98a50; }
+
+  /* 예정 only */
+  .ctrl-btn.upcoming-btn { margin-left: auto; border-color: rgba(0,201,255,0.4); color: var(--accent); }
+  .ctrl-btn.upcoming-btn + .seongnam-btn { margin-left: 0; }
+  .ctrl-btn.upcoming-btn.active { background: rgba(0,201,255,0.2); border-color: var(--accent); box-shadow: 0 0 8px rgba(0,201,255,0.25); }
+  @media (max-width: 420px) {
+    .section-controls { gap: 4px; }
+    .section-controls .ctrl-btn { padding: 6px 6px; font-size: 10.5px; letter-spacing: 0; }
+  }
+
+  .ev-star { color: #ffe066; font-size: 12px; margin-left: 4px; white-space: nowrap; }
+  html[data-theme="light"] .ev-star { color: #c07a00; }
+
+  .up-empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 13px; font-weight: 700;
+    border: 1px dashed var(--border); border-radius: 12px; margin: 8px 0 16px; }
+
+  /* Master control sheet */
+  .master-block { margin-bottom: 18px; }
+
+  .master-block-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    margin: 0 0 6px 2px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .master-block-title .cnt { color: var(--muted); font-weight: 500; font-size: 10px; }
+  .master-block-title.fold { cursor: pointer; user-select: none; padding: 9px 10px; margin: 0; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--card); align-items: center; font-size: 12.5px; -webkit-tap-highlight-color: transparent; }
+  .master-block-title.fold:hover { border-color: var(--accent); }
+  .master-block-title .arw { color: var(--muted); font-size: 11px; width: 10px; transition: transform 0.2s; display: inline-block; }
+  .master-block-title .sncnt { margin-left: auto; color: #ffe066; font-size: 11px; font-weight: 700; }
+  .master-block { margin-bottom: 6px; }
+  .master-block:not(.collapsed) { margin-bottom: 16px; }
+  .master-block:not(.collapsed) .master-block-title .arw { transform: rotate(90deg); }
+  .master-block:not(.collapsed) .master-block-title.fold { margin-bottom: 6px; }
+  .master-block.collapsed .table-scroll { display: none; }
+  .ath-head { flex: 1; min-width: 0; }
+  .ath-head .an { font-size: 16px; font-weight: 800; color: var(--text); }
+  .ath-head .an.seongnam { color: #ffe066; }
+  .ath-head .ao { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .ath-sum { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .ath-chip { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 20px; border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+  .ath-chip.m1 { border-color: #f5c842; color: #f5c842; } .ath-chip.m2 { border-color: #b8c4cc; color: #b8c4cc; } .ath-chip.m3 { border-color: #cd7f32; color: #cd7f32; }
+  .ath-row { display: grid; grid-template-columns: 44px 1fr auto 12px; gap: 2px 8px; align-items: center; padding: 8px 4px;
+    border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+  .ath-row:hover, .ath-row:active { background: rgba(0,201,255,0.10); }
+  .ath-row .ad { font-size: 10.5px; color: var(--accent); font-weight: 700; line-height: 1.3; }
+  .ath-row .ae { font-size: 12.5px; color: var(--text); line-height: 1.35; }
+  .ath-row .ae b { font-weight: 700; }
+  .ath-row .ah { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ath-row .ar { text-align: right; white-space: nowrap; }
+  .ath-row .ar .rk { font-size: 11px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+  .ath-row .ar .rk.r1 { color: #f5c842; } .ath-row .ar .rk.r2 { color: #b8c4cc; } .ath-row .ar .rk.r3 { color: #cd7f32; }
+  .ath-row .ar .rc { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+  .ath-row .ar .rc.dnf { color: #e63946; font-size: 11px; }
+  .ath-row .ar .wait { font-size: 11px; color: var(--muted); }
+  .ath-row .ar .q-badge, .ath-row .ar .pts-badge { margin-left: 4px; }
+  .ath-row .ago { color: var(--muted); font-size: 15px; }
+  .ath-head .an .an-grade { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+  table.master tr.mhl td { background: rgba(245,200,66,0.22) !important; }
+  @keyframes mFlash { 0%,100% { box-shadow: none; } 30%,70% { box-shadow: inset 0 0 0 2px var(--accent); } }
+  table.master tr.mflash td { animation: mFlash 1.6s ease-in-out; }
+  .ath-ms-btn { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 8px;
+    padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; margin-right: 6px; }
+  .ath-ms-btn:disabled { opacity: 0.35; cursor: default; }
+  .player-medal-table .pmt-name[data-k] { cursor: pointer; text-decoration: underline dotted rgba(127,160,190,0.55); text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -1011,7 +1128,7 @@ function renderHeats(ev) {
         html += `<li class="heat-athlete" data-name="${a.name}">
           ${rank}
           <span class="lane-dot ${a.lane.cls}" title="${a.lane.label}"></span>
-          <span class="athlete-name${SEONGNAM_TEAM.has(a.name) ? ' seongnam' : ''}">${a.name}</span>
+          <span class="athlete-name${SEONGNAM_TEAM.has(a.name) ? ' seongnam' : ''}" data-k="${akey(a)}">${a.name}</span>
           <span class="athlete-org">${a.org}</span>
           ${rec}${qb}
         </li>`;
@@ -1342,9 +1459,9 @@ function renderMaster() {
 
     let body = '';
     rows.forEach((r, i) => {
-      body += `<tr>
+      body += `<tr data-k="${r.name}|${r.org}">
         <td class="c-no">${i + 1}</td>
-        <td class="name c-name${SEONGNAM_TEAM.has(r.name) ? ' seongnam' : ''}">${r.name}</td>
+        <td class="name c-name${SEONGNAM_TEAM.has(r.name) ? ' seongnam' : ''}" data-k="${r.name}|${r.org}">${r.name}</td>
         <td class="org">${r.org}</td>`;
       dists.forEach(d => {
         const c = r.d[d] || {};
@@ -1556,6 +1673,160 @@ function closeSearch() { searchResults.style.display = 'none'; }
 buildTabs();
 renderSchedule();
 // ============================================================
+// 선수 기록 팝업 (회장배에서 이식) — 조편성·마스터 시트·메달 집계의 이름 클릭
+// ============================================================
+const isSeongnam = a => SEONGNAM_TEAM.has(a.name);
+function cmpAth(a, b) { return parseRecord(a.record) - parseRecord(b.record); }
+// 일정표에서 고른 경기로 이동: 필터 해제 → 펼치기 → 스크롤 → 반짝임
+function goToEvent(uid, key) {
+  const ev = items.find(x => x._uid === uid);
+  const evEl = document.getElementById(uid);
+  if (!ev || !evEl) return;
+  if ((typeof dayFilter !== 'undefined' && dayFilter !== 'all') || distFilter !== 'all' || grpFilter !== 'all') {
+    if (typeof dayFilter !== 'undefined') dayFilter = 'all';
+    distFilter = 'all'; grpFilter = 'all';
+    document.querySelectorAll('#dayTabs .day-tab').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    document.querySelectorAll('#distTabs .group-tab').forEach(b => b.classList.toggle('active', b.dataset.dist === 'all'));
+    document.querySelectorAll('#groupTabs .group-tab').forEach(b => b.classList.toggle('active', b.dataset.grp === 'all'));
+    applyFilters();
+  }
+  if (seongnamOnly && !ev.heats.some(h => h.athletes.some(a => a.name && isSeongnam(a)))) {
+    const btn = document.querySelector('.seongnam-btn');
+    if (btn) toggleSeongnamOnly(btn);
+  }
+  evEl.classList.remove('hidden');
+  if (evEl.closest('.day-section')) evEl.closest('.day-section').classList.remove('hidden');
+  evEl.classList.add('open');
+  setTimeout(() => {
+    if (key) {
+      clearHighlights();
+      evEl.querySelectorAll('.athlete-name[data-k]').forEach(n => {
+        if (n.dataset.k !== key) return;
+        const li = n.closest('.heat-athlete'), card = n.closest('.heat-card');
+        if (li) li.classList.add('highlighted');
+        if (card) { card.classList.remove('hidden'); card.classList.add('highlight'); }
+      });
+    }
+    evEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash');
+    setTimeout(() => evEl.classList.remove('flash'), 1700);
+  }, 60);
+}
+
+
+// ============================================================
+// 선수 기록 팝업 — 조편성·종합 순위표의 이름 클릭
+// ============================================================
+function athleteEntries(key, grp) {
+  const out = [];
+  items.forEach(ev => {
+    if (ev.ice || (grp && ev.grp !== grp)) return;
+    ev.heats.forEach((h, hi) => {
+      const li = h.athletes.findIndex(a => a.name && akey(a) === key);
+      if (li < 0) return;
+      const a = h.athletes[li];
+      const hasRec = h.athletes.some(x => x.record);
+      let rank = null;
+      if (hasRec && a.record && !isSpecial(a.record) && parseRecord(a.record) !== Infinity) {
+        rank = [...h.athletes].sort(cmpAth).findIndex(x => akey(x) === key) + 1;
+      }
+      out.push({ ev, a, heatNo: hi + 1, nHeats: ev.heats.length, lane: LANES[li] || LANES[0], hasRec,
+                 rank, q: computeQualifiers(ev).get(key) || '' });
+    });
+  });
+  return out;
+}
+function athleteSummary(ents) {
+  const by = new Map();
+  ents.forEach(e => by.set(e.ev.dist + (e.ev.relay ? ' 계주' : ''), e));   // 종목별 마지막 라운드
+  return [...by.entries()].map(([d, e]) => {
+    const r = e.ev.round;
+    let t, cls = '';
+    if (!e.a.record) t = r === '결승' ? '결승 진출' : `${r} 경기 전`;
+    else if (isSpecial(e.a.record)) t = `${r} ${e.a.record.split(' ')[0]}`;
+    else if (r === '결승') { t = `결승 ${e.rank}위`; if (e.rank <= 3) { cls = 'm' + e.rank; t = ['', '\u{1F947}', '\u{1F948}', '\u{1F949}'][e.rank] + ' ' + t; } }
+    else t = e.q ? `${r} 통과` : `${r} 탈락`;
+    return `<span class="ath-chip ${cls}">${d} · ${t}</span>`;
+  }).join('');
+}
+function openAthletePop(key, grp) {
+  const ents = athleteEntries(key, grp);
+  if (!ents.length) return;
+  const a0 = ents[0].a, grpName = GROUPS[ents[0].ev.grp] || '';
+  const sn = isSeongnam(a0);
+  const rows = ents.map(e => {
+    const ev = e.ev, D = ev.day ? `${ev.day}일차<br>${ev.time}` : ev.time;
+    const heat = e.nHeats > 1 ? `${e.heatNo}조 · ` : (ev.round === '결승' ? '' : '1조 · ');
+    let res;
+    if (!e.a.record) res = `<span class="wait">${e.hasRec ? '-' : '경기 전'}</span>`;
+    else {
+      const sp = isSpecial(e.a.record);
+      const rk = e.rank ? `<span class="rk${e.rank <= 3 && ev.round === '결승' ? ' r' + e.rank : ''}">${e.rank}위</span>` : '';
+      const pt = e.a.pts !== undefined ? `<span class="pts-badge">${e.a.pts}점</span>` : '';
+      const qb = e.q ? `<span class="q-badge${e.q === '+Q' ? ' plus' : (e.q === 'AD' ? ' ad' : '')}">${e.q}</span>` : '';
+      res = `${rk}<span class="rc${sp ? ' dnf' : ''}">${e.a.record}</span>${pt}${qb}`;
+    }
+    return `<div class="ath-row" data-uid="${ev._uid}"><span class="ad">${D}</span>
+      <span><div class="ae"><b>${ev.n}.</b> ${ev.dist} ${ev.relay ? '계주 ' : ''}${ev.round}</div>
+        <div class="ah"><span class="lane-dot ${e.lane.cls}"></span>${heat}${e.lane.label}</div></span>
+      <span class="ar">${res}</span><span class="ago">\u203a</span></div>`;
+  }).join('');
+  const pop = document.createElement('div');
+  pop.className = 'sched-pop ath-pop';
+  pop.innerHTML = `<div class="sched-pop-box" role="dialog" aria-label="선수 기록">
+      <div class="sched-pop-head"><div class="ath-head"><div class="an${sn ? ' seongnam' : ''}">${a0.name}${sn ? ' \u2713' : ''}</div>
+        <div class="ao">${a0.org} · ${grpName}</div></div><button class="ath-ms-btn"${masterRow(key, ents[0].ev.grp) ? '' : ' disabled title="마스터 컨트롤 시트에 아직 없음"'}>\u{1F4CA} 마스터 시트</button><button class="sched-pop-close">닫기 \u2715</button></div>
+      <div class="ath-sum">${athleteSummary(ents)}</div>
+      <div class="sched-pop-body">${rows}<div class="sched-pop-sub">경기를 누르면 해당 조편성으로 이동합니다</div></div></div>`;
+  const close = () => { pop.remove(); document.body.style.overflow = ''; };
+  pop.querySelector('.sched-pop-close').onclick = close;
+  pop.querySelector('.ath-ms-btn').onclick = () => { close(); goToMaster(key, ents[0].ev.grp); };
+  pop.addEventListener('click', e => {
+    if (e.target === pop) return close();
+    const row = e.target.closest('.ath-row');
+    if (row) { close(); goToEvent(row.dataset.uid, key); }
+  });
+  document.body.style.overflow = 'hidden';
+  document.body.appendChild(pop);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.athlete-name[data-k], table.master td.name[data-k]');
+  if (!t || t.closest('.sched-pop')) return;
+  e.stopPropagation();
+  const g = t.closest('.time-group, .master-block');
+  openAthletePop(t.dataset.k, g ? g.dataset.grp : '');
+}, true);
+
+
+// 마스터 컨트롤 시트: 종별 접기/펴기, 선수 줄로 이동
+function foldMaster(collapse) {
+  document.querySelectorAll('.master-block').forEach(b => b.classList.toggle('collapsed', collapse));
+}
+function masterRow(key, grp) {
+  const blk = document.querySelector(`.master-block[data-grp="${grp}"]`);
+  return blk ? [...blk.querySelectorAll('tr[data-k]')].find(tr => tr.dataset.k === key) || null : null;
+}
+function goToMaster(key, grp) {
+  const tr = masterRow(key, grp);
+  if (!tr) return;
+  if (grpFilter !== 'all' && grpFilter !== grp) {
+    grpFilter = 'all';
+    document.querySelectorAll('#groupTabs .group-tab').forEach(b => b.classList.toggle('active', b.dataset.grp === 'all'));
+    applyFilters();
+  }
+  const blk = tr.closest('.master-block');
+  blk.classList.remove('hidden', 'collapsed');
+  document.querySelectorAll('table.master tr.mhl').forEach(x => x.classList.remove('mhl'));
+  tr.classList.add('mhl');
+  const sc = tr.closest('.table-scroll'); if (sc) sc.scrollLeft = 0;
+  setTimeout(() => {
+    tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    tr.classList.remove('mflash'); void tr.offsetWidth; tr.classList.add('mflash');
+    setTimeout(() => tr.classList.remove('mflash'), 1700);
+  }, 60);
+}
+
+// ============================================================
 // 성남팀 메달 집계 — 개인전 결승 1~3위, 계주 제외. 결과 기록에서 자동 계산
 // ============================================================
 const medalOrg = o => String(o).replace(/초등학교$/, '초').replace(/여자중학교$/, '여중').replace(/중학교$/, '중').replace(/여자고등학교$/, '여고').replace(/고등학교$/, '고').replace(/대학교$/, '대');
@@ -1563,7 +1834,7 @@ function renderMedalSummary() {
   const byP = new Map(); let ord = 0;
   const add = (a, rk, event) => {
     const k = a.name + '|' + a.org;
-    if (!byP.has(k)) byP.set(k, { name: a.name.replace(/\u00a0/g, ' '), org: a.org.replace(/\u00a0/g, ' '), medals: [] });
+    if (!byP.has(k)) byP.set(k, { key: k, name: a.name.replace(/\u00a0/g, ' '), org: a.org.replace(/\u00a0/g, ' '), medals: [] });
     byP.get(k).medals.push({ type: 'GSB'[rk - 1], event, record: a.record, ord: ord });
   };
   items.forEach(ev => {
@@ -1593,7 +1864,7 @@ function renderMedalSummary() {
       const ic = m.type === 'G' ? '🥇' : m.type === 'S' ? '🥈' : '🥉';
       return `<div class="pmt-detail-item"><span class="${cls}">${ic} ${m.event}</span>${m.record ? `<span class="rec">${m.record}</span>` : ''}</div>`;
     }).join('');
-    return `<tr><td><div class="pmt-name">${p.name}</div><div class="pmt-org">${medalOrg(p.org)}</div></td>
+    return `<tr><td><div class="pmt-name" data-k="${p.key}" onclick="openAthletePop(this.dataset.k, '')">${p.name}</div><div class="pmt-org">${medalOrg(p.org)}</div></td>
       <td><div class="pmt-detail">${det}</div></td></tr>`;
   }).join('');
 }
