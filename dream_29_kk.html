@@ -573,6 +573,50 @@
     .athlete-org { max-width: 110px; }
     .day-tab { font-size: 11px; }
   }
+
+  /* ===== 성남팀 메달 집계 (결승 Final A 개인전 1~3위, 계주 제외 · 결과 입력 시 자동 계산) ===== */
+  .medal-section { margin: 4px 0 22px; display: flex; flex-direction: column; gap: 14px; }
+  .medal-cards { display: flex; gap: 10px; justify-content: center; }
+  .medal-card { flex: 1; max-width: 180px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 10px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .medal-card.gold   { border-color: rgba(245,200,66,0.5); background: rgba(245,200,66,0.07); }
+  .medal-card.silver { border-color: rgba(184,196,204,0.5); background: rgba(184,196,204,0.07); }
+  .medal-card.bronze { border-color: rgba(205,127,50,0.5); background: rgba(205,127,50,0.07); }
+  .medal-icon { font-size: 28px; line-height: 1; }
+  .medal-count { font-family: 'Black Han Sans', sans-serif; font-size: 36px; line-height: 1; }
+  .medal-card.gold .medal-count { color: #f5c842; }
+  .medal-card.silver .medal-count { color: #b8c4cc; }
+  .medal-card.bronze .medal-count { color: #cd7f32; }
+  .medal-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.5px; }
+  .player-medal-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .player-medal-title { padding: 12px 16px; font-size: 13px; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--border); letter-spacing: 0.5px; }
+  .player-medal-title .pmt-note { font-size: 10px; font-weight: 400; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .player-medal-table { width: 100%; border-collapse: collapse; }
+  .player-medal-table thead tr { background: rgba(255,255,255,0.03); }
+  .player-medal-table th { padding: 8px 12px; font-size: 11px; font-weight: 600; color: var(--muted); text-align: left; border-bottom: 1px solid var(--border); letter-spacing: 0.5px; }
+  .player-medal-table td { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid rgba(30,63,98,0.4); vertical-align: middle; }
+  .player-medal-table tr:last-child td { border-bottom: none; }
+  .player-medal-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .pmt-empty { text-align: center; color: var(--muted); font-size: 12px; padding: 16px !important; }
+  .pmt-name { font-weight: 700; color: #ffe066; white-space: nowrap; }
+  .pmt-org { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .pmt-medals { display: flex; gap: 2px; flex-wrap: wrap; width: 58px; flex-shrink: 0; }
+  .medal-pip { width: 16px; height: 16px; border-radius: 50%; font-size: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+  .medal-pip.g { background: rgba(245,200,66,0.25); color: #f5c842; border: 1.5px solid rgba(245,200,66,0.5); }
+  .medal-pip.s { background: rgba(184,196,204,0.2); color: #b8c4cc; border: 1.5px solid rgba(184,196,204,0.4); }
+  .medal-pip.b { background: rgba(205,127,50,0.2); color: #cd7f32; border: 1.5px solid rgba(205,127,50,0.4); }
+  .pmt-detail { font-size: 11px; color: var(--muted); line-height: 1.7; }
+  .pmt-detail-item { white-space: nowrap; }
+  .pmt-detail-item .rec { color: var(--accent); font-weight: 600; margin-left: 4px; }
+  .pmt-detail-item .mg { color: #f5c842; }
+  .pmt-detail-item .ms { color: #b8c4cc; }
+  .pmt-detail-item .mb { color: #cd7f32; }
+  @media (max-width: 600px) {
+    .medal-card { padding: 12px 6px 10px; }
+    .medal-count { font-size: 28px; }
+    .player-medal-table th, .player-medal-table td { padding: 7px 8px; }
+    .pmt-detail { font-size: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -597,6 +641,23 @@
     <div class="cheer-text">🏆 성남팀 화이팅!!</div>
     <div class="notice-text">※ 좌측 시각은 해당 경기가 속한 세션의 시작 시각입니다<br>※ 경기 당일 사정에 따라 일정이 변동될 수 있으니 수시로 확인해주세요</div>
   </header>
+
+  <!-- 성남팀 메달 집계 (결과 입력 시 자동 계산) -->
+  <div class="medal-section" id="medalSection">
+    <div class="medal-cards">
+      <div class="medal-card gold"><div class="medal-icon">🥇</div><div class="medal-count" id="cntGold">-</div><div class="medal-label">금메달</div></div>
+      <div class="medal-card silver"><div class="medal-icon">🥈</div><div class="medal-count" id="cntSilver">-</div><div class="medal-label">은메달</div></div>
+      <div class="medal-card bronze"><div class="medal-icon">🥉</div><div class="medal-count" id="cntBronze">-</div><div class="medal-label">동메달</div></div>
+    </div>
+    <div class="player-medal-wrap">
+      <div class="player-medal-title">🏅 선수별 메달 집계<span class="pmt-note">개인전 결승 1~3위 · 계주 제외</span></div>
+      <table class="player-medal-table">
+        <thead><tr><th style="width:80px">선수</th><th style="width:62px">메달</th><th>수상 종목 / 기록</th></tr></thead>
+        <tbody id="playerMedalBody"></tbody>
+      </table>
+    </div>
+  </div>
+
 
   <div class="day-tabs" id="distTabs"></div>
   <div class="group-tabs" id="groupTabs"></div>
@@ -1480,7 +1541,51 @@ function closeSearch() { searchResults.style.display = 'none'; }
 // ============================================================
 buildTabs();
 renderSchedule();
+// ============================================================
+// 성남팀 메달 집계 — 개인전 결승 1~3위, 계주 제외. 결과 기록에서 자동 계산
+// ============================================================
+function renderMedalSummary() {
+  const byP = new Map(); let ord = 0;
+  const add = (a, rk, event) => {
+    const k = a.name + '|' + a.org;
+    if (!byP.has(k)) byP.set(k, { name: a.name.replace(/\u00a0/g, ' '), org: a.org.replace(/\u00a0/g, ' '), medals: [] });
+    byP.get(k).medals.push({ type: 'GSB'[rk - 1], event, record: a.record, ord: ord });
+  };
+  items.forEach(ev => {
+    ord++;
+    if (ev.ice || ev.relay || ev.round !== '결승') return;
+    const rk = rankRound(ev.heats);
+    ev.heats.forEach(h => h.athletes.forEach(a => {
+      if (!a.name || !SEONGNAM_TEAM.has(a.name)) return;
+      const r = rk.get(akey(a));
+      if (r && !r.code && r.rk <= 3) add(a, r.rk, `[${ev.dist}] ${GROUPS[ev.grp] || ev.grp}`);
+    }));
+  });
+  const list = [...byP.values()];
+  list.forEach(p => p.medals.sort((x, y) => 'GSB'.indexOf(x.type) - 'GSB'.indexOf(y.type) || x.ord - y.ord));
+  const cnt = t => list.reduce((n, p) => n + p.medals.filter(m => m.type === t).length, 0);
+  document.getElementById('cntGold').textContent   = cnt('G');
+  document.getElementById('cntSilver').textContent = cnt('S');
+  document.getElementById('cntBronze').textContent = cnt('B');
+  const score = p => p.medals.reduce((n, m) => n + (m.type === 'G' ? 100 : m.type === 'S' ? 10 : 1), 0);
+  list.sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name, 'ko'));
+  const tbody = document.getElementById('playerMedalBody');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="3" class="pmt-empty">아직 메달 기록이 없습니다</td></tr>'; return; }
+  tbody.innerHTML = list.map(p => {
+    const pips = p.medals.map(m => `<span class="medal-pip ${m.type.toLowerCase()}">${m.type === 'G' ? '金' : m.type === 'S' ? '銀' : '銅'}</span>`).join('');
+    const det = p.medals.map(m => {
+      const cls = m.type === 'G' ? 'mg' : m.type === 'S' ? 'ms' : 'mb';
+      const ic = m.type === 'G' ? '🥇' : m.type === 'S' ? '🥈' : '🥉';
+      return `<div class="pmt-detail-item"><span class="${cls}">${ic} ${m.event}</span>${m.record ? `<span class="rec">${m.record}</span>` : ''}</div>`;
+    }).join('');
+    return `<tr><td><div class="pmt-name">${p.name}</div><div class="pmt-org">${p.org}</div></td>
+      <td style="white-space:nowrap; width:62px; vertical-align:middle"><div class="pmt-medals">${pips}</div></td>
+      <td><div class="pmt-detail">${det}</div></td></tr>`;
+  }).join('');
+}
+
 renderMaster();
+renderMedalSummary();
 applyFilters();
 </script>
 </body>
