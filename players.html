@@ -164,9 +164,22 @@ function bindSeason(rerender) {
   const on = document.querySelector('.yr.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
+function listRows() {
+  return P.filter(p => (state.tab === '전체' || (state.tab === '대일' ? (p.level === '대학' || p.level === '일반') : p.level === state.tab)) && (!state.q || p.name.includes(state.q)));
+}
+function listBodyHtml() {
+  const rows = listRows();
+  return `
+    <div class="meta-row"><span>${rows.length}명 · ${seasonLabel(state.season)}</span><span>이름순</span></div>
+    ${rows.length ? `<ul class="list">${rows.map(p => { const d = sd(p, state.season); return `<li><a class="row" href="#p=${p.key}">
+      <span class="rmain"><span class="rname">${esc(p.name)}<small>${esc(p.grade)}</small></span>
+        <span class="rsub">${esc(p.org)} · ${d.comps ? `${d.comps}개 대회 · 결승 ${d.finals}회` : '이 시즌 출전 기록 없음'}</span></span>
+      <span class="chips">${chips(d.medals)}</span>${ICON.chev}</a></li>`; }).join('')}</ul>` : '<div class="empty">검색 결과가 없습니다</div>'}
+`;
+}
+
 function renderList() {
   const tabs = [['전체','전체'],['초','초등'],['중','중등'],['고','고등'],['대일','대학·일반']];
-  const rows = P.filter(p => (state.tab === '전체' || (state.tab === '대일' ? (p.level === '대학' || p.level === '일반') : p.level === state.tab)) && (!state.q || p.name.includes(state.q)));
   const sum = i => P.reduce((t, p) => t + sd(p, state.season).medals[i], 0);
   $('#app').innerHTML = `
     <div class="top"><div><div class="kicker">성남팀 · 모든 대회</div><h1>성남팀 선수</h1></div>
@@ -179,14 +192,13 @@ function renderList() {
       <div class="stat b"><b>${sum(2)}</b><span>동</span></div></div>
     <label class="search">${ICON.search}<input id="q" type="search" placeholder="선수 이름 검색" aria-label="선수 이름 검색" value="${esc(state.q)}"></label>
     <nav class="tabs" aria-label="종별">${tabs.map(([k, l]) => `<button type="button" class="tab${state.tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>
-    <div class="meta-row"><span>${rows.length}명 · ${seasonLabel(state.season)}</span><span>이름순</span></div>
-    ${rows.length ? `<ul class="list">${rows.map(p => { const d = sd(p, state.season); return `<li><a class="row" href="#p=${p.key}">
-      <span class="rmain"><span class="rname">${esc(p.name)}<small>${esc(p.grade)}</small></span>
-        <span class="rsub">${esc(p.org)} · ${d.comps ? `${d.comps}개 대회 · 결승 ${d.finals}회` : '이 시즌 출전 기록 없음'}</span></span>
-      <span class="chips">${chips(d.medals)}</span>${ICON.chev}</a></li>`; }).join('')}</ul>` : '<div class="empty">검색 결과가 없습니다</div>'}
+    <div id="listBody" style="display:flex;flex-direction:column;gap:16px">${listBodyHtml()}</div>
     <p class="note">${esc(DATA.seasonRule)}. 메달: ${esc(DATA.medalRule)}. 성남팀 명단: 제42회 회장배 기준. 기록 출처: 대한체육회 경기기록(${esc(DATA.generated)} 갱신).</p>`;
   const q = $('#q');
-  q.addEventListener('input', e => { state.q = e.target.value.trim(); const pos = q.selectionStart; renderList(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} });
+  // 한글 입력(IME) 조합을 깨지 않도록 검색창은 다시 그리지 않고 목록만 갱신
+  const refresh = () => { state.q = q.value.trim(); $('#listBody').innerHTML = listBodyHtml(); };
+  q.addEventListener('input', e => { if (!e.isComposing) refresh(); });
+  q.addEventListener('compositionend', refresh);
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; renderList(); });
   bindSeason(renderList);
   bindTheme();
