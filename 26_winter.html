@@ -874,7 +874,7 @@
 // 다음 라운드 조편성이 나오면 숫자(예: 5)를 선수 배열로 바꿔 주세요.
 // UPDATED 값을 바꾸면 화면 하단 업데이트 시각이 바뀝니다.
 // ============================================================
-const UPDATED = '대회 일정·조편성 등록 (2026-12-21 00:16)';
+const UPDATED = '경기 일정 변경 반영 (rev, 2026-12-21 15:45)';
 
 // 성남팀 선수 명단 (이름만 적으면 노란색 + \u2713 로 강조됩니다)
 const SEONGNAM_TEAM = new Set([
@@ -913,12 +913,12 @@ const GROUPS = {
 };
 
 const DAYS = [
-  { d:1, title:'1일차', date:'2026.12.26 (토) · 17:50~23:15 · 35경기' },
-  { d:2, title:'2일차', date:'2026.12.27 (일) · 09:30~16:05 · 34경기' },
+  { d:1, title:'1일차', date:'2026.12.26 (토) · 17:50~21:50 · 24경기' },
+  { d:2, title:'2일차', date:'2026.12.27 (일) · 09:30~17:25 · 44경기' },
 ];
 
 // ============================================================
-// 경기 일정 · 조편성  ((일정및프로그램)제108회 전국동계체전 쇼트트랙 경기도대표 선발대회.xlsx)
+// 경기 일정 · 조편성  ((일정및프로그램)제108회 전국동계체전 쇼트트랙 경기도대표 선발대회_rev.xlsx)
 //   prio = 국가대표 우선선발(경주 없음, 조편성 아래 별도 표시)
 //   heats 의 원소 = 선수 배열(조편성 확정) 또는 숫자(자리 수만 정해진 미정 조)
 // ============================================================
@@ -955,176 +955,173 @@ const PROGRAM = [
     ['양유준 나루고','이선우 화정고','황인우 서현고'],
     ['김민찬 천천고','최재훈 서현고','홍태양 비봉고'],
   ]},
-  { n:9, day:1, time:'19:20', dist:'500M', grp:'MU', round:'준결승', adv:'2조 (T2+1)', heats:[
-    ['최원석 서울디지털대','이성민 경희사이버대','김민서 한체대'],
-    ['진동혁 경희대','신희성 디지털서울문화예술대','장윤성 국민대'],
+  { day:1, ice:'빙판정리 (Track)', time:'19:40' },
+  { n:9, day:1, time:'19:50', dist:'500M', grp:'WE', round:'결승', adv:'Final A', heats:[5] },
+  { n:10, day:1, time:'19:50', dist:'500M', grp:'WM', round:'결승', adv:'Final A', heats:[5] },
+  { n:11, day:1, time:'19:50', dist:'500M', grp:'WH', round:'결승', adv:'Final A', heats:[5] },
+  { n:12, day:1, time:'19:50', dist:'500M', grp:'WU', round:'결승', adv:'Final A', heats:[
+    ['서수아 한체대','김태희 용인대','지윤서 경희대','이지아 경희대'],
   ]},
-  { day:1, ice:'빙판정리 (Track)', time:'19:45' },
-  { n:10, day:1, time:'19:55', dist:'500M', grp:'WE', round:'결승', adv:'Final A', heats:[5] },
-  { n:11, day:1, time:'19:55', dist:'500M', grp:'WM', round:'결승', adv:'Final A', heats:[5] },
-  { n:12, day:1, time:'19:55', dist:'500M', grp:'WH', round:'결승', adv:'Final A', heats:[5] },
-  { n:13, day:1, time:'19:55', dist:'500M', grp:'WU', round:'결승', adv:'Final A', heats:[
-    ['서수아 한체대','지윤서 경희대','이지아 경희대'],
-  ]},
-  { n:14, day:1, time:'19:55', dist:'500M', grp:'WG', round:'결승', adv:'Final A', prio:['김건희 성남시청','최민정 성남시청'], heats:[
+  { n:13, day:1, time:'19:50', dist:'500M', grp:'WG', round:'결승', adv:'Final A', prio:['김건희 성남시청','최민정 성남시청'], heats:[
     ['서휘민 성남시청','김은서 화성시청','김지유 화성시청','유수민 화성시청(입단예정)','이유빈 고양시청'],
   ]},
-  { day:1, ice:'빙판정리 (Track)', time:'20:10' },
-  { n:15, day:1, time:'20:20', dist:'500M', grp:'ME', round:'결승', adv:'Final A', heats:[5] },
-  { n:16, day:1, time:'20:20', dist:'500M', grp:'MM', round:'결승', adv:'Final A', heats:[5] },
-  { n:17, day:1, time:'20:20', dist:'500M', grp:'MH', round:'결승', adv:'Final A', heats:[5] },
-  { n:18, day:1, time:'20:20', dist:'500M', grp:'MU', round:'결승', adv:'Final A', heats:[5] },
-  { n:19, day:1, time:'20:20', dist:'500M', grp:'MG', round:'결승', adv:'Final A', prio:['임종언 고양시청','배서찬 고양시청','신동민 화성시청','김태성 화성시청','이정민 성남시청'], heats:[
+  { n:14, day:1, time:'19:50', dist:'500M', grp:'ME', round:'결승', adv:'Final A', heats:[5] },
+  { n:15, day:1, time:'19:50', dist:'500M', grp:'MM', round:'결승', adv:'Final A', heats:[5] },
+  { n:16, day:1, time:'19:50', dist:'500M', grp:'MH', round:'결승', adv:'Final A', heats:[5] },
+  { n:17, day:1, time:'19:50', dist:'500M', grp:'MU', round:'결승', adv:'Final A', heats:[
+    ['진동혁 경희대','신희성 디지털서울문화예술대','이성민 경희사이버대','김민서 한체대','장윤성 국민대'],
+  ]},
+  { n:18, day:1, time:'19:50', dist:'500M', grp:'MG', round:'결승', adv:'Final A', prio:['임종언 고양시청','배서찬 고양시청','신동민 화성시청','김태성 화성시청','이정민 성남시청'], heats:[
     ['서이라 화성시청','이도규 성남시청','이준서 성남시청'],
   ]},
-  { day:1, ice:'빙판정리 (Full)', time:'20:35' },
-  { n:20, day:1, time:'20:50', dist:'1500M', grp:'WE', round:'준결승', adv:'2조 (T3+1)', heats:[
+  { day:1, ice:'빙판정리 (Full)', time:'20:20' },
+  { n:19, day:1, time:'20:35', dist:'1500M', grp:'WE', round:'준결승', adv:'2조 (T3+1)', heats:[
     ['김연우 평촌초','곽혜원 안일초','한지아 이매초','정은채 이의초','남연후 안양부안초','추윤지 원중초','최에스더 안양중앙초'],
     ['김소율 김포고창초','이채아 박달초','김태희 성남송현초','박규리 양주덕현초','김다솜 과천율목초','김채은 호원초'],
   ]},
-  { n:21, day:1, time:'20:50', dist:'1500M', grp:'WM', round:'준결승', adv:'2조 (T3+1)', heats:[
+  { n:20, day:1, time:'20:35', dist:'1500M', grp:'WM', round:'준결승', adv:'2조 (T3+1)', heats:[
     ['박보민 서현중','박하음 화수중','김채율 김포신곡중','정예은 위례중','최주안 부림중','류다윤 화수중'],
     ['정하온 화수중','이은채 양도중','김태린 부림중','이채영 박달중','유가윤 풍동중','임규리 김포한가람중'],
   ]},
-  { n:22, day:1, time:'20:50', dist:'1500M', grp:'ME', round:'준결승', adv:'3조 (T2+1)', heats:[
+  { n:21, day:1, time:'20:35', dist:'1500M', grp:'ME', round:'준결승', adv:'3조 (T2+1)', heats:[
     ['한서진 내손초','윤우재 성남매송초','유지안 송산초','이승호 김포고창초','양성빈 하안북초','백시원 한별초','윤현수 매원초'],
     ['김하루 원흥초','백준우 성남매송초','임태민 호동초','김현종 과천갈현초','강구윤 초롱초','박서준 수원중촌초'],
     ['유세윤 이솔초','김태윤 성남송현초','김태이 버들개초','안정빈 매송초','송지호 청수초','윤태인 원중초'],
   ]},
-  { day:1, ice:'빙판정리 (Track)', time:'21:25' },
-  { n:23, day:1, time:'21:35', dist:'1500M', grp:'MM', round:'준결승', adv:'2조 (T3+1)', heats:[
-    ['우서진 서현중','지상우 상록중','김선우 부림중','김동후 푸른솔중'],
-    ['정하율 화수중','조현후 김포하늘빛중','김기태 대평중','신재빈 화수중','진승후 서현중'],
+  { day:1, ice:'빙판정리 (Track)', time:'21:10' },
+  { n:22, day:1, time:'21:20', dist:'1500M', grp:'MM', round:'준결승', adv:'2조 (T3+1)', heats:[
+    ['우서진 서현중','지상우 상록중','김선우 부림중','신재빈 화수중'],
+    ['정하율 화수중','조현후 김포하늘빛중','김기태 대평중','김동후 푸른솔중','진승후 서현중'],
   ]},
-  { n:24, day:1, time:'21:35', dist:'1500M', grp:'MH', round:'준결승', adv:'2조 (T3+1)', heats:[
+  { n:23, day:1, time:'21:20', dist:'1500M', grp:'MH', round:'준결승', adv:'2조 (T3+1)', heats:[
     ['허재영 화정고','조우진 천천고','금민준 천천고','박주원 곡정고','박지원 동안고'],
     ['정현우 안양공업고','이성웅 호매실고','서경윤 화정고','박재민 천천고','김승겸 서현고'],
   ]},
-  { n:25, day:1, time:'21:35', dist:'1500M', grp:'MG', round:'준결승', adv:'2조 (T3+1)', prio:['이동현 고양시청','신동민 화성시청','김태성 화성시청'], heats:[
+  { n:24, day:1, time:'21:20', dist:'1500M', grp:'MG', round:'준결승', adv:'2조 (T3+1)', prio:['이동현 고양시청','신동민 화성시청','김태성 화성시청'], heats:[
     ['박건녕 화성시청','송현우 성남시청','장성우 화성시청','김한별 성남시청','한병찬 고양시청(입단예정)'],
-    ['홍경환 고양시청','이도규 성남시청','이정민 화성시청','심준철 화성시청'],
+    ['홍경환 고양시청','이도규 성남시청','이정민 화성시청(입단예정)','심준철 화성시청'],
   ]},
-  { day:1, ice:'빙판정리 (Track)', time:'22:05' },
-  { n:26, day:1, time:'22:15', dist:'1500M', grp:'WE', round:'결승', adv:'Final A', heats:[7] },
-  { n:27, day:1, time:'22:15', dist:'1500M', grp:'WM', round:'결승', adv:'Final A', heats:[7] },
-  { n:28, day:1, time:'22:15', dist:'1500M', grp:'WH', round:'결승', adv:'Final A', heats:[
-    ['김도희 서현고','김지원 화정고','박가은 천천고','배정윤 부흥고','김지호 화정고','이지안 의정부여고','김민채 천천고','이채현 고양동산고'],
-  ]},
-  { n:29, day:1, time:'22:15', dist:'1500M', grp:'WU', round:'결승', adv:'Final A', heats:[
-    ['김세아 용인대','지윤서 경희대','하민정 용인대','최하랑 용인대','김도연 경희사이버대','이지아 경희대'],
-  ]},
-  { n:30, day:1, time:'22:15', dist:'1500M', grp:'WG', round:'결승', adv:'Final A', prio:['김건희 성남시청','김길리 성남시청'], heats:[
-    ['김지유 화성시청','김도현 화성시청','이유빈 고양시청','장연재 화성시청','서휘민 성남시청','노도희 화성시청'],
-  ]},
-  { day:1, ice:'빙판정리 (Track)', time:'22:40' },
-  { n:31, day:1, time:'22:50', dist:'1500M', grp:'ME', round:'결승', adv:'Final A', heats:[7] },
-  { n:32, day:1, time:'22:50', dist:'1500M', grp:'MM', round:'결승', adv:'Final A', heats:[7] },
-  { n:33, day:1, time:'22:50', dist:'1500M', grp:'MH', round:'결승', adv:'Final A', heats:[7] },
-  { n:34, day:1, time:'22:50', dist:'1500M', grp:'MU', round:'결승', adv:'Final A', heats:[
-    ['최성혁 한체대','장윤성 국민대','김민결 경희사이버대','최원석 서울디지털대','임형준 용인대','홍승민 세종사이버대','김민석 경희사이버대'],
-  ]},
-  { n:35, day:1, time:'22:50', dist:'1500M', grp:'MG', round:'결승', adv:'Final A', heats:[7] },
-  { day:1, ice:'1일차 경기 종료', time:'23:15' },
+  { day:1, ice:'1일차 경기 종료', time:'21:50' },
 
   // ══════════════ 2일차 · 2026.12.27 (일) ══════════════
   { day:2, ice:'빙판정리 및 시합준비', time:'09:30' },
-  { n:1, day:2, time:'10:00', dist:'1000M', grp:'WM', round:'준준결승', adv:'3조 (T2+2)', heats:[
+  { n:1, day:2, time:'10:00', dist:'1500M', grp:'WE', round:'결승', adv:'Final A', heats:[7] },
+  { n:2, day:2, time:'10:00', dist:'1500M', grp:'WM', round:'결승', adv:'Final A', heats:[7] },
+  { n:3, day:2, time:'10:00', dist:'1500M', grp:'WH', round:'결승', adv:'Final A', heats:[
+    ['김도희 서현고','김지원 화정고','박가은 천천고','배정윤 부흥고','김지호 화정고','이지안 의정부여고','김민채 천천고','이채현 고양동산고'],
+  ]},
+  { n:4, day:2, time:'10:00', dist:'1500M', grp:'WU', round:'결승', adv:'Final A', heats:[
+    ['김세아 용인대','지윤서 경희대','하민정 용인대','최하랑 용인대','김도연 경희사이버대','이지아 경희대'],
+  ]},
+  { n:5, day:2, time:'10:00', dist:'1500M', grp:'WG', round:'결승', adv:'Final A', prio:['김건희 성남시청','김길리 성남시청'], heats:[
+    ['김지유 화성시청','김도현 화성시청','이유빈 고양시청','장연재 화성시청','서휘민 성남시청','노도희 화성시청'],
+  ]},
+  { day:2, ice:'빙판정리 (Track)', time:'10:25' },
+  { n:6, day:2, time:'10:35', dist:'1500M', grp:'ME', round:'결승', adv:'Final A', heats:[7] },
+  { n:7, day:2, time:'10:35', dist:'1500M', grp:'MM', round:'결승', adv:'Final A', heats:[7] },
+  { n:8, day:2, time:'10:35', dist:'1500M', grp:'MH', round:'결승', adv:'Final A', heats:[7] },
+  { n:9, day:2, time:'10:35', dist:'1500M', grp:'MU', round:'결승', adv:'Final A', heats:[
+    ['최성혁 한체대','장윤성 국민대','김민결 경희사이버대','임형준 용인대','홍승민 세종사이버대','김민석 경희사이버대'],
+  ]},
+  { n:10, day:2, time:'10:35', dist:'1500M', grp:'MG', round:'결승', adv:'Final A', heats:[7] },
+  { day:2, ice:'빙판정리 (Full)', time:'11:00' },
+  { n:11, day:2, time:'11:15', dist:'1000M', grp:'WM', round:'준준결승', adv:'3조 (T2+2)', heats:[
     ['임채민 부림중','임규리 김포한가람중','류다윤 화수중'],
     ['윤송현 화정중','황서우 서현중','최운서 낙원중','박하음 화수중'],
     ['김채율 김포신곡중','이은채 양도중','조아인 화수중','유가윤 풍동중'],
   ]},
-  { n:2, day:2, time:'10:00', dist:'1000M', grp:'ME', round:'준준결승', adv:'3조 (T2+2)', heats:[
+  { n:12, day:2, time:'11:15', dist:'1000M', grp:'ME', round:'준준결승', adv:'3조 (T2+2)', heats:[
     ['최지안 수원원일초','김태호 양주덕현초','김현종 과천갈현초','강구윤 초롱초'],
     ['엄태율 은빛초','김이겸 송현초','윤현수 매원초','양성빈 하안북초'],
     ['김시환 청수초','허태영 보름초','류강민 성라초','임정현 의정부청룡초'],
   ]},
-  { n:3, day:2, time:'10:00', dist:'1000M', grp:'MH', round:'준준결승', adv:'3조 (T2+2)', heats:[
+  { n:13, day:2, time:'11:15', dist:'1000M', grp:'MH', round:'준준결승', adv:'3조 (T2+2)', heats:[
     ['국대헌 평촌고','김민찬 천천고','허재영 화정고','윤태상 서현고'],
     ['양유준 나루고','조우진 천천고','최재훈 서현고'],
     ['황인우 서현고','박주원 곡정고','정현우 안양공업고','김용현 천천고'],
   ]},
-  { day:2, ice:'빙판정리 (Track)', time:'10:35' },
-  { n:4, day:2, time:'10:45', dist:'1000M', grp:'WE', round:'준결승', adv:'2조 (T2+1)', heats:[
+  { day:2, ice:'빙판정리 (Track)', time:'11:50' },
+  { n:14, day:2, time:'12:00', dist:'1000M', grp:'WE', round:'준결승', adv:'2조 (T2+1)', heats:[
     ['이소윤 죽전초','김채이 태안초','남연후 안양부안초','박서하 청수초','김채은 호원초'],
     ['김세원 곡정초','유지안 과천갈현초','조민지 궁내초','신혜담 가현초'],
   ]},
-  { n:5, day:2, time:'10:45', dist:'1000M', grp:'WM', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
-  { n:6, day:2, time:'10:45', dist:'1000M', grp:'WH', round:'준결승', adv:'2조 (T2+1)', heats:[
+  { n:15, day:2, time:'12:00', dist:'1000M', grp:'WM', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
+  { n:16, day:2, time:'12:00', dist:'1000M', grp:'WH', round:'준결승', adv:'2조 (T2+1)', heats:[
     ['배정윤 부흥고','주시하 서현고','노유송 화정고'],
     ['김도희 서현고','김지호 화정고','이지안 의정부여고','이서희 화정고'],
   ]},
-  { day:2, ice:'빙판정리 (Track)', time:'11:10' },
-  { n:7, day:2, time:'11:20', dist:'1000M', grp:'ME', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
-  { n:8, day:2, time:'11:20', dist:'1000M', grp:'MM', round:'준결승', adv:'2조 (T2+1)', heats:[
+  { day:2, ice:'빙판정리 (Track)', time:'12:25' },
+  { n:17, day:2, time:'12:35', dist:'1000M', grp:'ME', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
+  { n:18, day:2, time:'12:35', dist:'1000M', grp:'MM', round:'준결승', adv:'2조 (T2+1)', heats:[
     ['김지환 백양중','김태환 동수원중','임동규 연무중'],
     ['김도윤 동수원중','임지우 서현중','조현후 김포하늘빛중','JIANG HELIN(장혁림) 함현중'],
   ]},
-  { n:9, day:2, time:'11:20', dist:'1000M', grp:'MH', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
-  { n:10, day:2, time:'11:20', dist:'1000M', grp:'MU', round:'준결승', adv:'2조 (T2+1)', heats:[
+  { n:19, day:2, time:'12:35', dist:'1000M', grp:'MH', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
+  { n:20, day:2, time:'12:35', dist:'1000M', grp:'MU', round:'준결승', adv:'2조 (T2+1)', heats:[
     ['김민서 한체대','신희성 디지털서울문화예술대','진동혁 경희대','이성민 경희사이버대'],
     ['홍승민 세종사이버대','김민결 경희사이버대','최성혁 한체대'],
   ]},
-  { day:2, ice:'빙판정리 (Track)', time:'11:50' },
-  { n:11, day:2, time:'12:00', dist:'1000M', grp:'WE', round:'결승', adv:'Final A', heats:[5] },
-  { n:12, day:2, time:'12:00', dist:'1000M', grp:'WM', round:'결승', adv:'Final A', heats:[5] },
-  { n:13, day:2, time:'12:00', dist:'1000M', grp:'WH', round:'결승', adv:'Final A', heats:[5] },
-  { n:14, day:2, time:'12:00', dist:'1000M', grp:'WU', round:'결승', adv:'Final A', heats:[
-    ['서수아 한체대','최하랑 용인대'],
+  { day:2, ice:'빙판정리 (Track)', time:'13:05' },
+  { n:21, day:2, time:'13:15', dist:'1000M', grp:'WE', round:'결승', adv:'Final A', heats:[5] },
+  { n:22, day:2, time:'13:15', dist:'1000M', grp:'WM', round:'결승', adv:'Final A', heats:[5] },
+  { n:23, day:2, time:'13:15', dist:'1000M', grp:'WH', round:'결승', adv:'Final A', heats:[5] },
+  { n:24, day:2, time:'13:15', dist:'1000M', grp:'WU', round:'결승', adv:'Final A', heats:[
+    ['서수아 한체대','최하랑 용인대','김태희 용인대'],
   ]},
-  { n:15, day:2, time:'12:00', dist:'1000M', grp:'WG', round:'결승', adv:'Final A', prio:['김길리 성남시청'], heats:[
+  { n:25, day:2, time:'13:15', dist:'1000M', grp:'WG', round:'결승', adv:'Final A', prio:['김길리 성남시청'], heats:[
     ['김은서 화성시청','노도희 화성시청'],
   ]},
-  { day:2, ice:'빙판정리 (Track)', time:'12:20' },
-  { n:16, day:2, time:'12:20', dist:'1000M', grp:'ME', round:'결승', adv:'Final A', heats:[5] },
-  { n:17, day:2, time:'12:20', dist:'1000M', grp:'MM', round:'결승', adv:'Final A', heats:[5] },
-  { n:18, day:2, time:'12:20', dist:'1000M', grp:'MH', round:'결승', adv:'Final A', heats:[5] },
-  { n:19, day:2, time:'12:20', dist:'1000M', grp:'MU', round:'결승', adv:'Final A', heats:[5] },
-  { n:20, day:2, time:'12:20', dist:'1000M', grp:'MG', round:'결승', adv:'Final A', prio:['이동현 고양시청','배서찬 고양시청','이정민 성남시청'], heats:[
+  { day:2, ice:'빙판정리 (Track)', time:'13:35' },
+  { n:26, day:2, time:'13:45', dist:'1000M', grp:'ME', round:'결승', adv:'Final A', heats:[5] },
+  { n:27, day:2, time:'13:45', dist:'1000M', grp:'MM', round:'결승', adv:'Final A', heats:[5] },
+  { n:28, day:2, time:'13:45', dist:'1000M', grp:'MH', round:'결승', adv:'Final A', heats:[5] },
+  { n:29, day:2, time:'13:45', dist:'1000M', grp:'MU', round:'결승', adv:'Final A', heats:[5] },
+  { n:30, day:2, time:'13:45', dist:'1000M', grp:'MG', round:'결승', adv:'Final A', prio:['이동현 고양시청','배서찬 고양시청','이정민 성남시청'], heats:[
     ['홍경환 고양시청','박건녕 화성시청','김한별 성남시청','서이라 화성시청','장성우 화성시청'],
   ]},
-  { day:2, ice:'빙판정리 (Full)', time:'12:50' },
-  { n:21, day:2, time:'13:20', dist:'2000M', grp:'WE', round:'준결승', adv:'2조 (T1+6)', heats:[
+  { day:2, ice:'빙판정리 (Full)', time:'14:05' },
+  { n:31, day:2, time:'14:35', dist:'2000M', grp:'WE', round:'준결승', adv:'2조 (T1+6)', heats:[
     ['김연우 평촌초','이지우 수원송림초','이유주 세곡초','최하빈 CIYA국제학교','박서아 성남매송초','정은채 이의초','김다솜 과천율목초'],
     ['이채아 박달초','박규리 양주덕현초','김소율 김포고창초','추윤지 원중초','한지아 이매초','고다흰 비산초','박나은 청계초','곽혜원 안일초'],
   ]},
-  { n:22, day:2, time:'13:20', dist:'2000M', grp:'ME', round:'준결승', adv:'2조 (T1+6)', heats:[
+  { n:32, day:2, time:'14:35', dist:'2000M', grp:'ME', round:'준결승', adv:'2조 (T1+6)', heats:[
     ['김하루 원흥초','백준우 성남매송초','한서진 내손초','윤태인 원중초','유지안 송산초','박서준 수원중촌초','안정빈 매송초'],
     ['이승호 김포고창초','유세윤 이솔초','김태이 버들개초','윤우재 성남매송초','송지호 청수초','임지완 신현초'],
   ]},
-  { day:2, ice:'빙판정리 (Track)', time:'13:45' },
-  { n:23, day:2, time:'13:55', dist:'3000M', grp:'MM', round:'준결승', adv:'2조 (T1+6)', heats:[
+  { day:2, ice:'빙판정리 (Track)', time:'15:00' },
+  { n:33, day:2, time:'15:10', dist:'3000M', grp:'MM', round:'준결승', adv:'2조 (T1+6)', heats:[
     ['우서진 서현중','김선우 부림중','지상우 상록중','김동후 푸른솔중','신재빈 화수중'],
     ['신윤철 동수원중','최준호 운양중','김기태 대평중','정하율 화수중','진승후 서현중','고기성 부림중'],
   ]},
-  { n:24, day:2, time:'13:55', dist:'3000M', grp:'MH', round:'준결승', adv:'2조 (T1+6)', heats:[
+  { n:34, day:2, time:'15:10', dist:'3000M', grp:'MH', round:'준결승', adv:'2조 (T1+6)', heats:[
     ['박지원 동안고','금민준 천천고','홍태양 비봉고','김승겸 서현고','서경윤 화정고'],
     ['이성웅 호매실고','윤태상 서현고','김용현 천천고','이선우 화정고','박재민 천천고','국대헌 평촌고'],
   ]},
-  { day:2, ice:'빙판정리 (Track)', time:'14:25' },
-  { n:25, day:2, time:'14:35', dist:'2000M', grp:'WE', round:'결승', adv:'Final A', heats:[8] },
-  { n:26, day:2, time:'14:35', dist:'3000M', grp:'WM', round:'결승', adv:'Final A', heats:[
+  { day:2, ice:'빙판정리 (Track)', time:'15:45' },
+  { n:35, day:2, time:'15:55', dist:'2000M', grp:'WE', round:'결승', adv:'Final A', heats:[8] },
+  { n:36, day:2, time:'15:55', dist:'3000M', grp:'WM', round:'결승', adv:'Final A', heats:[
     ['정하온 화수중','이채영 박달중','최수안 동수원중','최주안 부림중','정예은 위례중','임채민 부림중'],
   ]},
-  { n:27, day:2, time:'14:35', dist:'3000M', grp:'WH', round:'결승', adv:'Final A', heats:[
+  { n:37, day:2, time:'15:55', dist:'3000M', grp:'WH', round:'결승', adv:'Final A', heats:[
     ['장유리 평촌고','이민솔 화정고','박가은 천천고','김지원 화정고','김민채 천천고'],
   ]},
-  { n:28, day:2, time:'14:35', dist:'3000M', grp:'WU', round:'결승', adv:'Final A', heats:[
+  { n:38, day:2, time:'15:55', dist:'3000M', grp:'WU', round:'결승', adv:'Final A', heats:[
     ['김도연 경희사이버대','김세아 용인대','하민정 용인대'],
   ]},
-  { n:29, day:2, time:'14:35', dist:'3000M', grp:'WG', round:'결승', adv:'Final A', prio:['최민정 성남시청'], heats:[
+  { n:39, day:2, time:'15:55', dist:'3000M', grp:'WG', round:'결승', adv:'Final A', prio:['최민정 성남시청'], heats:[
     ['장연재 화성시청','유수민 화성시청(입단예정)','김도현 화성시청'],
   ]},
-  { day:2, ice:'빙판정리 (Track)', time:'15:15' },
-  { n:30, day:2, time:'15:25', dist:'2000M', grp:'ME', round:'결승', adv:'Final A', heats:[8] },
-  { n:31, day:2, time:'15:25', dist:'3000M', grp:'MM', round:'결승', adv:'Final A', heats:[8] },
-  { n:32, day:2, time:'15:25', dist:'3000M', grp:'MH', round:'결승', adv:'Final A', heats:[8] },
-  { n:33, day:2, time:'15:25', dist:'3000M', grp:'MU', round:'결승', adv:'Final A', heats:[
+  { day:2, ice:'빙판정리 (Track)', time:'16:35' },
+  { n:40, day:2, time:'16:45', dist:'2000M', grp:'ME', round:'결승', adv:'Final A', heats:[8] },
+  { n:41, day:2, time:'16:45', dist:'3000M', grp:'MM', round:'결승', adv:'Final A', heats:[8] },
+  { n:42, day:2, time:'16:45', dist:'3000M', grp:'MH', round:'결승', adv:'Final A', heats:[8] },
+  { n:43, day:2, time:'16:45', dist:'3000M', grp:'MU', round:'결승', adv:'Final A', heats:[
     ['김민석 경희사이버대','임형준 용인대'],
   ]},
-  { n:34, day:2, time:'15:25', dist:'3000M', grp:'MG', round:'결승', adv:'Final A', prio:['임종언 고양시청'], heats:[
-    ['심준철 화성시청','송현우 성남시청','한병찬 고양시청(입단예정)','이정민 화성시청','이준서 성남시청'],
+  { n:44, day:2, time:'16:45', dist:'3000M', grp:'MG', round:'결승', adv:'Final A', prio:['임종언 고양시청'], heats:[
+    ['심준철 화성시청','송현우 성남시청','한병찬 고양시청(입단예정)','이정민 화성시청(입단예정)','이준서 성남시청'],
   ]},
-  { day:2, ice:'2일차 경기 종료', time:'16:05' },
+  { day:2, ice:'2일차 경기 종료', time:'17:25' },
 
 ];
 
