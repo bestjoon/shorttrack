@@ -158,7 +158,7 @@ const seasonLabel = s => `${s} 시즌`;
 const themeBtn = () => { const light = document.documentElement.getAttribute('data-theme') === 'light';
   return `<button class="icon-btn" id="themeBtn" type="button" aria-label="${light ? '다크 모드로' : '밝은 모드로'}">${light ? ICON.moon : ICON.sun}</button>`; };
 const chips = m => (m[0] ? `<span class="chip g" aria-label="금 ${m[0]}">${m[0]}</span>` : '') + (m[1] ? `<span class="chip s" aria-label="은 ${m[1]}">${m[1]}</span>` : '') + (m[2] ? `<span class="chip b" aria-label="동 ${m[2]}">${m[2]}</span>` : '');
-const seasonBar = () => `<nav class="years" aria-label="시즌 선택">${SEASONS.map(y => `<button type="button" class="yr${y === state.season ? ' on' : ''}" data-season="${y}" aria-pressed="${y === state.season}">${y}${y === DATA.season ? ' (올해)' : ''}</button>`).join('')}</nav>`;
+const seasonBar = (list = SEASONS, cur = state.season) => `<nav class="years" aria-label="시즌 선택">${list.map(y => `<button type="button" class="yr${y === cur ? ' on' : ''}" data-season="${y}" aria-pressed="${y === cur}">${y}${y === DATA.season ? ' (올해)' : ''}</button>`).join('')}</nav>`;
 function bindSeason(rerender) {
   document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { state.season = +b.dataset.season; const y = scrollY; rerender(); scrollTo(0, y); });
   const on = document.querySelector('.yr.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -214,7 +214,8 @@ const meetHtml = c => `<article class="meet"><header><b>${esc(c.name)}</b><span>
     <span class="t">${esc(e.rec) || '<span style="color:var(--muted)">-</span>'}${e.pts != null ? `<span class="pts">${e.pts}점</span>` : ''}</span></div>`).join('')}</article>`;
 
 function renderDetail(p) {
-  const S = state.season, d = sd(p, S);
+  const pys = Object.keys(p.seasons).map(Number).sort((a, b) => b - a);
+  const S = pys.includes(state.season) || !pys.length ? state.season : pys[0], d = sd(p, S);
   const orgH = p.orgHistory.map(o => `${esc(o.org)}(${o.season}~)`).join(' → ');
   const pbCard = dist => { const x = p.pb[dist]; const sb = d.best[dist];
     if (!x) return `<div class="pbc"><div class="d">${dist}</div><div class="v">-</div><div class="w">기록 없음</div></div>`;
@@ -235,7 +236,7 @@ function renderDetail(p) {
         <div class="pline">${esc(p.org)} · ${esc(p.group)}</div>
         <div class="psub">소속 이력: ${orgH || '-'}</div>
         <div class="psub">통산 메달 금 ${p.careerMedals[0]} · 은 ${p.careerMedals[1]} · 동 ${p.careerMedals[2]}</div></div></div>
-    ${seasonBar()}
+    ${pys.length ? seasonBar(pys, S) : ''}
     <div class="grid4" aria-label="${S} 시즌 요약">
       <div class="stat"><b>${d.comps}</b><span>출전 대회</span></div>
       <div class="stat"><b>${d.finals}</b><span>결승 진출</span></div>
