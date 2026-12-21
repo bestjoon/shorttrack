@@ -875,6 +875,7 @@
   html[data-theme="light"] .player-medal-table thead tr { background: rgba(10,40,70,0.03); }
 
   /* 메달 표: 이름·소속 한 줄 */
+  .player-medal-table .pmt-name[data-k] { cursor: pointer; text-decoration: underline dotted rgba(127,160,190,0.55); text-underline-offset: 3px; }
   .player-medal-table .pmt-name { display: inline; }
   .player-medal-table .pmt-org { display: inline; margin-left: 5px; }
   /* 메달 표: 메달 칸 없이 선수 / 수상 종목·기록 두 칸, 줄바꿈 없음 */
@@ -2678,7 +2679,7 @@ function renderMedalSummary() {
       const r = rk.get(akey(a));
       if (!r || r.code || r.rk > 3) return;
       const k = akey(a);
-      if (!byP.has(k)) byP.set(k, { name: a.name.replace(/\u00a0/g, ' '), org: a.org.replace(/\u00a0/g, ' '), medals: [] });
+      if (!byP.has(k)) byP.set(k, { key: k, name: a.name.replace(/\u00a0/g, ' '), org: a.org.replace(/\u00a0/g, ' '), medals: [] });
       byP.get(k).medals.push({ type: 'GSB'[r.rk - 1], event: `[${ev.dist}] ${GROUPS[ev.grp] || ev.grp}`,
         record: a.record, ord: (ev.day || 0) * 1000 + (DORD[ev.dist] || 9) * 10 });
     }));
@@ -2701,7 +2702,7 @@ function renderMedalSummary() {
       const ic = m.type === 'G' ? '🥇' : m.type === 'S' ? '🥈' : '🥉';
       return `<div class="pmt-detail-item"><span class="${cls}">${ic} ${m.event}</span>${m.record ? `<span class="rec">${m.record}</span>` : ''}</div>`;
     }).join('');
-    return `<tr><td><div class="pmt-name">${p.name}</div><div class="pmt-org">${medalOrg(p.org)}</div></td>
+    return `<tr><td><div class="pmt-name" data-k="${p.key}" onclick="openAthletePop(this.dataset.k, '')">${p.name}</div><div class="pmt-org">${medalOrg(p.org)}</div></td>
       <td><div class="pmt-detail">${det}</div></td></tr>`;
   }).join('');
 }
