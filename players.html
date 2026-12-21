@@ -221,7 +221,7 @@ function renderDetail(p) {
     if (!x) return `<div class="pbc"><div class="d">${dist}</div><div class="v">-</div><div class="w">기록 없음</div></div>`;
     const isNew = x.season === S;
     return `<div class="pbc${isNew ? ' new' : ''}"><div class="d">${dist}${isNew ? '<span class="newtag">NEW</span>' : ''}</div><div class="v">${esc(x.rec)}</div>
-      <div class="w">${x.season} · ${esc(x.comp)}</div><div class="w">${S} 시즌 ${sb ? esc(sb) : '기록 없음'}</div></div>`; };
+      <div class="w">${x.season} · ${esc(x.comp)}</div><div class="w">${S}: ${sb ? esc(sb) : '-'}</div></div>`; };
   const hlBadge = k => k === 'pb' ? 'PB' : ({ gold: '1', silver: '2', bronze: '3' }[k] || '');
   const years = [...p.yearly].reverse();
   const shownYears = state.allYears ? years : years.slice(0, 8);
