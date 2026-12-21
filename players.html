@@ -190,7 +190,7 @@ function renderList() {
       <div class="stat g"><b>${sum(0)}</b><span>금</span></div>
       <div class="stat s"><b>${sum(1)}</b><span>은</span></div>
       <div class="stat b"><b>${sum(2)}</b><span>동</span></div></div>
-    <label class="search">${ICON.search}<input id="q" type="search" placeholder="선수 이름 검색" aria-label="선수 이름 검색" value="${esc(state.q)}"></label>
+    <label class="search">${ICON.search}<input id="q" type="search" name="sn-player-q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="선수 이름 검색" aria-label="선수 이름 검색" value="${esc(state.q)}"></label>
     <nav class="tabs" aria-label="종별">${tabs.map(([k, l]) => `<button type="button" class="tab${state.tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>
     <div id="listBody" style="display:flex;flex-direction:column;gap:16px">${listBodyHtml()}</div>
     <p class="note">${esc(DATA.seasonRule)}. 메달: ${esc(DATA.medalRule)}. 성남팀 명단: 제42회 회장배 기준. 기록 출처: 대한체육회 경기기록(${esc(DATA.generated)} 갱신).</p>`;
