@@ -642,6 +642,47 @@
     .player-medal-table th:first-child, .player-medal-table td:first-child { padding-left: 10px; }
     .pmt-org { font-size: 10px; }
   }
+
+  /* ===== 선수 기록 팝업 (회장배 방식) ===== */
+  .sched-pop { position: fixed; inset: 0; z-index: 1000; background: rgba(5,12,24,0.72); display: flex;
+    align-items: center; justify-content: center; padding: 10px; }
+  .sched-pop-box { width: 100%; max-width: 560px; max-height: 100%; background: var(--deep); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
+  .sched-pop-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--card);
+    border-bottom: 1px solid var(--border); }
+  .sched-pop-head h3 { flex: 1; font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+  .sched-pop-close { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 8px;
+    padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .sched-pop-close:hover { border-color: var(--accent); color: var(--accent); }
+  .sched-pop-body { overflow-y: auto; padding: 6px 12px 14px; -webkit-overflow-scrolling: touch; }
+  .sched-pop-sub { font-size: 11px; color: var(--muted); margin: 6px 2px 8px; }
+  @keyframes evFlash { 0%,100% { box-shadow: none; } 30%,70% { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(0,201,255,0.45); } }
+  .time-group.flash { animation: evFlash 1.6s ease-in-out; border-color: var(--accent); }
+  .athlete-name[data-k] { cursor: pointer; text-decoration: underline dotted rgba(127,160,190,0.55); text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
+  .ath-pop .sched-pop-box { max-width: 520px; }
+  .ath-head { flex: 1; min-width: 0; }
+  .ath-head .an { font-size: 16px; font-weight: 800; color: var(--text); }
+  .ath-head .an.seongnam { color: #ffe066; }
+  .ath-head .ao { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .ath-sum { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .ath-chip { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 20px; border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+  .ath-chip.m1 { border-color: #f5c842; color: #f5c842; } .ath-chip.m2 { border-color: #b8c4cc; color: #b8c4cc; } .ath-chip.m3 { border-color: #cd7f32; color: #cd7f32; }
+  .ath-row { display: grid; grid-template-columns: 44px 1fr auto 12px; gap: 2px 8px; align-items: center; padding: 8px 4px;
+    border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+  .ath-row:hover, .ath-row:active { background: rgba(0,201,255,0.10); }
+  .ath-row .ad { font-size: 10.5px; color: var(--accent); font-weight: 700; line-height: 1.3; }
+  .ath-row .ae { font-size: 12.5px; color: var(--text); line-height: 1.35; }
+  .ath-row .ae b { font-weight: 700; }
+  .ath-row .ah { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ath-row .ar { text-align: right; white-space: nowrap; }
+  .ath-row .ar .rk { font-size: 11px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+  .ath-row .ar .rk.r1 { color: #f5c842; } .ath-row .ar .rk.r2 { color: #b8c4cc; } .ath-row .ar .rk.r3 { color: #cd7f32; }
+  .ath-row .ar .rc { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+  .ath-row .ar .rc.dnf { color: #e63946; font-size: 11px; }
+  .ath-row .ar .wait { font-size: 11px; color: var(--muted); }
+  .ath-row .ar .q-badge, .ath-row .ar .pts-badge { margin-left: 4px; }
+  .ath-row .ago { color: var(--muted); font-size: 15px; }
+  .player-medal-table .pmt-name[data-k] { cursor: pointer; text-decoration: underline dotted rgba(127,160,190,0.55); text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -3588,7 +3629,7 @@ function renderHeats(heats, hasData) {
         html += `<li class="heat-athlete" data-name="${a.name}">
           ${rankHtml}
           <span class="lane-dot ${lc.cls}" title="${lc.label}"></span>
-          <span class="athlete-name${SEONGNAM_TEAM.has(a.name) ? ' seongnam' : ''}">${a.name}</span>
+          <span class="athlete-name${SEONGNAM_TEAM.has(a.name) ? ' seongnam' : ''}" data-k="${a.name}|${a.org}">${a.name}</span>
           <span class="athlete-org">${a.org}</span>
           ${recHtml}
         </li>`;
@@ -3773,6 +3814,113 @@ function closeSearch() {
 // ============================================================
 // 성남팀 메달 집계 — 개인전 결승 1~3위, 계주 제외. 결과 기록에서 자동 계산
 // ============================================================
+// ============================================================
+// 선수 기록 팝업 (회장배 방식) — 조편성·메달 집계의 이름 클릭
+// ============================================================
+const recSpecial = r => /DNF|PEN|DSQ|DNS|NO\s*TIME/i.test(String(r || ''));
+function athleteEntries(key) {
+  const out = [];
+  scheduleData.forEach(day => day.events.forEach(ev => {
+    if (ev.type === 'ice' || !ev.heats) return;
+    const nm = ev.name || '';
+    const dist = (nm.match(/(\d+M)/) || ['', ''])[1];
+    const round = /준준결승/.test(nm) ? '준준결승' : /준결승/.test(nm) ? '준결승' : /결승/.test(nm) ? '결승' : /예선/.test(nm) ? '예선' : '';
+    const grpName = nm.replace(/\s*\d+M.*$/, '').trim();
+    ev.heats.forEach((h, hi) => {
+      const a = h.athletes.find(x => x.name && x.name + '|' + x.org === key);
+      if (!a) return;
+      const hasRec = h.athletes.some(x => x.record);
+      let rank = null;
+      if (a.record && !recSpecial(a.record) && parseRecord(a.record) !== Infinity) {
+        rank = h.athletes.filter(x => x.record && !recSpecial(x.record) && parseRecord(x.record) !== Infinity)
+          .sort((x, y) => parseRecord(x.record) - parseRecord(y.record)).indexOf(a) + 1;
+      }
+      const fab = round === '결승' ? ((String(h.heatName || '').match(/결승\s*([AB])/) || ['', ''])[1]) : '';
+      out.push({ day, ev, a, dist, round, fab, medalOk: round === '결승' && fab !== 'B', grpName, heatNo: hi + 1, nHeats: ev.heats.length, hasRec, rank,
+                 lane: LANE_COLORS[a.lane] || { cls: 'lane-white', label: a.lane || '' } });
+    });
+  }));
+  return out;
+}
+function athleteSummary(ents) {
+  const by = new Map();
+  ents.forEach(e => by.set(e.dist + (/계주/.test(e.ev.name) ? ' 계주' : ''), e));
+  return [...by.entries()].map(([d, e]) => {
+    const r = e.round;
+    let t, cls = '';
+    if (!e.a.record) t = r === '결승' ? '결승 진출' : `${r} ${e.hasRec ? '-' : '경기 전'}`;
+    else if (recSpecial(e.a.record)) t = `${r} ${e.a.record.split(' ')[0]}`;
+    else if (r === '결승') { t = `결승${e.fab ? ' ' + e.fab : ''} ${e.rank}위`; if (e.medalOk && e.rank <= 3) { cls = 'm' + e.rank; t = ['', '\u{1F947}', '\u{1F948}', '\u{1F949}'][e.rank] + ' ' + t; } }
+    else t = `${r} 탈락`;
+    return `<span class="ath-chip ${cls}">${d} · ${t}</span>`;
+  }).join('');
+}
+function openAthletePop(key) {
+  const ents = athleteEntries(key);
+  if (!ents.length) return;
+  const a0 = ents[0].a, sn = SEONGNAM_TEAM.has(a0.name);
+  const grps = [...new Set(ents.map(e => e.grpName).filter(g => g && !/계주/.test(g)))].join(', ');
+  const rows = ents.map(e => {
+    const D = `${e.day.dayLabel}<br>${e.ev.time || ''}`;
+    const heat = e.fab ? `Final ${e.fab} · ` : e.nHeats > 1 ? `${e.heatNo}조 · ` : (e.round === '결승' ? '' : '1조 · ');
+    let res;
+    if (!e.a.record) res = `<span class="wait">${e.hasRec ? '-' : '경기 전'}</span>`;
+    else {
+      const sp = recSpecial(e.a.record);
+      const rk = e.rank ? `<span class="rk${e.rank <= 3 && e.medalOk ? ' r' + e.rank : ''}">${e.rank}위</span>` : '';
+      res = `${rk}<span class="rc${sp ? ' dnf' : ''}">${e.a.record}</span>`;
+    }
+    const title = `${e.dist} ${/계주/.test(e.ev.name) ? '계주 ' : ''}${e.round}`.trim() || e.ev.name;
+    return `<div class="ath-row" data-uid="${e.ev._uid}" data-h="${e.heatNo - 1}"><span class="ad">${D}</span>
+      <span><div class="ae">${e.ev.num ? `<b>${e.ev.num}.</b> ` : ''}${title}</div>
+        <div class="ah"><span class="lane-dot ${e.lane.cls}"></span>${heat}${e.lane.label}</div></span>
+      <span class="ar">${res}</span><span class="ago">\u203a</span></div>`;
+  }).join('');
+  const pop = document.createElement('div');
+  pop.className = 'sched-pop ath-pop';
+  pop.innerHTML = `<div class="sched-pop-box" role="dialog" aria-label="선수 기록">
+      <div class="sched-pop-head"><div class="ath-head"><div class="an${sn ? ' seongnam' : ''}">${a0.name}${sn ? ' \u2713' : ''}</div>
+        <div class="ao">${a0.org}${grps ? ' · ' + grps : ''}</div></div><button class="sched-pop-close">닫기 \u2715</button></div>
+      <div class="ath-sum">${athleteSummary(ents)}</div>
+      <div class="sched-pop-body">${rows}<div class="sched-pop-sub">경기를 누르면 해당 조편성으로 이동합니다</div></div></div>`;
+  const close = () => { pop.remove(); document.body.style.overflow = ''; };
+  pop.querySelector('.sched-pop-close').onclick = close;
+  pop.addEventListener('click', e => {
+    if (e.target === pop) return close();
+    const row = e.target.closest('.ath-row');
+    if (row) { close(); goToEvent(row.dataset.uid, key); }
+  });
+  document.body.style.overflow = 'hidden';
+  document.body.appendChild(pop);
+}
+function goToEvent(uid, key) {
+  const evEl = document.getElementById(uid);
+  if (!evEl) return;
+  const all = document.querySelector('.day-tab.all');
+  const sec = evEl.closest('.day-section');
+  if (sec && sec.classList.contains('hidden') && all) filterDay('all', all);
+  evEl.classList.remove('hidden');
+  evEl.classList.add('open');
+  setTimeout(() => {
+    clearHighlights();
+    evEl.querySelectorAll('.athlete-name[data-k]').forEach(n => {
+      if (n.dataset.k !== key) return;
+      const li = n.closest('.heat-athlete'), card = n.closest('.heat-card');
+      if (li) li.classList.add('highlighted');
+      if (card) card.classList.add('highlight');
+    });
+    evEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash');
+    setTimeout(() => evEl.classList.remove('flash'), 1700);
+  }, 60);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.athlete-name[data-k]');
+  if (!t || t.closest('.sched-pop')) return;
+  e.stopPropagation();
+  openAthletePop(t.dataset.k);
+}, true);
+
 const medalOrg = o => String(o).replace(/초등학교$/, '초').replace(/여자중학교$/, '여중').replace(/중학교$/, '중').replace(/여자고등학교$/, '여고').replace(/고등학교$/, '고').replace(/대학교$/, '대');
 function renderMedalSummary() {
   const byP = new Map(); let ord = 0;
@@ -3810,7 +3958,7 @@ function renderMedalSummary() {
       const ic = m.type === 'G' ? '🥇' : m.type === 'S' ? '🥈' : '🥉';
       return `<div class="pmt-detail-item"><span class="${cls}">${ic} ${m.event}</span>${m.record ? `<span class="rec">${m.record}</span>` : ''}</div>`;
     }).join('');
-    return `<tr><td><div class="pmt-name">${p.name}</div><div class="pmt-org">${medalOrg(p.org)}</div></td>
+    return `<tr><td><div class="pmt-name" data-k="${p.name}|${p.org}" onclick="openAthletePop(this.dataset.k)">${p.name}</div><div class="pmt-org">${medalOrg(p.org)}</div></td>
       <td><div class="pmt-detail">${det}</div></td></tr>`;
   }).join('');
 }
