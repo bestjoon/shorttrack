@@ -828,6 +828,7 @@
   .pts-slot { width: 30px; flex-shrink: 0; text-align: right; }
   .q-slot { width: 21px; flex-shrink: 0; display: flex; justify-content: flex-end; }
   .athlete-record { width: 66px; min-width: 66px; text-align: right; flex-shrink: 0; }
+  .ath-hist { display: inline-block; margin-top: 5px; padding: 3px 0; font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none; }
 </style>
 </head>
 <body>
@@ -2154,7 +2155,7 @@ function openAthletePop(key, grp) {
   pop.className = 'sched-pop ath-pop';
   pop.innerHTML = `<div class="sched-pop-box" role="dialog" aria-label="선수 기록">
       <div class="sched-pop-head"><div class="ath-head"><div class="an${sn ? ' seongnam' : ''}">${a0.name}${sn ? ' \u2713' : ''}${gradeOf(a0, ents[0].ev.grp) ? `<span class="an-grade">${gradeOf(a0, ents[0].ev.grp)}</span>` : ''}</div>
-        <div class="ao">${a0.org} · ${grpName}</div></div><button class="ath-ms-btn"${masterRow(key, ents[0].ev.grp) ? '' : ' disabled title="마스터 컨트롤 시트에 아직 없음"'}>\u{1F4CA} 마스터 시트</button><button class="sched-pop-close">닫기 \u2715</button></div>
+        <div class="ao">${a0.org} · ${grpName}</div>${sn ? `<a class="ath-hist" href="players.html#n=${encodeURIComponent(String(a0.name).replace(/\u00a0/g, ' '))}">시즌 기록·History 보기 \u203a</a>` : ''}</div><button class="ath-ms-btn"${masterRow(key, ents[0].ev.grp) ? '' : ' disabled title="마스터 컨트롤 시트에 아직 없음"'}>\u{1F4CA} 마스터 시트</button><button class="sched-pop-close">닫기 \u2715</button></div>
       <div class="ath-sum">${athleteSummary(ents)}</div>
       <div class="sched-pop-body">${rows}<div class="sched-pop-sub">경기를 누르면 해당 조편성으로 이동합니다</div></div></div>`;
   const close = () => { pop.remove(); document.body.style.overflow = ''; };

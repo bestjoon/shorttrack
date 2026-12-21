@@ -75,6 +75,8 @@
   footer { font-size: 12px; color: var(--faint); border-top: 1px solid var(--line); padding-top: 16px; line-height: 1.7; }
   footer a { color: var(--accent); }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+  .players-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: inherit; min-height: 64px; }
+  .players-link:hover { border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -89,6 +91,14 @@
   </header>
 
   <section class="hero" id="hero" aria-label="다가오는 대회"></section>
+
+  <a class="card players-link" href="players.html" aria-label="성남팀 선수 기록 보기">
+    <span style="display:flex;flex-direction:column;gap:4px;min-width:0">
+      <b style="font-size:17px;color:var(--strong)">성남팀 선수 기록</b>
+      <span style="font-size:14px;color:var(--muted)">선수별 이번 시즌 결과 · 개인 최고기록 · History</span>
+    </span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0;color:var(--muted)"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
 
   <section aria-label="대회 목록" style="display:flex;flex-direction:column;gap:14px">
     <div class="list-head">
