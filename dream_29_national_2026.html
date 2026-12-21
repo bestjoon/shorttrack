@@ -626,6 +626,9 @@
     .pmt-detail { font-size: 10px; }
   }
 
+  /* 메달 표: 이름·소속 한 줄 */
+  .player-medal-table .pmt-name { display: inline; }
+  .player-medal-table .pmt-org { display: inline; margin-left: 5px; }
   /* 메달 표: 메달 칸 없이 선수 / 수상 종목·기록 두 칸, 줄바꿈 없음 */
   .player-medal-table { table-layout: auto; }
   .player-medal-table th:first-child, .player-medal-table td:first-child { width: 1%; white-space: nowrap; }
@@ -1699,6 +1702,7 @@ renderSchedule();
 // ============================================================
 // 성남팀 메달 집계 — 개인전 결승 1~3위, 계주 제외. 결과 기록에서 자동 계산
 // ============================================================
+const medalOrg = o => String(o).replace(/초등학교$/, '초').replace(/여자중학교$/, '여중').replace(/중학교$/, '중').replace(/여자고등학교$/, '여고').replace(/고등학교$/, '고').replace(/대학교$/, '대');
 function renderMedalSummary() {
   const byP = new Map(); let ord = 0;
   const add = (a, rk, event) => {
@@ -1733,7 +1737,7 @@ function renderMedalSummary() {
       const ic = m.type === 'G' ? '🥇' : m.type === 'S' ? '🥈' : '🥉';
       return `<div class="pmt-detail-item"><span class="${cls}">${ic} ${m.event}</span>${m.record ? `<span class="rec">${m.record}</span>` : ''}</div>`;
     }).join('');
-    return `<tr><td><div class="pmt-name">${p.name}</div><div class="pmt-org">${p.org}</div></td>
+    return `<tr><td><div class="pmt-name">${p.name}</div><div class="pmt-org">${medalOrg(p.org)}</div></td>
       <td><div class="pmt-detail">${det}</div></td></tr>`;
   }).join('');
 }
