@@ -212,12 +212,16 @@
   .filter-row-label { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; margin: 0 0 4px 2px; }
 
   /* Group chips */
-  .group-tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+  .group-tabs { display: flex; gap: 3px; margin-bottom: 12px; flex-wrap: wrap; }
+  .group-tabs .row-break { flex-basis: 100%; height: 0; }   /* 종별 필터: 여자 / 남자 줄 나눔 */
 
   .group-tab {
-    padding: 5px 9px;
+    padding: 5px 5px;
     border-radius: 20px;
-    font-size: 11px;
+    font-size: 10.5px;
+    flex: 1 1 auto;
+    text-align: center;
+    white-space: nowrap;
     font-weight: 600;
     cursor: pointer;
     border: 1px solid var(--border);
@@ -1936,6 +1940,7 @@ function buildTabs() {
                 ['M12','남 1-2'],['M34','남 3-4'],['M56','남 5-6'],
                 ['MM','남 중'],['MH','남 고'],['MU','남 대'],['MG','남 일반']];
   document.getElementById('groupTabs').innerHTML = grps.map(([k, l]) =>
+    (k === 'M12' ? '<div class="row-break"></div>' : '') +
     `<button class="group-tab${k === 'all' ? ' active' : ''}" data-grp="${k}" onclick="filterGrp('${k}', this)">${l}</button>`
   ).join('');
 }
