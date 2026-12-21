@@ -3739,7 +3739,7 @@ function renderHeats(heats, hasData) {
         const isSpecial = a.record && (String(a.record).includes('DNF') || String(a.record).includes('PEN') || String(a.record).includes('DSQ'));
         const recHtml = a.record
           ? `<span class="athlete-record${isSpecial ? ' dnf' : ''}">${a.record}</span>`
-          : '';
+          : (hasRecords ? '<span class="athlete-record"></span>' : '');   // 기록 없는 선수도 칸을 비워 소속 정렬 유지
         html += `<li class="heat-athlete" data-name="${a.name}">
           <span class="lane-dot ${lc.cls}" title="${lc.label}"></span>
           <span class="athlete-name${SEONGNAM_TEAM.has(a.name) ? ' seongnam' : ''}" data-k="${a.name}|${a.org}">${a.name}</span>

@@ -3622,7 +3622,7 @@ function renderHeats(heats, hasData) {
         const isSpecial = a.record && (String(a.record).includes('DNF') || String(a.record).includes('PEN') || String(a.record).includes('DSQ') || String(a.record).includes('NO TIME'));
         const recHtml = a.record
           ? `<span class="athlete-record${isSpecial ? ' dnf' : ''}">${a.record}</span>`
-          : '';
+          : (hasRecords ? '<span class="athlete-record"></span>' : '');   // 기록 없는 선수도 칸을 비워 소속 정렬 유지
         const rankHtml = hasRecords && !isSpecial && parseRecord(a.record) !== Infinity
           ? `<span class="rank-badge r${i + 1}">${i + 1}</span>`
           : (hasRecords ? `<span class="rank-badge"></span>` : '');
