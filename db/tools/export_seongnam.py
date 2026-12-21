@@ -127,81 +127,92 @@ def main():
             H.append(dict(comp=comp, d=d8, kind=kind, ev=ev, rnd=rnd, team=team, rec=rec, rk=int(rk) if (rk or '').isdigit() else None,
                           s=season_of(comp, d8), t=secs(rec) if ev in DISTS else None))
         if not H: continue
-        cur = a.season or max(h['s'] for h in H if True)
+        cur = a.season or max(h['s'] for h in H)
         seasons = sorted({h['s'] for h in H}); all_seasons.update(seasons)
-        # 메달
         def is_medal(h): return h['rnd'] in MEDAL_ROUNDS and h['rk'] in (1, 2, 3)
         med_by_season = {}
         for h in H:
             if is_medal(h): med_by_season.setdefault(h['s'], [0, 0, 0])[h['rk'] - 1] += 1
-        # 시즌 최고·개인 최고
-        best = {}; season_best = {}
+        season_best = {}; best = {}
         for h in H:
             if h['t'] is None: continue
             k = (h['s'], h['ev'])
             if k not in season_best or h['t'] < season_best[k]['t']: season_best[k] = h
             if h['ev'] not in best or h['t'] < best[h['ev']]['t']: best[h['ev']] = h
+        def prev_best(ev, s):
+            v = [h['t'] for h in H if h['ev'] == ev and h['t'] is not None and h['s'] < s]
+            return min(v) if v else None
+        def pb_new(ev, s):   # (새 개인최고 여부, 줄인 시간) — 그 시즌 최고가 이전 시즌들 최고보다 빠르면
+            sb = season_best.get((s, ev)); pv = prev_best(ev, s)
+            if not sb: return False, None
+            if pv is None: return False, None
+            return (sb['t'] < pv), (round(pv - sb['t'], 3) if sb['t'] < pv else None)
         pb = {}
         for ev in DISTS:
             if ev not in best: continue
-            b = best[ev]; prev = [h['t'] for h in H if h['ev'] == ev and h['t'] is not None and h['s'] < cur]
-            pb[ev] = dict(rec=fmt(b['t']), comp=short_comp(b['comp']), season=b['s'], rnd=round_label(b['rnd']),
-                          new=b['s'] == cur and (not prev or b['t'] < min(prev)),
-                          diff=round(min(prev) - b['t'], 3) if (b['s'] == cur and prev and b['t'] < min(prev)) else None,
-                          seasonRec=fmt(season_best[(cur, ev)]['t']) if (cur, ev) in season_best else '')
+            b = best[ev]
+            pb[ev] = dict(rec=fmt(b['t']), comp=short_comp(b['comp']), season=b['s'], rnd=round_label(b['rnd']))
         yearly = [dict(season=s, **{ev: fmt(season_best[(s, ev)]['t']) if (s, ev) in season_best else '' for ev in DISTS},
                        medals=med_by_season.get(s, [0, 0, 0])) for s in seasons]
-        # 이번 시즌 대회별 결과: 대회·종목별 가장 멀리 간 라운드
-        cs = [h for h in H if h['s'] == cur]
-        comps = {}
-        for h in cs:
-            c = comps.setdefault(h['comp'], dict(name=short_comp(h['comp']), full=h['comp'], d1=h['d'], d2=h['d'], ev={}))
-            c['d1'] = min(c['d1'], h['d']); c['d2'] = max(c['d2'], h['d'])
-            cur_e = c['ev'].get(h['ev'])
-            if cur_e is None or round_rank(h['rnd']) > round_rank(cur_e['rnd']): c['ev'][h['ev']] = h
-        comp_list = []
-        for c in sorted(comps.values(), key=lambda c: c['d1'], reverse=True):
-            evs = []
-            for ev, h in sorted(c['ev'].items(), key=lambda kv: ['500M', '1000M', '1500M', '1500M S.F', '2000M', '3000M', '3000M S.F'].index(kv[0])):
-                is_pb = h['t'] is not None and ev in pb and pb[ev]['new'] and abs(h['t'] - best[ev]['t']) < 1e-6
-                evs.append(dict(ev=ev.replace(' S.F', ' 슈퍼파이널'), rnd=round_label(h['rnd']), rk=h['rk'], rec=rec_disp(h['rec'])[0], pts=rec_disp(h['rec'])[1],
-                                medal=h['rk'] if is_medal(h) else 0, pb=is_pb))
-            comp_list.append(dict(name=c['name'], date=f"{c['d1'][4:6]}.{c['d1'][6:]}" + (f"~{c['d2'][4:6]}.{c['d2'][6:]}" if c['d2'] != c['d1'] else ''), ev=evs))
-        # 하이라이트
-        hl = []
-        for c in comp_list:
-            golds = [e for e in c['ev'] if e['medal'] == 1]
-            if len(golds) >= 2:
-                hl.append(dict(p=0, kind='gold', title=f"{c['name']} {len(golds)}관왕", text=' · '.join(f"{e['ev']} {e['rec']}" for e in golds), sub=c['name'] + ' · ' + c['date']))
-        multi = {c['name'] for c in comp_list if sum(e['medal'] == 1 for e in c['ev']) >= 2}
-        for ev in DISTS:
-            if ev in pb and pb[ev]['new'] and pb[ev]['diff']:
-                hl.append(dict(p=1, kind='pb', title=f"{ev} 개인 최고 경신 −{pb[ev]['diff']:.3f}초", text=f"{pb[ev]['rnd']} {pb[ev]['rec']}", sub=pb[ev]['comp']))
-        for pri, mv, label in [(2, 1, '금메달'), (3, 2, '은메달'), (4, 3, '동메달')]:
+        bys = {}
+        for s in seasons:
+            cs = [h for h in H if h['s'] == s]
+            comps = {}
+            for h in cs:
+                c = comps.setdefault(h['comp'], dict(name=short_comp(h['comp']), d1=h['d'], d2=h['d'], ev={}))
+                c['d1'] = min(c['d1'], h['d']); c['d2'] = max(c['d2'], h['d'])
+                cur_e = c['ev'].get(h['ev'])
+                if cur_e is None or round_rank(h['rnd']) > round_rank(cur_e['rnd']): c['ev'][h['ev']] = h
+            comp_list = []
+            for c in sorted(comps.values(), key=lambda c: c['d1'], reverse=True):
+                evs = []
+                for ev, h in sorted(c['ev'].items(), key=lambda kv: ['500M', '1000M', '1500M', '1500M S.F', '2000M', '3000M', '3000M S.F'].index(kv[0])):
+                    sbh = season_best.get((s, ev)); new, _ = pb_new(ev, s) if ev in DISTS else (False, None)
+                    is_pb = bool(new and h['t'] is not None and sbh and abs(h['t'] - sbh['t']) < 1e-6)
+                    r, pts = rec_disp(h['rec'])
+                    evs.append(dict(ev=ev.replace(' S.F', ' 슈퍼파이널'), rnd=round_label(h['rnd']), rk=h['rk'], rec=r, pts=pts,
+                                    medal=h['rk'] if is_medal(h) else 0, pb=is_pb))
+                y1 = c['d1'][:4]
+                comp_list.append(dict(name=c['name'], date=f"{y1}.{c['d1'][4:6]}.{c['d1'][6:]}" + (f"~{c['d2'][4:6]}.{c['d2'][6:]}" if c['d2'] != c['d1'] else ''), ev=evs))
+            hl = []
+            multi = set()
             for c in comp_list:
-                if mv == 1 and c['name'] in multi: continue
-                for e in c['ev']:
-                    if e['medal'] == mv:
-                        hl.append(dict(p=pri, kind=['', 'gold', 'silver', 'bronze'][mv], title=f"{e['ev']} {label}", text=f"결승 {mv}위 {e['rec']}", sub=c['name'] + ' · ' + c['date']))
-        hl.sort(key=lambda x: x['p']); hl = hl[:5]
-        for x in hl: x.pop('p')
-        sm = med_by_season.get(cur, [0, 0, 0])
+                golds = [e for e in c['ev'] if e['medal'] == 1]
+                if len(golds) >= 2:
+                    multi.add(c['name'])
+                    hl.append(dict(p=0, kind='gold', title=f"{c['name']} {len(golds)}관왕", text=' · '.join(f"{e['ev']} {e['rec']}" for e in golds), sub=c['date']))
+            pbn = 0
+            for ev in DISTS:
+                new, diff = pb_new(ev, s)
+                if new:
+                    pbn += 1; h = season_best[(s, ev)]
+                    hl.append(dict(p=1, kind='pb', title=f"{ev} 개인 최고 경신 −{diff:.3f}초", text=f"{round_label(h['rnd'])} {fmt(h['t'])}", sub=short_comp(h['comp'])))
+            for pri, mv, label in [(2, 1, '금메달'), (3, 2, '은메달'), (4, 3, '동메달')]:
+                for c in comp_list:
+                    if mv == 1 and c['name'] in multi: continue
+                    for e in c['ev']:
+                        if e['medal'] == mv:
+                            hl.append(dict(p=pri, kind=['', 'gold', 'silver', 'bronze'][mv], title=f"{c['name']} {e['ev']} {label}", text=f"결승 {mv}위 {e['rec']}", sub=c['date']))
+            hl.sort(key=lambda x: x['p']); hl = hl[:5]
+            for x in hl: x.pop('p')
+            bys[str(s)] = dict(medals=med_by_season.get(s, [0, 0, 0]), comps=len(comp_list),
+                               finals=sum(1 for c in comp_list for e in c['ev'] if e['rnd'] == '결승'), pbNew=pbn,
+                               highlights=hl, results=comp_list,
+                               best={ev: fmt(season_best[(s, ev)]['t']) for ev in DISTS if (s, ev) in season_best})
         org_hist = []
         for s in seasons:
             ts = [h['team'] for h in H if h['s'] == s and h['team']]
             if ts:
-                t = short_org(max(set(ts), key=ts.count))
-                if not org_hist or org_hist[-1]['org'] != t: org_hist.append(dict(org=t, from_=s))
+                t = short_org(max(sorted(set(ts)), key=ts.count))
+                if not org_hist or org_hist[-1]['org'] != t: org_hist.append(dict(org=t, season=s))
         key = hashlib.sha256((salt + pid).encode()).hexdigest()[:10]
         g = grade(by, today) if by else ''
         lvl = g[0] if g else ('대학' if '대학' in (kind_nm or '') or (r_grp or '').find('대학') >= 0 else '일반')
         out.append(dict(key=key, name=name, gender=gender, grade=g, level=lvl, org=r_org or short_org(team_nm), group=r_grp or kind_nm,
-                        season=cur, medals=sm, comps=len(comp_list), finals=sum(1 for c in comp_list for e in c['ev'] if e['rnd'] == '결승'),
-                        pbNew=sum(1 for v in pb.values() if v['new'] and v['diff']), pb=pb, highlights=hl, seasonComps=comp_list,
-                        yearly=yearly, orgHistory=[dict(org=o['org'], season=o['from_']) for o in org_hist],
+                        pb=pb, yearly=yearly, orgHistory=org_hist, seasons=bys,
                         careerMedals=[sum(y['medals'][i] for y in yearly) for i in range(3)]))
-    out.sort(key=lambda p: (-(p['medals'][0] * 100 + p['medals'][1] * 10 + p['medals'][2]), p['name']))
-    payload = dict(generated=today.isoformat(), season=a.season or max(all_seasons), seasonRule='3월 종별종합까지가 한 시즌 (예: 2026년 3월 종별종합 = 2025 시즌)',
+    out.sort(key=lambda p: p['name'])
+    payload = dict(generated=today.isoformat(), season=a.season or max(all_seasons), seasonList=sorted(all_seasons, reverse=True), seasonRule='3월 종별종합까지가 한 시즌 (예: 2026년 3월 종별종합 = 2025 시즌)',
                    medalRule='모든 대회 개인전 결승(결승A) 1~3위 · 결승B·계주 제외', players=out)
     open(a.out, 'w', encoding='utf-8').write('/* 자동 생성: db/tools/export_seongnam.py — 직접 고치지 마세요 */\nwindow.SN_PLAYERS = '
                                             + json.dumps(payload, ensure_ascii=False, separators=(',', ':')) + ';\n')

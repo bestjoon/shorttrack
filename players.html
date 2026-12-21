@@ -117,6 +117,21 @@ table.t .cur th { color:var(--accent); }
 .mbar .bar i { display:block; height:100%; }
 .mbar .c { width:56px; text-align:right; font-size:12px; }
 .more { align-self:center; border:1px solid var(--border); background:transparent; color:var(--text); border-radius:16px; height:32px; padding:0 14px; font-size:12px; font-weight:700; cursor:pointer; }
+.years { display:flex; gap:6px; overflow-x:auto; padding:2px 0 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.years::-webkit-scrollbar { display:none; }
+.yr { flex:0 0 auto; height:36px; padding:0 14px; border-radius:18px; border:1px solid var(--border); background:transparent; color:var(--text); font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.yr.on { background:var(--accent); border-color:var(--accent); color:#06263d; }
+details.ys { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+details.ys > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:48px; padding:0 14px; }
+details.ys > summary::-webkit-details-marker { display:none; }
+details.ys > summary b { font-size:14px; color:var(--strong); }
+details.ys > summary span { font-size:12px; color:var(--muted); }
+details.ys > summary::after { content:'▾'; color:var(--muted); margin-left:6px; transition:transform .15s; }
+details.ys[open] > summary::after { transform:rotate(180deg); }
+details.ys[open] > summary { border-bottom:1px solid var(--border); }
+.ys-body { display:flex; flex-direction:column; gap:10px; padding:10px; background:var(--deep); }
+.ys-body .meet { border-radius:12px; }
+@media (prefers-reduced-motion: reduce) { details.ys > summary::after { transition:none; } }
 .hidden { display:none !important; }
 </style>
 </head>
@@ -135,37 +150,45 @@ const ICON = {
   moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
 };
-const state = { tab: '전체', q: '', dist: '500M', allYears: false };
+const state = { tab: '전체', q: '', dist: '500M', allYears: false, season: DATA.season };
+const SEASONS = DATA.seasonList || [DATA.season];
+const ZERO = { medals: [0, 0, 0], comps: 0, finals: 0, pbNew: 0, highlights: [], results: [], best: {} };
+const sd = (p, s) => p.seasons[String(s)] || ZERO;
 const seasonLabel = s => `${s} 시즌`;
 const themeBtn = () => { const light = document.documentElement.getAttribute('data-theme') === 'light';
   return `<button class="icon-btn" id="themeBtn" type="button" aria-label="${light ? '다크 모드로' : '밝은 모드로'}">${light ? ICON.moon : ICON.sun}</button>`; };
 const chips = m => (m[0] ? `<span class="chip g" aria-label="금 ${m[0]}">${m[0]}</span>` : '') + (m[1] ? `<span class="chip s" aria-label="은 ${m[1]}">${m[1]}</span>` : '') + (m[2] ? `<span class="chip b" aria-label="동 ${m[2]}">${m[2]}</span>` : '');
-const initial = n => n.length > 2 ? n.slice(-2) : n;
+const seasonBar = () => `<nav class="years" aria-label="시즌 선택">${SEASONS.map(y => `<button type="button" class="yr${y === state.season ? ' on' : ''}" data-season="${y}" aria-pressed="${y === state.season}">${y}${y === DATA.season ? ' (올해)' : ''}</button>`).join('')}</nav>`;
+function bindSeason(rerender) {
+  document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { state.season = +b.dataset.season; const y = scrollY; rerender(); scrollTo(0, y); });
+  const on = document.querySelector('.yr.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
 
 function renderList() {
   const tabs = [['전체','전체'],['초','초등'],['중','중등'],['고','고등'],['대일','대학·일반']];
   const rows = P.filter(p => (state.tab === '전체' || (state.tab === '대일' ? (p.level === '대학' || p.level === '일반') : p.level === state.tab)) && (!state.q || p.name.includes(state.q)));
-  const sum = i => P.reduce((s, p) => s + p.medals[i], 0);
+  const sum = i => P.reduce((t, p) => t + sd(p, state.season).medals[i], 0);
   $('#app').innerHTML = `
-    <div class="top"><div><div class="kicker">${seasonLabel(DATA.season)} · 모든 대회</div><h1>성남팀 선수</h1></div>
+    <div class="top"><div><div class="kicker">성남팀 · 모든 대회</div><h1>성남팀 선수</h1></div>
       <div style="display:flex;gap:6px"><a class="icon-btn" href="index.html" aria-label="기록 포털로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>${themeBtn()}</div></div>
-    <div class="grid4" aria-label="팀 메달 합계">
+    ${seasonBar()}
+    <div class="grid4" aria-label="${state.season} 시즌 팀 메달 합계">
       <div class="stat"><b>${P.length}</b><span>선수</span></div>
       <div class="stat g"><b>${sum(0)}</b><span>금</span></div>
       <div class="stat s"><b>${sum(1)}</b><span>은</span></div>
       <div class="stat b"><b>${sum(2)}</b><span>동</span></div></div>
     <label class="search">${ICON.search}<input id="q" type="search" placeholder="선수 이름 검색" aria-label="선수 이름 검색" value="${esc(state.q)}"></label>
     <nav class="tabs" aria-label="종별">${tabs.map(([k, l]) => `<button type="button" class="tab${state.tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>
-    <div class="meta-row"><span>${rows.length}명</span><span>이번 시즌 메달순</span></div>
-    ${rows.length ? `<ul class="list">${rows.map(p => `<li><a class="row" href="#p=${p.key}">
-      <span class="av${p.medals[0] ? ' gold' : ''}" aria-hidden="true">${esc(initial(p.name))}</span>
+    <div class="meta-row"><span>${rows.length}명 · ${seasonLabel(state.season)}</span><span>이름순</span></div>
+    ${rows.length ? `<ul class="list">${rows.map(p => { const d = sd(p, state.season); return `<li><a class="row" href="#p=${p.key}">
       <span class="rmain"><span class="rname">${esc(p.name)}<small>${esc(p.grade)}</small></span>
-        <span class="rsub">${esc(p.org)} · ${p.comps}개 대회 · 결승 ${p.finals}회</span></span>
-      <span class="chips">${chips(p.medals)}</span>${ICON.chev}</a></li>`).join('')}</ul>` : '<div class="empty">검색 결과가 없습니다</div>'}
+        <span class="rsub">${esc(p.org)} · ${d.comps ? `${d.comps}개 대회 · 결승 ${d.finals}회` : '이 시즌 출전 기록 없음'}</span></span>
+      <span class="chips">${chips(d.medals)}</span>${ICON.chev}</a></li>`; }).join('')}</ul>` : '<div class="empty">검색 결과가 없습니다</div>'}
     <p class="note">${esc(DATA.seasonRule)}. 메달: ${esc(DATA.medalRule)}. 성남팀 명단: 제42회 회장배 기준. 기록 출처: 대한체육회 경기기록(${esc(DATA.generated)} 갱신).</p>`;
   const q = $('#q');
   q.addEventListener('input', e => { state.q = e.target.value.trim(); const pos = q.selectionStart; renderList(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} });
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; renderList(); });
+  bindSeason(renderList);
   bindTheme();
 }
 
@@ -185,47 +208,54 @@ function chartSvg(p) {
   </svg>`;
 }
 
+const meetHtml = c => `<article class="meet"><header><b>${esc(c.name)}</b><span>${esc(c.date)}</span></header>
+  ${c.ev.map(e => `<div class="er"><span class="rk${e.medal ? ' m' + e.medal : ''}">${e.rk ?? '-'}</span>
+    <span class="n">${esc(e.ev)} ${esc(e.rnd)}${e.pb ? '<span class="tag">PB</span>' : ''}</span>
+    <span class="t">${esc(e.rec) || '<span style="color:var(--muted)">-</span>'}${e.pts != null ? `<span class="pts">${e.pts}점</span>` : ''}</span></div>`).join('')}</article>`;
+
 function renderDetail(p) {
-  const S = DATA.season;
+  const S = state.season, d = sd(p, S);
   const orgH = p.orgHistory.map(o => `${esc(o.org)}(${o.season}~)`).join(' → ');
-  const pbCard = d => { const x = p.pb[d]; if (!x) return `<div class="pbc"><div class="d">${d}</div><div class="v">-</div><div class="w">기록 없음</div></div>`;
-    return `<div class="pbc${x.new ? ' new' : ''}"><div class="d">${d}${x.new ? '<span class="newtag">NEW</span>' : ''}</div><div class="v">${esc(x.rec)}</div>
-      <div class="w">${x.season} · ${esc(x.comp)}</div><div class="w" style="color:${x.new && x.diff ? 'var(--good)' : 'var(--muted)'}">${x.new && x.diff ? '−' + x.diff.toFixed(3) + '초' : (x.seasonRec ? '올해 ' + esc(x.seasonRec) : '올해 기록 없음')}</div></div>`; };
+  const pbCard = dist => { const x = p.pb[dist]; const sb = d.best[dist];
+    if (!x) return `<div class="pbc"><div class="d">${dist}</div><div class="v">-</div><div class="w">기록 없음</div></div>`;
+    const isNew = x.season === S;
+    return `<div class="pbc${isNew ? ' new' : ''}"><div class="d">${dist}${isNew ? '<span class="newtag">NEW</span>' : ''}</div><div class="v">${esc(x.rec)}</div>
+      <div class="w">${x.season} · ${esc(x.comp)}</div><div class="w">${S} 시즌 ${sb ? esc(sb) : '기록 없음'}</div></div>`; };
   const hlBadge = k => k === 'pb' ? 'PB' : ({ gold: '1', silver: '2', bronze: '3' }[k] || '');
   const years = [...p.yearly].reverse();
   const shownYears = state.allYears ? years : years.slice(0, 8);
-  const bestOf = d => { const v = p.yearly.map(y => y[d]).filter(Boolean); return p.pb[d] ? p.pb[d].rec : (v[0] || ''); };
+  const bestOf = dist => (p.pb[dist] ? p.pb[dist].rec : '');
   const maxMed = Math.max(1, ...p.yearly.map(y => y.medals[0] + y.medals[1] + y.medals[2]));
+  const resSeasons = Object.keys(p.seasons).map(Number).sort((a, b) => b - a);
   $('#app').innerHTML = `
     <div class="top"><a class="icon-btn" href="#" aria-label="선수 리스트로">${ICON.back}</a><b style="font-size:15px;color:var(--strong)">선수 정보</b>${themeBtn()}</div>
-    <div class="profile"><span class="av${p.medals[0] ? ' gold' : ''}" aria-hidden="true">${esc(initial(p.name))}</span>
+    <div class="profile">
       <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
         <div class="pname"><h1>${esc(p.name)}</h1><span>${esc(p.grade || p.level)}</span></div>
         <div class="pline">${esc(p.org)} · ${esc(p.group)}</div>
         <div class="psub">소속 이력: ${orgH || '-'}</div>
         <div class="psub">통산 메달 금 ${p.careerMedals[0]} · 은 ${p.careerMedals[1]} · 동 ${p.careerMedals[2]}</div></div></div>
+    ${seasonBar()}
     <div class="grid4" aria-label="${S} 시즌 요약">
-      <div class="stat"><b>${p.comps}</b><span>출전 대회</span></div>
-      <div class="stat"><b>${p.finals}</b><span>결승 진출</span></div>
-      <div class="stat g"><b style="font-size:20px">${p.medals.join('·')}</b><span>금·은·동</span></div>
-      <div class="stat a"><b>${p.pbNew}</b><span>최고기록 경신</span></div></div>
+      <div class="stat"><b>${d.comps}</b><span>출전 대회</span></div>
+      <div class="stat"><b>${d.finals}</b><span>결승 진출</span></div>
+      <div class="stat g"><b style="font-size:20px">${d.medals.join('·')}</b><span>금·은·동</span></div>
+      <div class="stat a"><b>${d.pbNew}</b><span>최고기록 경신</span></div></div>
     <nav class="jump" aria-label="바로가기"><a href="#p=${p.key}" data-jump="hl">하이라이트</a><a href="#p=${p.key}" data-jump="meets">대회별 결과</a><a href="#p=${p.key}" data-jump="history">History</a></nav>
     <section id="hl"><h2>${S} 시즌 하이라이트</h2>
-      ${p.highlights.length ? p.highlights.map(h => `<article class="hl ${h.kind}"><span class="badge ${h.kind}" aria-hidden="true">${hlBadge(h.kind)}</span>
+      ${d.highlights.length ? d.highlights.map(h => `<article class="hl ${h.kind}"><span class="badge ${h.kind}" aria-hidden="true">${hlBadge(h.kind)}</span>
         <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><div class="hl-t">${esc(h.title)}</div><div class="hl-x">${esc(h.text)}</div><div class="hl-s">${esc(h.sub)}</div></div></article>`).join('')
-        : '<div class="empty box">이번 시즌 메달·최고기록 경신 기록이 아직 없습니다</div>'}</section>
+        : '<div class="empty box">이 시즌 메달·최고기록 경신 기록이 없습니다</div>'}</section>
     <section><h2>개인 최고기록</h2><div class="grid3">${['500M','1000M','1500M'].map(pbCard).join('')}</div></section>
-    <section id="meets"><h2>대회별 결과<small>${S} 시즌 · 종목별 마지막 라운드</small></h2>
-      ${p.seasonComps.length ? p.seasonComps.map(c => `<article class="meet"><header><b>${esc(c.name)}</b><span>${esc(c.date)}</span></header>
-        ${c.ev.map(e => `<div class="er"><span class="rk${e.medal ? ' m' + e.medal : ''}">${e.rk ?? '-'}</span>
-          <span class="n">${esc(e.ev)} ${esc(e.rnd)}${e.pb ? '<span class="tag">PB</span>' : ''}</span>
-          <span class="t">${esc(e.rec) || '<em style="color:var(--muted);font-style:normal">-</em>'}${e.pts != null ? `<span class="pts">${e.pts}점</span>` : ''}</span></div>`).join('')}</article>`).join('')
-        : '<div class="empty box">이번 시즌 출전 기록이 아직 없습니다</div>'}</section>
+    <section id="meets"><h2>대회별 결과<small>시즌별 · 종목별 마지막 라운드</small></h2>
+      ${resSeasons.length ? resSeasons.map(y => { const r = p.seasons[String(y)]; return `<details class="ys"${y === S ? ' open' : ''}>
+        <summary><b>${y} 시즌</b><span>${r.comps}개 대회 · ${r.medals.join('·')}</span></summary>
+        <div class="ys-body">${r.results.map(meetHtml).join('')}</div></details>`; }).join('') : '<div class="empty box">출전 기록이 없습니다</div>'}</section>
     <section id="history"><h2>History<small>시즌별 (3월 종별종합까지)</small></h2>
-      <div class="box"><div class="box-h"><b>시즌별 최고기록 추이</b><div class="seg">${['500M','1000M','1500M'].map(d => `<button type="button" data-dist="${d}" class="${state.dist === d ? 'on' : ''}">${d}</button>`).join('')}</div></div>
+      <div class="box"><div class="box-h"><b>시즌별 최고기록 추이</b><div class="seg">${['500M','1000M','1500M'].map(x => `<button type="button" data-dist="${x}" class="${state.dist === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
         ${chartSvg(p)}<p class="note">위로 갈수록 빠른 기록 · 노란 점 = 표시된 시즌 중 최고</p></div>
       <div class="tbl-wrap"><table class="t"><thead><tr><th scope="col" style="width:22%">시즌</th><th scope="col" style="width:24%">500M</th><th scope="col" style="width:27%">1000M</th><th scope="col" style="width:27%">1500M</th></tr></thead>
-        <tbody>${shownYears.map(y => `<tr class="${y.season === S ? 'cur' : ''}"><th scope="row">${y.season}</th>${['500M','1000M','1500M'].map(d => `<td class="${y[d] && y[d] === bestOf(d) ? 'best' : ''}">${esc(y[d]) || '-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <tbody>${shownYears.map(y => `<tr class="${y.season === S ? 'cur' : ''}"><th scope="row">${y.season}</th>${['500M','1000M','1500M'].map(x => `<td class="${y[x] && y[x] === bestOf(x) ? 'best' : ''}">${esc(y[x]) || '-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       ${years.length > 8 ? `<button type="button" class="more" id="moreYears">${state.allYears ? '최근 8개 시즌만' : `전체 ${years.length}개 시즌 보기`}</button>` : ''}
       <div class="box"><div class="box-h"><b>시즌별 메달</b><span class="note"><span style="color:var(--gold)">●</span> 금 <span style="color:var(--silver)">●</span> 은 <span style="color:var(--bronze)">●</span> 동</span></div>
         ${shownYears.map(y => { const w = n => (n / maxMed * 100) + '%'; return `<div class="mbar"><span class="y">${y.season}</span><span class="bar"><i style="width:${w(y.medals[0])};background:var(--gold)"></i><i style="width:${w(y.medals[1])};background:var(--silver)"></i><i style="width:${w(y.medals[2])};background:var(--bronze)"></i></span><span class="c">${y.medals.join('·')}</span></div>`; }).join('')}</div>
@@ -233,6 +263,7 @@ function renderDetail(p) {
   document.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   document.querySelectorAll('[data-dist]').forEach(b => b.onclick = () => { state.dist = b.dataset.dist; const y = scrollY; renderDetail(p); scrollTo(0, y); });
   const mb = $('#moreYears'); if (mb) mb.onclick = () => { state.allYears = !state.allYears; const y = scrollY; renderDetail(p); scrollTo(0, y); };
+  bindSeason(() => renderDetail(p));
   bindTheme();
 }
 
