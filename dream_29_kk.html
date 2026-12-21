@@ -617,6 +617,17 @@
     .player-medal-table th, .player-medal-table td { padding: 7px 8px; }
     .pmt-detail { font-size: 10px; }
   }
+
+  /* 메달 표: 좁은 화면에서 수상 종목·기록이 잘리지 않도록 줄바꿈 허용 */
+  .player-medal-table { table-layout: auto; }
+  .pmt-detail-item { white-space: normal; }
+  .pmt-detail-item > span { display: inline-block; white-space: nowrap; }
+  .pmt-detail-item + .pmt-detail-item { margin-top: 1px; }
+  @media (max-width: 600px) {
+    .player-medal-table th, .player-medal-table td { padding: 7px 6px; }
+    .player-medal-table th:first-child, .player-medal-table td:first-child { padding-left: 10px; }
+    .pmt-org { white-space: normal; word-break: keep-all; font-size: 10px; }
+  }
 </style>
 </head>
 <body>
