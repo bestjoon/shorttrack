@@ -821,6 +821,10 @@
     .day-tab { font-size: 11px; }
   }
 
+  /* 결과 입력 후에도 소속이 같은 위치(오른쪽 정렬)에 오도록 결과 칸 폭 고정 */
+  .pts-slot { width: 30px; flex-shrink: 0; text-align: right; }
+  .q-slot { width: 21px; flex-shrink: 0; display: flex; justify-content: flex-end; }
+  .athlete-record { width: 66px; }
   /* ===== 성남팀 메달 집계 (결승 Final A 개인전 1~3위, 계주 제외 · 결과 입력 시 자동 계산) ===== */
   .medal-section { margin: 4px 0 22px; display: flex; flex-direction: column; gap: 14px; }
   .medal-cards { display: flex; gap: 10px; justify-content: center; }
@@ -1733,6 +1737,7 @@ function renderHeats(ev) {
       html += `<div class="tbd-note">이전 라운드 결과에 따라 결정 · ${heat.slots}명</div>`;
     } else {
       const hasRecords = heat.athletes.some(a => a.record);
+      const hasPts = heat.athletes.some(a => a.pts !== undefined);
       let list = heat.athletes.map((a, i) => ({ ...a, lane: LANES[i] || LANES[0] }));
       if (hasRecords) list.sort(cmpAth);
 
@@ -1754,7 +1759,7 @@ function renderHeats(ev) {
           <span class="lane-dot ${a.lane.cls}" title="${a.lane.label}"></span>
           <span class="athlete-name${isSeongnam(a) ? ' seongnam' : ''}" data-k="${akey(a)}">${a.name}</span>${gradeTag(a, ev.grp)}
           <span class="athlete-org">${a.org}</span>
-          ${pt}${rec}${qb}
+          ${hasPts ? `<span class="pts-slot">${pt}</span>` : ''}${rec}${hasRecords ? `<span class="q-slot">${qb}</span>` : qb}
         </li>`;
       });
       html += '</ul>';
