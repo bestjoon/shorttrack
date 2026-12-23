@@ -35,8 +35,16 @@ def load_bundle(folder):
     return info, comps, d, rows
 
 def full_date(s):
-    if not s: return ''
+    """묶음의 일자를 DB 형식으로. 앞 2자리를 뺀 '261220' 과 온전한 '20261220' 을 모두 받는다.
+    사이트가 일자를 비워 둔 값('-', '00000000')은 연도를 지어 붙이지 않고 그대로 둔다."""
+    s = (s or '').strip()
+    if s in ('', '-'): return '-'
+    if not re.sub(r'[0.]', '', s): return '0000.00.00' if '.' in s else '00000000'
+    if re.fullmatch(r'\d{8}|\d{4}\.\d{2}\.\d{2}', s): return s
     return '20' + s            # '261220' → '20261220', '12.02.10' → '2012.02.10'
+
+def bad_date(s):
+    return s == '-' or not re.sub(r'[0.]', '', s)
 
 def main():
     ap = argparse.ArgumentParser()
@@ -76,6 +84,9 @@ def main():
         row = (ids[int(pi)], comps[int(ci)], full_date(dt), d['K'][int(k)], d['E'][int(e)], d['R'][int(rd)], d['T'][int(t)], record, rank)
         dup = conn.execute("""SELECT 1 FROM player_history WHERE player_id=? AND competition_nm=? AND event_date=?
             AND event_nm=? AND round_nm=? AND IFNULL(record,'')=?""", (row[0], row[1], row[2], row[4], row[5], row[7])).fetchone()
+        if not dup and bad_date(row[2]):   # 일자 없는 행: DB 에서 일자를 바로잡았을 수 있으므로 일자를 빼고 비교
+            dup = conn.execute("""SELECT 1 FROM player_history WHERE player_id=? AND competition_nm=? AND event_nm=? AND round_nm=?
+                AND IFNULL(record,'')=?""", (row[0], row[1], row[4], row[5], row[7])).fetchone()
         if dup:
             skipped += 1; continue
         cur = conn.execute("""INSERT OR IGNORE INTO player_history(player_id,competition_nm,event_date,kind_nm,event_nm,round_nm,team_nm,record,rank)

@@ -91,6 +91,7 @@ section { display:flex; flex-direction:column; gap:10px; scroll-margin-top:12px;
 .er { display:flex; align-items:center; gap:10px; padding:9px 14px; }
 .er + .er { border-top:1px solid var(--border); }
 .rk { width:24px; height:24px; border-radius:12px; flex-shrink:0; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center; border:1px solid var(--border); color:var(--muted); }
+.rk.m1 { color:#2a1f00; border-color:transparent; } .rk.m2 { color:#1b2329; border-color:transparent; } .rk.m3 { color:#2a1400; border-color:transparent; }
 .er .n { flex:1; font-size:13px; min-width:0; }
 .er .n em { font-style:normal; font-size:12px; color:var(--muted); }
 .er .t { font-size:13px; font-weight:700; color:var(--accent); white-space:nowrap; }
@@ -132,6 +133,33 @@ details.ys[open] > summary { border-bottom:1px solid var(--border); }
 .ys-body { display:flex; flex-direction:column; gap:10px; padding:10px; background:var(--deep); }
 .ys-body .meet { border-radius:12px; }
 @media (prefers-reduced-motion: reduce) { details.ys > summary::after { transition:none; } }
+.tools, .cols { display:flex; flex-direction:column; gap:16px; }
+.col { display:contents; }
+.o1 { order:1; } .o2 { order:2; } .o3 { order:3; } .o4 { order:4; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+/* 태블릿·데스크톱 */
+@media (min-width:720px) {
+  .wrap { max-width:1120px; padding:20px 28px 56px; gap:20px; }
+  .years { flex-wrap:wrap; overflow:visible; }
+  .yr, .tab { transition:border-color .15s; } .yr:hover, .tab:hover, .icon-btn:hover { border-color:var(--accent); }
+  .stat { padding:14px 8px; } .stat b { font-size:28px; } .stat b[style] { font-size:25px !important; } .stat span { font-size:13px; }
+  .tools { flex-direction:row; align-items:center; }
+  .tools .search { flex:1 1 280px; } .tools .tabs { flex:0 1 440px; }
+  .tab { height:44px; border-radius:22px; }
+  .list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; background:transparent; border:0; border-radius:0; overflow:visible; }
+  .list li, .list li + li { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .list li:hover { border-color:var(--accent); }
+  .row { padding:12px 16px; min-height:68px; }
+  .rname { font-size:16px; } .rsub { font-size:13px; }
+  .note { font-size:12px; }
+  .box svg { display:block; max-width:480px; margin:0 auto; }
+}
+@media (min-width:960px) {
+  .list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .jump { display:none; }
+  .cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; }
+  .col { display:flex; flex-direction:column; gap:24px; min-width:0; }
+}
 .hidden { display:none !important; }
 </style>
 </head>
@@ -165,7 +193,7 @@ function bindSeason(rerender) {
 }
 
 function listRows() {
-  return P.filter(p => (state.tab === '전체' || (state.tab === '대일' ? (p.level === '대학' || p.level === '일반') : p.level === state.tab)) && (!state.q || p.name.includes(state.q)));
+  return P.filter(p => sd(p, state.season).comps > 0 && (state.tab === '전체' || (state.tab === '대일' ? (p.level === '대학' || p.level === '일반') : p.level === state.tab)) && (!state.q || p.name.includes(state.q)));
 }
 function listBodyHtml() {
   const rows = listRows();
@@ -173,8 +201,8 @@ function listBodyHtml() {
     <div class="meta-row"><span>${rows.length}명 · ${seasonLabel(state.season)}</span><span>이름순</span></div>
     ${rows.length ? `<ul class="list">${rows.map(p => { const d = sd(p, state.season); return `<li><a class="row" href="#p=${p.key}">
       <span class="rmain"><span class="rname">${esc(p.name)}<small>${esc(p.grade)}</small></span>
-        <span class="rsub">${esc(p.org)} · ${d.comps ? `${d.comps}개 대회 · 결승 ${d.finals}회` : '이 시즌 출전 기록 없음'}</span></span>
-      <span class="chips">${chips(d.medals)}</span>${ICON.chev}</a></li>`; }).join('')}</ul>` : '<div class="empty">검색 결과가 없습니다</div>'}
+        <span class="rsub">${esc(p.org)} · ${d.comps}개 대회 · 결승 ${d.finals}회</span></span>
+      <span class="chips">${chips(d.medals)}</span>${ICON.chev}</a></li>`; }).join('')}</ul>` : `<div class="empty">${state.q ? `${seasonLabel(state.season)}에 출전한 선수 중 '${esc(state.q)}' 검색 결과가 없습니다` : `${seasonLabel(state.season)}에 출전한 선수가 없습니다`}</div>`}
 `;
 }
 
@@ -186,12 +214,12 @@ function renderList() {
       <div style="display:flex;gap:6px"><a class="icon-btn" href="index.html" aria-label="기록 포털로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>${themeBtn()}</div></div>
     ${seasonBar()}
     <div class="grid4" aria-label="${state.season} 시즌 팀 메달 합계">
-      <div class="stat"><b>${P.length}</b><span>선수</span></div>
+      <div class="stat"><b>${P.filter(p => sd(p, state.season).comps > 0).length}</b><span>출전 선수</span></div>
       <div class="stat g"><b>${sum(0)}</b><span>금</span></div>
       <div class="stat s"><b>${sum(1)}</b><span>은</span></div>
       <div class="stat b"><b>${sum(2)}</b><span>동</span></div></div>
-    <label class="search">${ICON.search}<input id="q" type="search" name="sn-player-q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="선수 이름 검색" aria-label="선수 이름 검색" value="${esc(state.q)}"></label>
-    <nav class="tabs" aria-label="종별">${tabs.map(([k, l]) => `<button type="button" class="tab${state.tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>
+    <div class="tools"><label class="search">${ICON.search}<input id="q" type="search" name="sn-player-q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="선수 이름 검색" aria-label="선수 이름 검색" value="${esc(state.q)}"></label>
+    <nav class="tabs" aria-label="종별">${tabs.map(([k, l]) => `<button type="button" class="tab${state.tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav></div>
     <div id="listBody" style="display:flex;flex-direction:column;gap:16px">${listBodyHtml()}</div>
     <p class="note">${esc(DATA.seasonRule)}. 메달: ${esc(DATA.medalRule)}. 성남팀 명단: 제42회 회장배 기준. 기록 출처: 대한체육회 경기기록(${esc(DATA.generated)} 갱신).</p>`;
   const q = $('#q');
@@ -255,16 +283,13 @@ function renderDetail(p) {
       <div class="stat g"><b style="font-size:20px">${d.medals.join('·')}</b><span>금·은·동</span></div>
       <div class="stat a"><b>${d.pbNew}</b><span>최고기록 경신</span></div></div>
     <nav class="jump" aria-label="바로가기"><a href="#p=${p.key}" data-jump="hl">하이라이트</a><a href="#p=${p.key}" data-jump="meets">대회별 결과</a><a href="#p=${p.key}" data-jump="history">History</a></nav>
-    <section id="hl"><h2>${S} 시즌 하이라이트</h2>
+    <div class="cols"><div class="col">
+    <section id="hl" class="o1"><h2>${S} 시즌 하이라이트</h2>
       ${d.highlights.length ? d.highlights.map(h => `<article class="hl ${h.kind}"><span class="badge ${h.kind}" aria-hidden="true">${hlBadge(h.kind)}</span>
         <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><div class="hl-t">${esc(h.title)}</div><div class="hl-x">${esc(h.text)}</div><div class="hl-s">${esc(h.sub)}</div></div></article>`).join('')
         : '<div class="empty box">이 시즌 메달·최고기록 경신 기록이 없습니다</div>'}</section>
-    <section><h2>개인 최고기록</h2><div class="grid3">${['500M','1000M','1500M'].map(pbCard).join('')}</div></section>
-    <section id="meets"><h2>대회별 결과<small>시즌별 · 종목별 마지막 라운드</small></h2>
-      ${resSeasons.length ? resSeasons.map(y => { const r = p.seasons[String(y)]; return `<details class="ys"${y === S ? ' open' : ''}>
-        <summary><b>${y} 시즌</b><span>${r.comps}개 대회 · ${r.medals.join('·')}</span></summary>
-        <div class="ys-body">${r.results.map(meetHtml).join('')}</div></details>`; }).join('') : '<div class="empty box">출전 기록이 없습니다</div>'}</section>
-    <section id="history"><h2>History<small>시즌별 (3월 종별종합까지)</small></h2>
+    <section class="o2"><h2>개인 최고기록</h2><div class="grid3">${['500M','1000M','1500M'].map(pbCard).join('')}</div></section>
+    <section id="history" class="o4"><h2>History<small>시즌별 (3월 종별종합까지)</small></h2>
       <div class="box"><div class="box-h"><b>시즌별 최고기록 추이</b><div class="seg">${['500M','1000M','1500M'].map(x => `<button type="button" data-dist="${x}" class="${state.dist === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
         ${chartSvg(p)}<p class="note">위로 갈수록 빠른 기록 · 노란 점 = 표시된 시즌 중 최고</p></div>
       <div class="tbl-wrap"><table class="t"><thead><tr><th scope="col" style="width:22%">시즌</th><th scope="col" style="width:24%">500M</th><th scope="col" style="width:27%">1000M</th><th scope="col" style="width:27%">1500M</th></tr></thead>
@@ -272,7 +297,13 @@ function renderDetail(p) {
       ${years.length > 8 ? `<button type="button" class="more" id="moreYears">${state.allYears ? '최근 8개 시즌만' : `전체 ${years.length}개 시즌 보기`}</button>` : ''}
       <div class="box"><div class="box-h"><b>시즌별 메달</b><span class="note"><span style="color:var(--gold)">●</span> 금 <span style="color:var(--silver)">●</span> 은 <span style="color:var(--bronze)">●</span> 동</span></div>
         ${shownYears.map(y => { const w = n => (n / maxMed * 100) + '%'; return `<div class="mbar"><span class="y">${y.season}</span><span class="bar"><i style="width:${w(y.medals[0])};background:var(--gold)"></i><i style="width:${w(y.medals[1])};background:var(--silver)"></i><i style="width:${w(y.medals[2])};background:var(--bronze)"></i></span><span class="c">${y.medals.join('·')}</span></div>`; }).join('')}</div>
-      <p class="note">${esc(DATA.seasonRule)}. 메달: ${esc(DATA.medalRule)}. 출처: 대한체육회 경기기록 (${esc(DATA.generated)} 갱신).</p></section>`;
+      <p class="note">${esc(DATA.seasonRule)}. 메달: ${esc(DATA.medalRule)}. 출처: 대한체육회 경기기록 (${esc(DATA.generated)} 갱신).</p></section>
+    </div><div class="col">
+    <section id="meets" class="o3"><h2>대회별 결과<small>시즌별 · 종목별 마지막 라운드</small></h2>
+      ${resSeasons.length ? resSeasons.map(y => { const r = p.seasons[String(y)]; return `<details class="ys"${y === S ? ' open' : ''}>
+        <summary><b>${y} 시즌</b><span>${r.comps}개 대회 · ${r.medals.join('·')}</span></summary>
+        <div class="ys-body">${r.results.map(meetHtml).join('')}</div></details>`; }).join('') : '<div class="empty box">출전 기록이 없습니다</div>'}</section>
+    </div></div>`;
   document.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   document.querySelectorAll('[data-dist]').forEach(b => b.onclick = () => { state.dist = b.dataset.dist; const y = scrollY; renderDetail(p); scrollTo(0, y); });
   const mb = $('#moreYears'); if (mb) mb.onclick = () => { state.allYears = !state.allYears; const y = scrollY; renderDetail(p); scrollTo(0, y); };

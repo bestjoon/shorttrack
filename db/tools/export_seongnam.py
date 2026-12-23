@@ -47,10 +47,10 @@ def short_comp(n):
     return n[:24]
 
 def norm_date(s):
-    s = (s or '').strip()
-    if re.fullmatch(r'\d{8}', s): return s
-    m = re.fullmatch(r'(\d{4})\.(\d{2})\.(\d{2})', s)
-    return ''.join(m.groups()) if m else ''
+    """올바른 날짜면 YYYYMMDD, 아니면 '' ('-', '00000000', '20000000' 등)"""
+    d = re.sub(r'\D', '', s or '')
+    try: return d if len(d) == 8 and date(int(d[:4]), int(d[4:6]), int(d[6:])).year >= 1990 else ''
+    except ValueError: return ''
 
 def season_of(comp, d8):
     y, mth = int(d8[:4]), int(d8[4:6])
@@ -114,13 +114,17 @@ def main():
         (SELECT roster_org FROM team_roster r WHERE r.player_id=p.player_id AND r.team_key='seongnam' ORDER BY added_at DESC LIMIT 1),
         (SELECT roster_group FROM team_roster r WHERE r.player_id=p.player_id AND r.team_key='seongnam' ORDER BY added_at DESC LIMIT 1)
         FROM player p WHERE p.is_seongnam=1""").fetchall()
+    comp_date = {}; _n = {}
+    for comp, dt, n in conn.execute("SELECT competition_nm,event_date,COUNT(*) FROM player_history GROUP BY 1,2 ORDER BY 1,2"):
+        d8 = norm_date(dt)
+        if d8 and n > _n.get(comp, 0): _n[comp] = n; comp_date[comp] = d8
     out = []; all_seasons = set()
     for pid, name, gender, by, kind_nm, team_nm, r_org, r_grp in players:
         rows = conn.execute("""SELECT competition_nm,event_date,kind_nm,event_nm,round_nm,team_nm,record,rank
             FROM player_history WHERE player_id=?""", (pid,)).fetchall()
         H = []
         for comp, dt, kind, ev, rnd, team, rec, rk in rows:
-            d8 = norm_date(dt)
+            d8 = norm_date(dt) or (comp_date.get(comp, '') if rec else '')   # 기록은 있는데 일자가 없으면 그 대회의 대표 일자
             if not d8 or rnd == '채점종합' or '릴레이' in ev or 'RELAY' in ev.upper(): continue
             if '스피드스케이팅' in comp and '쇼트트랙' not in comp: continue
             if ev not in ('500M', '1000M', '1500M', '2000M', '3000M', '1500M S.F', '3000M S.F'): continue

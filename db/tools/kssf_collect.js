@@ -31,7 +31,7 @@ async function kssfCollect(ids, opts) {
     const n = info.length;
     info.push([id, ...F.map(f => p.info[f] || '')].join('|'));
     const since = opts.since[id] || '';
-    p.hist.filter(h => h[1] >= since).forEach(h => rows.push([n, idx(comps, h[0]), (h[1] || '').slice(2),
+    p.hist.filter(h => h[1] >= since).forEach(h => rows.push([n, idx(comps, h[0]), h[1] || '-',
       idx(dict.K, h[2]), idx(dict.E, h[3]), idx(dict.R, h[4]), idx(dict.T, h[5]), h[6], h[7]].join(',')));
     await sleep(opts.delayMs);
   }
