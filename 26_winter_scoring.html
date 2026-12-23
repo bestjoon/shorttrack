@@ -32,6 +32,7 @@ header .hrow{display:flex;align-items:center;justify-content:space-between;gap:8
 header h1{font-size:14.5px;font-weight:800;margin:0;letter-spacing:-.3px;}
 header h1 small{display:block;font-size:9.5px;font-weight:500;opacity:.75;letter-spacing:.4px;margin-top:1px;}
 .hbadges{display:flex;gap:6px;align-items:center;}
+.hbadge,.btn-reset{white-space:nowrap;flex:0 0 auto;}
 .hbadge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;}
 .btn-reset{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;}
 .savebar{display:flex;gap:6px;max-width:860px;margin:6px auto 0;}
@@ -169,16 +170,45 @@ main{max-width:860px;margin:0 auto;padding:8px 8px;}
 .strat-pick .cdot{display:inline-flex;width:17px;height:17px;border-radius:50%;border:1px solid rgba(0,0,0,.15);align-items:center;justify-content:center;font-size:9.5px;font-weight:800;}
 .strat-req{background:var(--ice);border-radius:9px;padding:5px 8px;font-size:10.5px;line-height:1.55;}
 .strat-req b.s{color:var(--ok);} .strat-req b.l{color:var(--track);}
-table.smat{width:100%;border-collapse:separate;border-spacing:2px;margin-top:6px;}
+table.smat{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;margin-top:6px;}
 table.smat th{font-size:9.5px;font-weight:800;color:var(--ink2);padding:2px 1px;text-align:center;white-space:nowrap;}
-table.smat th.rh{text-align:right;padding-right:4px;}
+table.smat th.rh{text-align:right;padding-right:4px;width:66px;}
 table.smat td{text-align:center;font-size:12px;font-weight:900;border-radius:6px;padding:4px 0 3px;font-variant-numeric:tabular-nums;line-height:1.05;}
 table.smat td small{display:block;font-size:8px;font-weight:700;opacity:.85;}
 td.c-win{background:#1B8A4C;color:#fff;}
 td.c-sure{background:#CDEED9;color:#11603A;}
-td.c-likely{background:#DCE7F8;color:#123A63;}
-td.c-open{background:#FBEFCF;color:#7A5A06;}
-td.c-out{background:#F2E3E2;color:#B5615C;}
+td.c-hi{background:#DCE7F8;color:#123A63;}
+td.c-mid{background:#FBEFCF;color:#6B4E04;}
+td.c-low{background:#FBE0D3;color:#8A3D17;}
+td.c-out{background:#ECEDEF;color:#6A7480;}
+td.c-na{color:#9AAABB;}
+.verdict{background:var(--track);color:#fff;border-radius:11px;padding:9px 11px;margin-bottom:7px;}
+.verdict.ok{background:#14683A;} .verdict.no{background:#5B6572;}
+.verdict .vh{display:flex;align-items:baseline;gap:8px;}
+.verdict .vh .vp{margin-left:auto;font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.5px;white-space:nowrap;}
+.verdict .vt{font-size:14.5px;font-weight:800;line-height:1.35;word-break:keep-all;}
+.verdict .vs{font-size:11px;line-height:1.55;margin-top:3px;opacity:.92;word-break:keep-all;}
+.strat-pick button .gt{font-size:9px;font-weight:800;opacity:.7;}
+.strat-pick button.sn{border-color:var(--red);}
+.strat-pick button.sn.on{background:var(--track);}
+details.more{margin-top:7px;border-top:1px solid var(--line);padding-top:6px;}
+details.more summary{font-size:12px;font-weight:800;color:var(--track);cursor:pointer;padding:4px 0;}
+.pl-row{display:grid;grid-template-columns:1fr 38px;gap:1px 8px;align-items:center;font-size:11.5px;font-weight:700;padding:4px 0;}
+.pl-row .bar{grid-column:1/3;height:5px;border-radius:3px;background:var(--ice2);overflow:hidden;}
+.pl-row .bar i{display:block;height:100%;background:#7F9DBC;}
+.pl-row.best .bar i{background:var(--ok);} .pl-row.best b{color:var(--ok);}
+.pl-row b{text-align:right;font-variant-numeric:tabular-nums;}
+.pl-row .rec{font-size:9px;font-weight:800;background:#E4F4EA;color:var(--ok);border-radius:5px;padding:1px 5px;margin-left:4px;}
+.more h3{font-size:11.5px;font-weight:800;margin:9px 0 3px;}
+.need3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.tac-row{display:grid;grid-template-columns:104px 1fr 44px;gap:8px;align-items:center;font-size:11px;font-weight:700;color:var(--ink2);padding:3px 0;}
+.tac-row input{width:100%;accent-color:var(--track);} .tac-row output{text-align:right;color:var(--ink);font-weight:800;}
+.tac-row select{grid-column:2/4;font-size:12px;border:1px solid var(--line);border-radius:7px;padding:4px;background:#fff;color:var(--ink);}
+.qs-box .l2{font-size:9px;font-weight:700;color:var(--track);margin-top:1px;}
+.skrow .adbtn.dq{background:var(--danger);border-color:var(--danger);color:#fff;}
+.skrow .nt{flex:0 0 auto;font-size:9px;font-weight:800;color:var(--danger);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.src-note button,.resume button{border:1px solid var(--track);background:#fff;color:var(--track);border-radius:7px;font-size:11px;font-weight:800;padding:3px 9px;cursor:pointer;margin-left:4px;}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;}
 .smat-legend{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:9.5px;color:var(--ink2);margin-top:5px;}
 .smat-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:3px;}
 .strat-note{font-size:10px;color:var(--ink2);line-height:1.5;margin-top:5px;}
@@ -187,7 +217,7 @@ td.c-out{background:#F2E3E2;color:#B5615C;}
 .qs-box .v{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
 .qs-box .l{font-size:9px;font-weight:700;color:var(--ink2);margin-top:0;}
 .qs-box.cut .v{color:var(--red);}
-.stable-wrap{margin:0 -5px;}
+.stable-wrap{margin:0 -5px;overflow-x:auto;}
 table.stable{width:100%;border-collapse:collapse;table-layout:auto;}
 table.stable th{font-size:9px;font-weight:800;color:var(--ink2);text-align:left;padding:3px 3px;border-bottom:2px solid var(--line);white-space:nowrap;}
 table.stable td{padding:3px 3px;border-bottom:1px solid #E4EBF2;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;}
@@ -221,6 +251,8 @@ table.stable td.gcell{font-weight:800;color:var(--ink2);}
 .next-hint{background:#FDF7EC;border:1px solid #EDDDBB;border-radius:9px;padding:6px 9px;margin-bottom:7px;font-size:11px;line-height:1.5;}
 .next-hint b{color:var(--warn);}
 .hidden{display:none!important;}
+@media(max-width:430px){table.stable th,table.stable td{padding-left:2px;padding-right:2px;}table.stable td.nm{max-width:82px;}table.stable td{font-size:10.5px;}table.stable td.nm .gtag{margin-left:2px;padding:0 2px;}}
+@media(max-width:359px){.skrow input.tm{flex-basis:66px;width:66px;}}
 @media(min-width:640px){
   .chip-grid{grid-template-columns:repeat(8,1fr);}
   header h1{font-size:17px;}
@@ -250,6 +282,7 @@ table.stable td.gcell{font-weight:800;color:var(--ink2);}
 
 <!-- ================= SETUP ================= -->
 <section id="viewSetup">
+  <div class="card resume hidden" id="resumeCard"><span id="resumeTxt"></span><button id="btnResume">이어서 하기</button></div>
   <div class="card">
     <h2>1. 종목 선택</h2>
     <div class="seg" id="segEvent">
@@ -282,7 +315,7 @@ table.stable td.gcell{font-weight:800;color:var(--ink2);}
 
   <div class="rule-note">
     <b>적용 규정</b> — 1000m(3000m는 2000m 지점 포함) 통과 1위 15점 · 2위 10점 / 결승선 1~8위 34·21·13·8·5·3·2·1점<br>
-    진출 방식: 대회 사이트에서 열면 조편성의 진출 규칙(예: 2조 (T1+6) = 조 1위 + 점수 상위 6명)이 자동 적용되고, 직접 시작하면 경기 화면의 <b>진출 규칙</b>에서 바꿀 수 있습니다<br>
+    진출 방식: 대회 사이트에서 열면 조편성의 진출 규칙(예: 2조 (T1+6) = 조 1위 + 점수 상위 6명)이 자동 적용되고, 직접 시작하면 경기 화면의 <b>진출 규칙</b>에서 바꿀 수 있습니다 · 조 1위는 <b>득점이 가장 높은 선수</b>(동점이면 결승선 순위)입니다<br>
     동점 시 기록이 빠른 선수 우선 · AD 선수는 상위 점수자보다 우선 진출(1번 포지션)
   </div>
 </section>
@@ -368,6 +401,9 @@ function newState(event, sizes, names){
   };
 }
 const checkpoints = ()=> S.event===3000 ? ['cp1','cp2'] : ['cp1'];
+/* 실격·기권 등으로 결승선 순위가 없는 선수 */
+const isOut = sk => !!(sk.dq || sk.note);
+const cpLimit = g => Math.min(2, g.skaters.length);
 const cpLabel = c => c==='cp1' ? '1000m 통과' : '2000m 통과';
 
 /* ---------- 진출 규칙: {final, per(조별 자동 진출 순위), extra(점수 진출 인원)} ---------- */
@@ -478,7 +514,7 @@ $('fileInput').onchange = async e=>{
    경기 화면
 ========================================================= */
 function startRace(state){
-  S = state; curGroup = 0; curMode='cp1';
+  S = state; curGroup = 0; curMode=firstMode(S.groups[0]); autoBase=null;
   $('viewSetup').classList.add('hidden');
   $('viewRace').classList.remove('hidden');
   $('btnReset').classList.remove('hidden');
@@ -490,6 +526,8 @@ function startRace(state){
 $('btnReset').onclick = async ()=>{
   const ok = await uiConfirm('모든 입력 기록을 지우고 새 경기를 설정합니다.\n(저장하지 않은 내용은 사라집니다)','초기화');
   if(!ok) return;
+  autoDel(autoKey); autoKey='manual'; autoBase=null; showResume();
+  const sb=document.querySelector('.src-note'); if(sb) sb.remove();
   S=null; curGroup=0; curMode='cp1';
   $('viewRace').classList.add('hidden');
   $('viewSetup').classList.remove('hidden');
@@ -502,46 +540,86 @@ $('btnReset').onclick = async ()=>{
 function renderAll(){ renderTabs(); renderGroupPanel(); renderStandings(); renderStrategy(); }
 
 /* ---------- 작전표 ---------- */
-let stratSel = null;   // {gi, si}
+let stratOpen = false;
+const TAC0 = {exp:3, cost:1, succ:60};
+function pickTarget(){
+  const ok=(gi,si)=>{const sk=S.groups[gi]&&S.groups[gi].skaters[si]; return sk&&!isOut(sk)&&!sk.ad;};
+  if(S.me && ok(S.me.gi,S.me.si)) return S.me;
+  S.me=null;
+  const order=[curGroup,...S.groups.keys()];
+  for(const f of [sk=>sk.me, ()=>true]) for(const gi of (f({})?[curGroup]:order)){
+    const si=S.groups[gi].skaters.findIndex((sk,i)=>f(sk)&&ok(gi,i));
+    if(si>=0) return S.me={gi,si};
+  }
+  return null;
+}
+function verdictHTML(A, X, me, P){
+  const sk=S.groups[me.gi].skaters[me.si], who=`${esc(shortName(sk.name)||LANE_COLORS[sk.lane-1].name)} · ${me.gi+1}조`;
+  const box=(cls,t,p,s)=>`<div class="verdict ${cls}"><div class="vh"><span class="vt">${t}</span>${p?`<span class="vp">${p}</span>`:''}</div><div class="vs">${s}</div></div>`;
+  if(A.done){
+    const base=`${who} · ${A.mine.s}점 (중간 ${A.mine.mid} + 결승선 ${A.mine.pos+1}위)`;
+    if(A.win) return box('ok','조 순위로 진출','',base);
+    if(A.sure) return box('ok','진출 확정','',base+(X.remain?' · 남은 조 결과와 관계없음':''));
+    if(!A.can) return box('no','진출 불가','',base);
+    if(!X.remain) return box('','동점 — 기록(시간) 비교 필요','',base+' · 두 선수의 기록을 입력하면 가려집니다');
+    return box('','남은 조 결과를 기다려야 합니다',pct(A.p),base);
+  }
+  const c80=A.need(.8), cs=A.need('sure');
+  const sum=cs!=null&&c80===cs ? `조 1위가 아니어도 <b>${cs}점</b>부터 확정`
+    : `조 1위가 아니어도 ${c80!=null?`<b>${c80}점</b>부터 80% 이상`:'80%가 되는 점수는 없음'}${cs!=null?` · <b>${cs}점</b>부터 확정`:''}`;
+  const b=P.find(x=>x.best), all=Object.values(A.G).flat().filter(Boolean);
+  if(all.every(g=>g.sure)) return box('ok','진출 확정','',`${who} · 남은 결과와 관계없음`);
+  if(all.every(g=>!g.can)) return box('no','진출 불가','',who);
+  const now=checkpoints().reduce((a,cp)=>{const r=S.groups[me.gi].cp[cp].indexOf(me.si);return a+(r>=0?INTER_PTS[r]:0);},0);
+  return box('',b.n,pct(b.p),`${who}${now?` · 현재 중간점수 ${now}점`:''} · 예상 결승선 ${tacOf(me).exp}위 기준<br>${sum}`);
+}
+function tacOf(me){ const sk=S.groups[me.gi].skaters[me.si]; return sk.tac||TAC0; }
 function renderStrategy(){
   const card=$('stratCard'), body=$('stratBody');
-  const R=getRule();
-  if(R.final){ card.classList.add('hidden'); return; }
+  if(getRule().final){ card.classList.add('hidden'); return; }
   card.classList.remove('hidden');
-  const gi=curGroup, g=S.groups[gi];
-  $('stratTag').textContent = `${gi+1}조`;
-  if(heatDone(g)){
-    body.innerHTML = `<div class="strat-empty">${gi+1}조는 경기가 끝났습니다. 위에서 <b>남은 조</b> 탭을 선택하면 선수별 작전표가 표시됩니다.</div>`;
-    return;
-  }
-  const C=computeAll(), X=C.X;
-  if(X.kp<=0){ body.innerHTML = `<div class="strat-empty">점수로 진출하는 자리가 없습니다 — 조 ${R.per>1?R.per+'위 이내':'1위'}만 진출합니다.</div>`; return; }
-  if(!stratSel || stratSel.gi!==gi || !g.skaters[stratSel.si] || g.skaters[stratSel.si].ad){
-    const first=g.skaters.findIndex(sk=>!sk.ad);
-    stratSel = first<0 ? null : {gi, si:first};
-  }
-  const hs = heatSummary(X,gi);
-  let h = hs ? `<div class="strat-req">이 조에서 진출하려면 (결승 순위 + 필요한 중간점수)<br><b class="s">확정</b> ${fmtReq(hs.sure)||'–'}<br><b class="l">현재 커트</b> ${fmtReq(hs.likely)||'–'}</div>` : '';
-  h += `<div class="strat-pick">`+ g.skaters.map((sk,i)=>{
-    const c=LANE_COLORS[sk.lane-1];
-    return `<button data-si="${i}" class="${stratSel&&stratSel.si===i?'on':''}"${sk.ad?' disabled style="opacity:.45"':''}><span class="cdot" style="background:${c.hex};color:${c.text}">${sk.lane}</span>${esc(shortName(sk.name)||c.name)}${sk.ad?' (AD)':''}</button>`;
-  }).join('') + `</div>`;
-  if(stratSel){
-    const M = stratMatrix(X, gi, stratSel.si);
-    const sk=g.skaters[stratSel.si];
-    const lab = I => I===0 ? '중간 0' : `+${I}`;
-    h += `<table class="smat"><thead><tr><th class="rh">결승 \\ 중간</th>${M.inters.map(I=>`<th>${lab(I)}</th>`).join('')}</tr></thead><tbody>`;
-    const txt={win:'조순위',sure:'확정',likely:'유력',open:'미정',out:'탈락'};
-    M.cells.forEach((row,p)=>{
-      h += `<tr><th class="rh">${p+1}위</th>`+row.map(c=>`<td class="c-${c.st}">${c.T}<small>${txt[c.st]}</small></td>`).join('')+`</tr>`;
-    });
-    h += `</tbody></table>`;
-    const cpDone = X.cps.map(cp=>g.cp[cp].length).reduce((a,b)=>a+b,0);
-    h += `<div class="smat-legend"><span><i style="background:#1B8A4C"></i>조 순위 자동 진출</span><span><i style="background:#CDEED9"></i>확정: 남은 조 결과와 무관하게 진출</span><span><i style="background:#DCE7F8"></i>유력: 현재 커트라인 안</span><span><i style="background:#FBEFCF"></i>미정: 다른 조 결과에 달림</span><span><i style="background:#F2E3E2"></i>탈락: 어떤 경우에도 진출 불가</span></div>`;
-    h += `<div class="strat-note">${esc(shortName(sk.name)||'선수')} 기준 · 숫자는 합계 점수(중간+결승). ${cpDone?'입력된 통과 순위를 반영해 가능한 중간점수만 표시합니다.':'통과 순위를 입력하면 가능한 경우만 남도록 바로 좁혀집니다.'}${X.pending.filter(Boolean).length>1?' 다른 남은 조는 가장 불리한/유리한 경우를 모두 따졌습니다.':''}</div>`;
-  }
-  body.innerHTML = h;
-  body.querySelectorAll('.strat-pick button').forEach(b=>b.onclick=()=>{ stratSel={gi, si:+b.dataset.si}; renderStrategy(); });
+  const me=pickTarget();
+  if(!me){ $('stratTag').textContent=''; body.innerHTML='<div class="strat-empty">작전을 볼 선수가 없습니다.</div>'; return; }
+  const X=stratContext({scoreSlots:getRule().extra}), g=S.groups[me.gi], sk=g.skaters[me.si];
+  $('stratTag').textContent = `${me.gi+1}조 ${shortName(sk.name)||LANE_COLORS[sk.lane-1].name}`;
+  const A=analyse(X.E, me.gi, me.si+1), tac=tacOf(me), P=A.done?null:plans(A,tac,S.event);
+  /* 선수 선택: 성남팀(모든 조) → 지금 조의 나머지 선수 */
+  const list=[];
+  S.groups.forEach((gr,gi)=>gr.skaters.forEach((s,si)=>{ if(s.me) list.push({gi,si,s,sn:true}); }));
+  S.groups[curGroup].skaters.forEach((s,si)=>{ if(!s.me) list.push({gi:curGroup,si,s}); });
+  if(!list.some(o=>o.gi===me.gi&&o.si===me.si)) list.unshift({gi:me.gi,si:me.si,s:sk});
+  let h = `<div id="verdict">${verdictHTML(A,X,me,P)}</div><div class="strat-pick">`+list.map(({gi,si,s,sn})=>{
+    const c=LANE_COLORS[s.lane-1], off=isOut(s)||s.ad;
+    return `<button data-gi="${gi}" data-si="${si}" class="${sn?'sn ':''}${me.gi===gi&&me.si===si?'on':''}"${off?' disabled style="opacity:.45"':''}><span class="cdot" style="background:${c.hex};color:${c.text}">${s.lane}</span>${esc(shortName(s.name)||c.name)}${s.dq?' (실격)':s.ad?' (AD)':''}<span class="gt">${gi+1}조</span></button>`;
+  }).join('')+`</div>`;
+  if(!A.done){
+    const M=stratTable(A), txt={win:'조 순위',sure:'확정',out:'불가'};
+    h += `<table class="smat"><thead><tr><th class="rh">결승선 \\ 중간</th>${M.inters.map(I=>`<th>${I?'+'+I:'0점'}</th>`).join('')}</tr></thead><tbody>`+
+      M.cells.map((row,p)=>row.every(c=>!c)?'':`<tr><th class="rh">${p+1}위</th>`+row.map(c=>c?`<td class="c-${c.st}">${c.T}<small>${txt[c.st]||pct(c.p)}</small></td>`:'<td class="c-na">–</td>').join('')+'</tr>').join('')+`</tbody></table>
+      <div class="smat-legend"><span><i style="background:#1B8A4C"></i>조 순위 진출</span><span><i style="background:#CDEED9"></i>확정</span><span><i style="background:#DCE7F8"></i>70% 이상</span><span><i style="background:#FBEFCF"></i>40~69%</span><span><i style="background:#FBE0D3"></i>40% 미만</span><span><i style="background:#ECEDEF"></i>불가</span></div>
+      <div class="strat-note">큰 숫자는 합계 점수, 작은 글씨는 진출 가능성입니다. <b>확정·불가</b>는 모든 경우를 따진 결과이고, <b>%는 선수 실력을 반영하지 않은 참고용 추정치</b>입니다. 새로 AD가 나오면 자리가 줄어 달라질 수 있습니다.</div>
+      <details class="more"${stratOpen?' open':''}><summary>자세히 — 작전 비교 · 필요한 점수 · 가정 바꾸기</summary><div id="moreBody"></div></details>`;
+  } else h += `<div class="strat-note">${X.remain?'%는 선수 실력을 반영하지 않은 참고용 추정치입니다.':'모든 조의 경기가 끝났습니다.'}</div>`;
+  body.innerHTML=h;
+  body.querySelectorAll('.strat-pick button').forEach(b=>b.onclick=()=>{ S.me={gi:+b.dataset.gi,si:+b.dataset.si}; autoSave(); renderStrategy(); });
+  if(A.done) return;
+  body.querySelector('details').ontoggle=e=>{ stratOpen=e.target.open; };
+  const need=[.5,.8,'sure'].map(q=>A.need(q));
+  $('moreBody').innerHTML=`<h3>작전별 진출 가능성</h3><div id="planRows"></div>
+    <h3>조 1위를 못 했을 때 필요한 점수</h3>
+    <div class="need3">${['50% 이상','80% 이상','확정'].map((t,i)=>`<div class="qs-box"><div class="v">${need[i]!=null?need[i]+'점':'없음'}</div><div class="l">${t}</div></div>`).join('')}</div>
+    <h3>가정 바꾸기 <span style="font-weight:600;color:var(--ink2)">(${esc(shortName(sk.name)||'이 선수')} 기준)</span></h3>
+    ${[['exp','예상 결승선 순위',1,A.N,1,'위'],['cost','중간 시도 시 밀림',0,3,.5,'계단'],['succ','중간점수 성공률',10,95,5,'%']].map(([k,t,a,b,s,u])=>`<label class="tac-row">${t}<input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${tac[k]}"><output>${tac[k]}${u}</output></label>`).join('')}
+    <label class="tac-row">다른 선수 흐름<select id="selModel">${['몰림 (기본)','혼합'].map((t,i)=>`<option value="${i}"${(S.model||0)===i?' selected':''}>${t}</option>`).join('')}</select></label>`;
+  const drawPlans=P=>{ $('planRows').innerHTML=P.map(x=>`<div class="pl-row${x.best?' best':''}"><span>${x.n}${x.best?'<span class="rec">추천</span>':''}</span><b>${pct(x.p)}</b><div class="bar"><i style="width:${(x.p*100).toFixed(1)}%"></i></div></div>`).join('')+'<div class="strat-note">차이가 2% 이내면 힘을 덜 쓰는 작전을 추천합니다.</div>'; };
+  $('moreBody').insertAdjacentHTML('beforeend','<div class="strat-note">몰림: 강한 선수가 중간점수도 따는 흐름 (지난 두 대회와 가장 비슷) · 혼합: 중간점수가 여러 선수에게 나뉘는 흐름</div>');
+  drawPlans(P);
+  body.querySelectorAll('.tac-row input').forEach(el=>el.oninput=()=>{
+    const k=el.dataset.k; sk.tac=Object.assign({},tacOf(me),{[k]:+el.value});
+    el.nextElementSibling.textContent=el.value+{exp:'위',cost:'계단',succ:'%'}[k];
+    const P2=plans(A,sk.tac,S.event); drawPlans(P2); $('verdict').innerHTML=verdictHTML(A,X,me,P2); autoSave();
+  });
+  $('selModel').onchange=e=>{ S.model=+e.target.value; renderAll(); };
 }
 
 /* ---------- 조 탭 ---------- */
@@ -550,16 +628,38 @@ function renderTabs(){
   S.groups.forEach((g,gi)=>{
     const b=document.createElement('button');
     b.className = gi===curGroup?'on':'';
-    const done = g.finish.length===g.skaters.length;
+    const done = heatDone(g);
     b.innerHTML = `${gi+1}조${done?'<span class="done-dot"></span>':''}`;
-    b.onclick=()=>{curGroup=gi; curMode='cp1'; selPill=null; renderAll();};
+    b.onclick=()=>{ gotoGroup(gi); };
     box.appendChild(b);
   });
 }
 
 /* ---------- 조 입력 패널 ---------- */
 function grpRec(g,mode){ return mode==='finish' ? g.finish : g.cp[mode]; }
-function recLimit(g,mode){ return mode==='finish' ? g.skaters.length : 2; }
+function recLimit(g,mode){ return mode==='finish' ? g.skaters.filter(sk=>!isOut(sk)).length : cpLimit(g); }
+/* 아직 덜 입력된 첫 단계 */
+function firstMode(g){ return [...checkpoints(),'finish'].find(m=>grpRec(g,m).length<recLimit(g,m)) || 'finish'; }
+function gotoGroup(gi){
+  curGroup=gi; curMode=firstMode(S.groups[gi]); selPill=null;
+  const sn=S.groups[gi].skaters.findIndex(sk=>sk.me&&!isOut(sk)&&!sk.ad);
+  if(sn>=0 && !(S.me&&S.me.gi===gi)) S.me={gi,si:sn};
+  else if(sn<0 && !S.groups.some(g=>g.skaters.some(sk=>sk.me))) S.me=null;
+  renderAll();
+}
+/* 입력 후: 결승선 마지막 1명 자동 채움 + 다 채운 통과 순위는 다음 단계로 이동 */
+function afterPush(g){
+  if(curMode==='finish'){
+    const lim=recLimit(g,'finish');
+    if(lim>1 && g.finish.length===lim-1){
+      const last=g.skaters.findIndex((sk,i)=>!isOut(sk)&&g.finish.indexOf(i)<0);
+      if(last>=0){ g.finish.push(last); g.autoLast=true; toast('마지막 선수까지 자동으로 채웠습니다'); }
+    }
+  } else if(grpRec(g,curMode).length>=recLimit(g,curMode)){
+    const modes=[...checkpoints(),'finish'];
+    curMode=modes[modes.indexOf(curMode)+1];
+  }
+}
 
 function renderGroupPanel(){
   const g = S.groups[curGroup];
@@ -592,7 +692,7 @@ function renderGroupPanel(){
     const c=LANE_COLORS[sk.lane-1];
     const btn=document.createElement('button'); btn.className='helmet';
     const inCur = rec.indexOf(i);
-    if(rec.length>=lim && inCur<0 && curMode==='finish') btn.classList.add('dim');
+    if(((rec.length>=lim && inCur<0) || isOut(sk)) && curMode==='finish') btn.classList.add('dim');
     if(inCur>=0 && curMode!=='finish') {} 
     /* 배지: 현재 모드 기준 표시 */
     let mark='';
@@ -602,15 +702,17 @@ function renderGroupPanel(){
         : `<span class="mark">${inCur+1}위 +${INTER_PTS[inCur]}</span>`;
     }
     btn.innerHTML = `<span class="disc" style="background:${c.hex};color:${c.text};">${sk.lane}</span>
-      <span class="cname">${c.name}${sk.name?' · '+esc(sk.name):''}</span>${mark}`;
+      <span class="cname">${esc(shortName(sk.name)||c.name)}</span>${mark}`;
     btn.onclick=()=>{
       const arr = grpRec(g,curMode);
       const pos = arr.indexOf(i);
+      if(pos<0 && curMode==='finish' && isOut(sk)){ toast(`${shortName(sk.name)||c.name} 선수는 ${sk.dq?'실격':sk.note} 처리되어 있습니다`); return; }
+      if(curMode==='finish') g.autoLast=false;
       if(pos>=0){ arr.splice(pos,1); if(selPill&&selPill.gi===curGroup&&selPill.mode===curMode) selPill=null; }  // 재탭 = 취소
       else if(selPill && selPill.gi===curGroup && selPill.mode===curMode && arr.length<recLimit(g,curMode)){
-        arr.splice(selPill.idx,0,i); selPill=null;              // 선택한 자리에 끼워넣기 (누락 보정)
+        arr.splice(selPill.idx,0,i); selPill=null; afterPush(g);              // 선택한 자리에 끼워넣기 (누락 보정)
       }
-      else if(arr.length < recLimit(g,curMode)){ arr.push(i); }
+      else if(arr.length < recLimit(g,curMode)){ arr.push(i); afterPush(g); }
       renderAll();
     };
     grid.appendChild(btn);
@@ -624,7 +726,7 @@ function renderGroupPanel(){
     const isSel = ri => selPill && selPill.gi===curGroup && selPill.mode===m && selPill.idx===ri;
     let pills = arr.map((si,ri)=>{
       const sk=g.skaters[si], c=LANE_COLORS[sk.lane-1];
-      const p = m==='finish' ? (FINISH_PTS[ri]||0) : INTER_PTS[ri];
+      const p = m==='finish' ? (FINISH_PTS[ri]||0) : (isOut(sk)?0:INTER_PTS[ri]);
       return `<span class="rec-pill${isSel(ri)?' sel':''}" data-m="${m}" data-i="${ri}"><span class="dot" style="background:${c.hex}"></span>${ri+1}위 ${c.name}<span class="p">+${p}</span></span>`;
     }).join('');
     if(!pills) pills = `<span class="empty-txt">미입력</span>`;
@@ -656,8 +758,8 @@ function renderGroupPanel(){
     }
     const b=e.target.closest('button'); if(!b) return;
     const m=b.dataset.m, arr=grpRec(g2,m), a=b.dataset.a;
-    if(a==='undo'){ arr.pop(); selPill=null; }
-    else if(a==='clear'){ arr.length=0; selPill=null; }
+    if(a==='undo'){ arr.pop(); if(m==='finish'&&g2.autoLast) arr.pop(); g2.autoLast=false; curMode=m; selPill=null; }   // 자동으로 채운 마지막 선수는 함께 취소
+    else if(a==='clear'){ arr.length=0; if(m==='finish') g2.autoLast=false; curMode=m; selPill=null; }
     else if(a==='mvL'||a==='mvR'){
       const i=selPill.idx, j=a==='mvL'?i-1:i+1;
       if(j>=0 && j<arr.length){ const t=arr[i]; arr[i]=arr[j]; arr[j]=t; selPill.idx=j; }
@@ -676,15 +778,21 @@ function renderGroupPanel(){
       <span class="dot" style="background:${c.hex};color:${c.text}">${sk.lane}</span>
       <input class="nm" placeholder="${c.name} 선수 이름(선택)" value="${esc(sk.name)}">
       <input class="tm" inputmode="numeric" placeholder="기록(숫자만)" value="${esc(sk.time)}" ${finished?'':'disabled'}>
-      <button class="adbtn ${sk.ad?'on':''}">AD</button>`;
+      ${sk.note&&!sk.dq?`<span class="nt" title="${esc(sk.note)}">${esc(sk.note)}</span>`:''}
+      <button class="adbtn ${sk.dq?'dq':sk.ad?'on':''}" title="누를 때마다 해제 → AD → 실격">${sk.dq?'실격':sk.ad?'AD':'AD·실격'}</button>`;
     row.querySelector('.nm').onchange=e=>{sk.name=e.target.value.trim(); renderAll();};
     row.querySelector('.tm').oninput=e=>{
       const el=e.target;
       el.value=fmtTimeDigits(el.value);
       sk.time=el.value;
-      renderStandings();
+      renderStandings(); renderStrategy();
     };
-    row.querySelector('.adbtn').onclick=()=>{sk.ad=!sk.ad; renderAll();};
+    row.querySelector('.adbtn').onclick=()=>{          // 해제 → AD → 실격 → 해제
+      if(sk.dq){ sk.dq=false; }
+      else if(sk.ad){ sk.ad=false; sk.dq=true; const p=g.finish.indexOf(i); if(p>=0) g.finish.splice(p,1); g.autoLast=false; selPill=null; }
+      else sk.ad=true;
+      renderAll();
+    };
     rows.appendChild(row);
   });
 }
@@ -723,17 +831,17 @@ function computeAll(){
       let inter=0, interDetail=[];
       checkpoints().forEach(cp=>{
         const r=g.cp[cp].indexOf(i);
-        if(r>=0){ inter+=INTER_PTS[r]; interDetail.push(`${cp==='cp1'?'1k':'2k'} ${r+1}위`); }
+        if(r>=0 && !isOut(sk)){ inter+=INTER_PTS[r]; interDetail.push(`${cp==='cp1'?'1k':'2k'} ${r+1}위`); }
       });
       const fr=g.finish.indexOf(i);
       const fin = fr>=0?(FINISH_PTS[fr]||0):0;
       rows.push({
-        gi, si:i, lane:sk.lane, name:sk.name, ad:sk.ad, official:sk.official,
+        gi, si:i, lane:sk.lane, name:sk.name, ad:sk.ad, official:sk.official, out:isOut(sk), outTxt:sk.dq||/^PEN/i.test(sk.note||'')?'실격':(sk.note||''), noTime:sk.noTime,
         color:LANE_COLORS[sk.lane-1],
         inter, interDetail, finRank:fr, fin,
         total:inter+fin,
         time:sk.time, timeSec:parseTime(sk.time),
-        isWinner: fr>=0 && fr<getRule().per,
+        isWinner:false,
         raced: fr>=0 || inter>0
       });
     });
@@ -742,6 +850,7 @@ function computeAll(){
      1) 같은 조: 결승선 통과 순위 우선 (기록 미입력이어도 판별)
      2) 다른 조: 기록(시간) 비교 — 한쪽이라도 기록이 없으면 동률 처리 */
   function cmpRows(a,b){
+    if(a.out!==b.out) return a.out?1:-1;
     if(b.total!==a.total) return b.total-a.total;
     if(a.gi===b.gi){
       const fa=a.finRank<0?99:a.finRank, fb=b.finRank<0?99:b.finRank;
@@ -753,6 +862,11 @@ function computeAll(){
     return 0;   // 동률 (기록 미입력 포함)
   }
   rows.sort(cmpRows);
+  /* 조 순위권(자동 진출): 조에서 득점이 높은 순, 동점이면 결승선 순위. 결승선 입력이 시작된 조만 잠정 표시 */
+  S.groups.forEach((g,gi)=>{
+    if(!g.finish.length) return;
+    rows.filter(r=>r.gi===gi&&!r.out).slice(0,getRule().per).forEach((r,k)=>{ r.isWinner=true; r.heatRank=k; });
+  });
   rows.forEach((r,idx)=>{
     r.tied=false;
     if(idx>0 && cmpRows(rows[idx-1],r)===0){ r.rank=rows[idx-1].rank; r.tied=true; rows[idx-1].tied=true; }
@@ -767,7 +881,7 @@ function computeAll(){
   const nextRound  = nextRoundName();
   const ads = R.final ? [] : rows.filter(r=>r.ad && !r.isWinner);
   const scoreSlots = R.final ? 0 : Math.max(0, R.extra - ads.length);
-  const candidates = rows.filter(r=>!r.isWinner && !r.ad);   // 이미 정렬된 순서 유지
+  const candidates = rows.filter(r=>!r.isWinner && !r.ad && !r.out);   // 이미 정렬된 순서 유지
   const cutoffRow  = candidates[scoreSlots-1] || null;
   const firstOut   = candidates[scoreSlots]   || null;
   /* 커트라인에 걸친 동률(다른 조·기록 미비교) 선수 표시 */
@@ -780,24 +894,23 @@ function computeAll(){
   const medal=['🥇 1위','🥈 2위','🥉 3위'];
 
   rows.forEach(r=>{
-    const pend = X ? X.pending[r.gi] : !heatDone(S.groups[r.gi]);
+    const pend = !heatDone(S.groups[r.gi]);
+    const pendTxt = finishFull(S.groups[r.gi]) ? '중간 미입력' : (r.raced?'경기중':'경기전');
+    if(r.out && !r.ad){ r.status={cls:'out', txt:r.outTxt||'실격'}; return; }
     if(R.final){
-      r.status = r.total>0 && r.rank<=3 && !pend ? {cls:'win', txt:medal[r.rank-1]} : (r.raced ? {cls:'tbd',txt:pend?'경기중':r.rank+'위'} : {cls:'tbd',txt:'경기전'});
+      r.status = r.total>0 && r.rank<=3 && !pend ? {cls:'win', txt:medal[r.rank-1]} : (r.raced ? {cls:'tbd',txt:pend?pendTxt:r.rank+'위'} : {cls:'tbd',txt:'경기전'});
       return;
     }
-    if(r.isWinner)             r.status={cls:'win', txt:`조${r.finRank+1}위`};
-    else if(r.ad)              r.status={cls:'ad',  txt:'AD'};
-    else if(pend)              r.status={cls:'tbd', txt:r.raced?'경기중':'경기전'};
+    if(r.ad && !(r.isWinner && !pend)) r.status={cls:'ad',  txt:'AD'};
+    else if(pend)              r.status={cls:'tbd', txt:pendTxt};
+    else if(r.isWinner)        r.status={cls:'win', txt:`조${r.heatRank+1}위`};
     else{
-      const j = judgeDone(X,r);
-      if(j==='sure')                r.status={cls:'win', txt:'진출확정'};
-      else if(j==='out')            r.status={cls:'out', txt:'탈락'};
-      else if(cutTiedSet.has(r))    r.status={cls:'tbd', txt:'동률'};
-      else{
-        const ci=candidates.indexOf(r);
-        if(ci>=0 && ci<scoreSlots && r.total>0) r.status={cls:'pts', txt:'점수권'};
-        else                                    r.status={cls:'out', txt:'라인밖'};
-      }
+      const a = analyse(X.E, r.gi, r.si+1);
+      r.prob = a.p;
+      if(a.sure)                    r.status={cls:'win', txt:'진출확정'};
+      else if(!a.can)               r.status={cls:'out', txt:'탈락'};
+      else if(!X.remain)            r.status={cls:'tbd', txt:'동률'};
+      else                          r.status={cls:a.p>=.5?'pts':'tbd', txt:'진출 '+pct(a.p)};
     }
   });
   C0.X = X;
@@ -825,277 +938,199 @@ function fmtReq(list){
   return parts.join(' · ');
 }
 
+/* 조가 끝났는지: 결승선 순위와 중간점수가 모두 입력되어야 득점이 확정 */
+function finishFull(g){ const need=recLimit(g,'finish'); return g.finish.length>0 && g.finish.length>=need; }
+function heatDone(g){ return finishFull(g) && checkpoints().every(cp=>g.cp[cp].length>=cpLimit(g)); }
+const pct = p => p>=.995 ? '99%' : p<.005 ? '1%' : Math.round(p*100)+'%';      // 확정·탈락이 아니면 100%·0%로 쓰지 않음
+
 /* =========================================================
-   작전 엔진 — 남은 조 결과의 모든 경우를 따져
-   "확정 진출 / 현재 커트 / 탈락 확정"을 판정
-   ※ 결승선 순위가 다 입력되지 않은 조 = 남은 조(중간점수 입력분은 반영)
+   작전 엔진 — 조에서 나올 수 있는 결과를 빠짐없이 펼쳐
+   확정 / 탈락(모든 경우) 과 진출 확률(가정 모형)을 함께 계산
+   조 h = {d, n(실격·기권 제외 인원), ids, m:[[1위,2위],[1위,2위]], fin:[통과 순], out:[], ad:[], time:{}, done}
+   선수 번호는 1부터(레인 순서), 빈 자리는 null
+   조 순위권(자동 진출) = 득점이 높은 순, 동점이면 결승선 순위
 ========================================================= */
-const ST_MAXT = 80;
-function heatDone(g){
-  const need = g.skaters.filter(sk=>!sk.note).length;
-  return g.finish.length>0 && g.finish.length>=need;
+const FPX=[...FINISH_PTS,0,0,0], MAXN=14;
+/* 가정: r=중간점수를 딴 선수가 또 딸 배수, k=중간점수 선수가 결승선에서도 앞설 정도 (회장배·국무총리배 48개 조와 비교해 정함) */
+const MODELS=[{n:'몰림',r:10,k:.35},{n:'혼합',r:4,k:.1}];
+const SL=[...new Set([0,10,15,20,25,30].flatMap(m=>FPX.map(f=>m+f)))].sort((a,b)=>a-b);
+const SI=Object.fromEntries(SL.map((s,i)=>[s,i]));
+const BINS=Array.from({length:MAXN+1},(_,n)=>{let r=[1];for(let i=0;i<n;i++)r=Array.from({length:r.length+1},(_,j)=>((r[j]||0)+(r[j-1]||0))/2);return r;});
+const winPos=(sc,per)=>{const o=sc.map((s,p)=>p).sort((a,b)=>sc[b]-sc[a]||a-b), w=sc.map(()=>false);for(let i=0;i<per&&i<o.length;i++)w[o[i]]=true;return w;};
+function heatScores(h){
+  const mid=l=>h.m.reduce((a,m)=>a+(m[0]===l?INTER_PTS[0]:m[1]===l?INTER_PTS[1]:0),0);
+  return h.fin.map((l,p)=>({l,pos:p,mid:mid(l),s:mid(l)+FPX[p],t:h.time[l],ad:h.ad.includes(l)})).sort((a,b)=>b.s-a.s||a.pos-b.pos);
 }
-function popc(x){ let c=0; while(x){ x&=x-1; c++; } return c; }
-
-/* 조 안의 경우의 수 펼치기
-   xi: 작전 대상 선수(이 조 소속이면 index, 아니면 -1), xr: {cp1:r|-1, cp2:r|-1} 대상 선수의 중간 순위
-   반환: {vecs:[[base...]], u, adIdx}  — 대상·AD 제외 선수(unit)들의 중간점수 합 분포(중복 제거) */
-function heatVectors(g, cps, xi, xr){
-  const units = [], ads = [];
-  g.skaters.forEach((sk,i)=>{ if(i===xi) return; (sk.ad?ads:units).push(i); });
-  const sinkOK = ads.length>0;                       // AD 선수에게 중간점수가 가는 경우
-  const base0 = units.map(i=>{
-    let b=0; cps.forEach(cp=>{ const r=g.cp[cp].indexOf(i); if(r>=0) b+=INTER_PTS[r]; }); return b;
+/* cb(가중치, 결승선 순위별 총점, {선수:결승선 순위}, 대상 선수의 [1000m,2000m] 점수) */
+function enumHeat(h, me, M, cb){
+  const N=h.n, racing=l=>l!=null&&!h.out.includes(l);
+  const PW={};[0,10,15,20,25,30].forEach(m=>{const w=Array.from({length:N},(_,p)=>Math.exp(-M.k*m/10*p)),a=w.reduce((x,y)=>x+y,0)/N;PW[m]=w.map(x=>x/a);});
+  const ids0=[...new Set([me,...h.m.flat(),...h.fin,...h.ad].filter(racing))], ncp=h.m.length;
+  const fixed={};h.fin.forEach((l,p)=>fixed[l]=p);
+  const isFixedPos=Array.from({length:N},(_,p)=>p<h.fin.length);
+  const place=(ids,got,mult)=>{
+    const mid={};ids.forEach(l=>mid[l]=0);
+    got.forEach((g,ci)=>g.forEach((l,r)=>{if(l!=null&&l in mid)mid[l]+=INTER_PTS[r];}));
+    let rep=0;if(ncp>1)for(const l of ids)if(l!==me&&got[0].includes(l)&&got[1].includes(l))rep++;
+    const L=me!=null?[me,...ids.filter(l=>l!==me)]:ids, used=Array(N).fill(false), sc=Array(N).fill(0), at={};
+    const mm=me!=null?got.map(g=>g[0]===me?INTER_PTS[0]:g[1]===me?INTER_PTS[1]:0):null;
+    const go=(i,w)=>{
+      if(i===L.length){for(let p=0;p<N;p++)if(!used[p])sc[p]=FPX[p];cb(w,sc,at,mm);return;}
+      const l=L[i],m=mid[l],fx=fixed[l];
+      for(let p=0;p<N;p++){
+        if(used[p]||(fx!=null?p!==fx:isFixedPos[p]))continue;
+        used[p]=true;sc[p]=m+FPX[p];at[l]=p;
+        go(i+1,l===me?w:w*PW[m][p]);
+        used[p]=false;
+      }
+    };
+    go(0,mult*M.r**rep);
+  };
+  const pick=(ci,r,ids,anon,got,mult)=>{
+    if(ci===ncp)return place(ids,got,mult);
+    if(r===2)return pick(ci+1,0,ids,anon,got,mult);
+    const put=(l,ids2,anon2,mu)=>{const g=got.map(x=>x.slice());g[ci][r]=l;pick(ci,r+1,ids2,anon2,g,mu);};
+    const k=h.m[ci][r]; if(k!=null)return put(k,ids,anon,mult);
+    let any=false;
+    for(const l of ids){if(got[ci][0]===l||h.m[ci].includes(l))continue;any=true;put(l,ids,anon,mult);}
+    if(anon>0){any=true;const l='a'+anon;put(l,[...ids,l],anon-1,mult*anon);}
+    if(!any)put(null,ids,anon,mult);
+  };
+  pick(0,0,ids0,N-ids0.length,h.m.map(()=>[null,null]),1);
+}
+/* 한 조에서 '점수 S를 앞서는(조 순위권 제외) 선수 수' 분포. AD는 점수와 관계없이 자리를 차지 */
+const _heatCache=new Map();
+function outHeat(h, per, mi, myT){
+  const key=JSON.stringify([h.d,h.n,h.m,h.fin,h.out,h.ad,h.done?h.time:0,per,mi,h.done?(myT??null):null]);
+  if(_heatCache.has(key))return _heatCache.get(key);
+  const mk=()=>SL.map(()=>new Float64Array(MAXN)), D=mk(), GT=mk(), lo=SL.map(()=>99), hi=SL.map(()=>0);
+  const adOut=h.ad.filter(l=>h.out.includes(l)).length; let tot=0;
+  if(h.done){
+    const R=heatScores(h).slice(per);
+    SL.forEach((s,i)=>{let g=adOut,e=0,gt=adOut;
+      for(const x of R){ if(x.ad||x.s>s){g++;gt++;} else if(x.s===s){ if(myT!=null&&x.t!=null&&x.t!==myT)g+=x.t<myT?1:0; else e++; } }
+      lo[i]=g;hi[i]=g+e;GT[i][gt]=1;BINS[e].forEach((b,j)=>D[i][g+j]+=b);});
+    tot=1;
+  } else enumHeat(h,null,MODELS[mi],(w,sc,at)=>{
+    const win=winPos(sc,per), adp=h.ad.map(l=>at[l]).filter(p=>p!=null&&!win[p]); tot+=w;
+    for(let i=0;i<SL.length;i++){const s=SL[i];let g=adOut+adp.length,e=0;
+      for(let p=0;p<sc.length;p++)if(!win[p]&&!adp.includes(p)){if(sc[p]>s)g++;else if(sc[p]===s)e++;}
+      if(g<lo[i])lo[i]=g;if(g+e>hi[i])hi[i]=g+e;GT[i][g]+=w;
+      const B=BINS[e];for(let j=0;j<=e;j++)D[i][g+j]+=w*B[j];}
   });
-  /* 체크포인트별 남은 상(순위)과 받을 수 있는 unit */
-  const tasks = [];
-  cps.forEach(cp=>{
-    const fixed = g.cp[cp];
-    const taken = new Set();
-    fixed.forEach((si,r)=>taken.add(r));
-    if(xi>=0 && xr && xr[cp]>=0) taken.add(xr[cp]);
-    const elig = units.map((si,k)=>fixed.indexOf(si)<0 ? k : -1).filter(k=>k>=0);
-    const ranks = [0,1].filter(r=>!taken.has(r));
-    tasks.push({elig, ranks});
+  [D,GT].forEach(X=>X.forEach(a=>{for(let j=0;j<MAXN;j++)a[j]/=tot;}));
+  const o={D,GT,lo,hi}; if(_heatCache.size>400)_heatCache.clear(); _heatCache.set(key,o); return o;
+}
+const conv=(list,i)=>{let d=[1];for(const X of list){const q=X[i],r=Array(d.length+MAXN-1).fill(0);d.forEach((x,a)=>{if(x)for(let b=0;b<MAXN;b++)if(q[b])r[a+b]+=x*q[b];});d=r;}return d;};
+/* 선수 me(조 hi)의 진출 분석. E={heats,per,extra,mi} */
+function analyse(E, gi, me){
+  const h=E.heats[gi], per=E.per, K=E.extra;
+  if(h.out.includes(me))return{out:true};
+  const mine=h.done?heatScores(h).find(x=>x.l===me):null;
+  const O=E.heats.filter((_,i)=>i!==gi).map(o=>outHeat(o,per,E.mi,mine?mine.t:null));
+  const lo=SL.map((_,i)=>O.reduce((a,o)=>a+o.lo[i],0)), hi=SL.map((_,i)=>O.reduce((a,o)=>a+o.hi[i],0));
+  const cdf=SL.map((_,i)=>{let t=0;return conv(O.map(o=>o.D),i).map(x=>t+=x);});
+  const P=(i,inn)=>{const k=K-1-inn;return k<0?0:Math.min(1,cdf[i][Math.min(k,cdf[i].length-1)]);};
+  const adOut=h.ad.filter(l=>h.out.includes(l)).length;
+  if(h.done){
+    const R=heatScores(h), win=R.slice(0,per).some(x=>x.l===me), i=SI[mine.s];
+    const inn=adOut+R.slice(per).filter(x=>x.l!==me&&(x.ad||x.s>mine.s||x.s===mine.s&&x.pos<mine.pos)).length;
+    const sure=win||mine.ad||inn+hi[i]<K, can=sure||inn+lo[i]<K;
+    return{done:true,mine,win,ad:mine.ad,sure,can,p:sure?1:can?P(i,inn):0};
+  }
+  const G={}, T=SL.map(()=>({w:0,p:0,sure:true,seen:false})), othersAd=h.ad.filter(l=>l!==me);
+  enumHeat(h,me,MODELS[E.mi],(w,sc,at,mm)=>{
+    const mp=at[me], s=sc[mp], i=SI[s], wn=winPos(sc,per), win=wn[mp]; let inn=adOut;
+    if(!win)for(let p=0;p<sc.length;p++)if(p!==mp&&!wn[p]&&(sc[p]>s||sc[p]===s&&p<mp||othersAd.some(l=>at[l]===p)))inn++;
+    const sure=win||inn+hi[i]<K, can=win||inn+lo[i]<K, q=win?1:sure?1:can?P(i,inn):0;
+    const k=mm.join('+'), row=G[k]||(G[k]=[]), g=row[mp]||(row[mp]={w:0,p:0,win:true,sure:true,can:false,s});
+    g.w+=w;g.p+=w*q;g.win=g.win&&win;g.sure=g.sure&&sure;g.can=g.can||can;
+    const t=T[i];if(!win){t.seen=true;t.w+=w;t.p+=w*q;t.sure=t.sure&&sure;}
   });
-  const seen = new Map();
-  const cur = base0.slice();
-  function rec(t){
-    if(t===tasks.length){
-      const key = cur.slice().sort((a,b)=>b-a).join(',');
-      if(!seen.has(key)) seen.set(key, cur.slice());
-      return;
-    }
-    const {elig, ranks} = tasks[t];
-    /* ranks(최대 2개)를 서로 다른 unit(또는 sink/무)에게 배정 */
-    function giv(ri, used){
-      if(ri===ranks.length){ rec(t+1); return; }
-      const pts = INTER_PTS[ranks[ri]];
-      let anyone=false;
-      elig.forEach(k=>{
-        if(used.has(k)) return;
-        anyone=true;
-        cur[k]+=pts; used.add(k); giv(ri+1, used); used.delete(k); cur[k]-=pts;
-      });
-      if(sinkOK || !anyone) giv(ri+1, used);           // AD에게 가거나 받을 사람이 없음
-    }
-    giv(0, new Set());
+  /* 조 순위권에 못 들었을 때 필요한 점수 */
+  const need=q=>{let r=null;for(let i=SL.length-1;i>=0;i--){const t=T[i];if(!t.seen)continue;if(q==='sure'?t.sure:(t.sure||t.p/t.w>=q))r=SL[i];else break;}return r;};
+  return{done:false,G,need,N:h.n};
+}
+/* 중간점수 합 × 결승선 순위 표 */
+function stratTable(A){
+  const by=new Map();
+  Object.keys(A.G).forEach(k=>{const I=k.split('+').reduce((a,b)=>a+ +b,0);if(!by.has(I))by.set(I,[]);by.get(I).push(A.G[k]);});
+  const inters=[...by.keys()].sort((a,b)=>a-b), cells=[];
+  for(let p=0;p<A.N;p++)cells.push(inters.map(I=>{
+    const L=by.get(I).map(r=>r[p]).filter(Boolean);if(!L.length)return null;
+    const w=L.reduce((a,g)=>a+g.w,0), pr=L.reduce((a,g)=>a+g.p,0)/w;
+    const st=L.every(g=>g.win)?'win':L.every(g=>g.sure)?'sure':!L.some(g=>g.can)?'out':pr>=.7?'hi':pr>=.4?'mid':'low';
+    return{T:L[0].s,st,p:pr};
+  }));
+  return{inters,cells,n:A.N};
+}
+/* 작전 비교: 예상 결승선 순위(exp)·중간점수 시도 시 밀리는 순위(cost)·성공률(succ) 가정 */
+function plans(A, tac, d){
+  const ks=Object.keys(A.G).map(k=>k.split('+').map(Number)), two=d===3000;
+  const o1=[...new Set(ks.map(k=>k[0]))], o2=two?[...new Set(ks.map(k=>k[1]))]:[0];
+  const fd=e=>{const w=Array.from({length:A.N},(_,i)=>Math.exp(-Math.abs(i+1-e)/1.1)),t=w.reduce((a,b)=>a+b,0);return w.map(x=>x/t);};
+  const od=(o,go)=>{const pos=o.filter(x=>x>0);if(!o.includes(0))return pos.map(x=>[x,1/pos.length]);if(!go||!pos.length)return[[0,1]];const q=tac.succ/100;return[[0,1-q],...pos.map(x=>[x,q/pos.length])];};
+  const free=o=>o.includes(0)&&o.length>1, L=[];
+  for(const a of free(o1)?[0,1]:[0])for(const b of free(o2)?[0,1]:[0]){
+    const F=fd(Math.min(A.N,+tac.exp+(a+b)*tac.cost));let p=0,z=0;
+    for(const[x,px]of od(o1,a))for(const[y,py]of od(o2,b)){const row=A.G[two?x+'+'+y:''+x];if(!row)continue;
+      F.forEach((q,f)=>{const g=row[f];if(g){p+=px*py*q*g.p/g.w;z+=px*py*q;}});}
+    const n=!two&&a?'1000m 중간점수 노리기':a&&b?'1000m·2000m 모두 노리기':a?'1000m만 노리고 힘 아끼기':b?(free(o1)?'2000m만 노리기':'2000m 중간점수 노리기'):free(o1)||free(o2)?'중간은 넘기고 결승선 승부':'결승선 승부';
+    L.push({a,b,n,p:z?p/z:0});
   }
-  rec(0);
-  return {vecs:[...seen.values()], u:units.length, nAd:ads.length};
+  const mx=Math.max(...L.map(x=>x.p));                 // 2%p 이내면 힘을 덜 쓰는 작전 우선
+  L.filter(x=>x.p>=mx-.02).sort((x,y)=>x.a+x.b-y.a-y.b||y.p-x.p)[0].best=true;
+  return L.sort((x,y)=>y.p-x.p);
+}
+/* 예상 커트라인(점수 진출 마지막 선수의 점수): 중앙값과 80% 범위 */
+function cutForecast(E){
+  if(E.extra<=0||E.heats.every(h=>h.done))return null;
+  const O=E.heats.map(h=>outHeat(h,E.per,E.mi,null).GT);
+  const F=SL.map((_,i)=>conv(O,i).slice(0,E.extra).reduce((a,b)=>a+b,0));
+  const q=v=>{const i=F.findIndex(x=>x>=v-1e-9);return i<0?null:SL[i];};
+  return q(.5)==null?null:{cut:q(.5),lo:q(.1),hi:q(.9)??SL[SL.length-1]};
 }
 
-/* 순위 자리 목록: xp(대상 선수 순위, 없으면 -1)
-   mode 'max'(대상에게 최악: AD는 뒷순위) | 'min'(AD가 조 순위권 바로 다음 자리) | 'minA'(AD가 조 1위 등 맨 앞 자리 → 점수 진출 자리 증가)
-   반환 배열의 .bonus = AD가 조 순위권을 차지해 늘어나는 점수 진출 자리 수 */
-function heatPlaces(n, per, xp, nAd, mode){
-  let pl = [];
-  for(let p=0;p<n;p++){ if(p===xp) continue; pl.push({p, pts:FINISH_PTS[p]||0, nc:p<per, ahead: xp>=0 && p<xp}); }
-  let bonus=0;
-  if(nAd>0){
-    if(mode==='max') pl = pl.slice(0, pl.length-nAd);
-    else if(mode==='minA'){ const rm=pl.splice(0, Math.min(nAd, pl.length)); bonus=rm.filter(q=>q.nc).length; }
-    else {
-      const firstNon = pl.findIndex(x=>!x.nc);
-      const start = firstNon<0 ? pl.length : firstNon;
-      pl.splice(start, Math.min(nAd, pl.length-start));
-      if(pl.length>n-nAd-(xp>=0?1:0)) pl.splice(0, pl.length-(n-nAd-(xp>=0?1:0)));
-    }
-  }
-  pl.bonus=bonus;
-  return pl;
+/* 화면 상태(S) → 엔진 입력 */
+function toHeat(g){
+  const id=i=>i+1, out=[],ad=[],time={};
+  g.skaters.forEach((sk,i)=>{ if(isOut(sk))out.push(id(i)); if(sk.ad)ad.push(id(i)); const t=parseTime(sk.time); time[id(i)]=t===Infinity?null:t; });
+  return {d:S.event, n:g.skaters.length-out.length, m:checkpoints().map(cp=>[0,1].map(r=>g.cp[cp][r]!=null?id(g.cp[cp][r]):null)),
+          fin:g.finish.map(id), out, ad, time, done:heatDone(g)};
 }
-/* 최선(대상에게 유리) 경우의 '앞선 선수 수 − 늘어나는 자리' 최소값 */
-function bestCount(H, n, per, xp, thrA, thrB){
-  const plB=heatPlaces(n,per,xp,H.nAd,'min');
-  let best=999;
-  H.vecs.forEach(v=>{ best=Math.min(best, dpCount(v,plB,thrA,thrB,'min')); });
-  if(H.nAd>0){
-    const plA=heatPlaces(n,per,xp,H.nAd,'minA');
-    H.vecs.forEach(v=>{ best=Math.min(best, dpCount(v,plA,thrA,thrB,'min')-plA.bonus); });
-  }
-  return best===999?0:best;
-}
-
-/* 정확 계산(DP): unit들에게 자리를 배정했을 때 기준점 이상(=대상 선수를 앞서는) 선수 수의 최대/최소 */
-function dpCount(vec, pl, thrA, thrB, mode){
-  const u = vec.length, P = pl.length;
-  if(u===0) return 0;
-  const N = 1<<P, isMax = mode==='max';
-  const dp = new Int16Array(N).fill(isMax?-1:999);
-  dp[0]=0;
-  for(let m=0;m<N;m++){
-    const v=dp[m]; if(isMax? v<0 : v===999) continue;
-    const i=popc(m); if(i>=u) continue;
-    for(let j=0;j<P;j++){
-      if(m&(1<<j)) continue;
-      const q=pl[j];
-      const hit = !q.nc && vec[i]+q.pts >= (q.ahead?thrA:thrB) ? 1:0;
-      const nm=m|(1<<j), nv=v+hit;
-      if(isMax ? nv>dp[nm] : nv<dp[nm]) dp[nm]=nv;
-    }
-  }
-  let best = isMax?-1:999;
-  for(let m=0;m<N;m++){ if(popc(m)!==u) continue; const v=dp[m]; if(isMax? v>best : (v<best)) best=v; }
-  return isMax? Math.max(0,best) : (best===999?0:best);
-}
-
-/* 다른 조(대상 선수 없음)용 — 기준점 s 이상 선수 수 최대/최소, s=0..ST_MAXT 캐시 */
-function otherHeatTable(g, cps, per){
-  const H = heatVectors(g, cps, -1, null);
-  const n = g.skaters.length;
-  const plMax = heatPlaces(n, per, -1, H.nAd, 'max');
-  const maxC = new Int16Array(ST_MAXT+2), minC = new Int16Array(ST_MAXT+2);  // minC는 음수 가능(AD 조1위 시)
-  for(let s=0;s<=ST_MAXT+1;s++){
-    let mx=0;
-    H.vecs.forEach(v=>{ mx = Math.max(mx, dpCount(v, plMax, s, s, 'max')); });
-    maxC[s]=mx; minC[s]=bestCount(H, n, per, -1, s, s);
-  }
-  return {maxC, minC};
-}
-
-/* 대상 선수의 중간점수 실현 경우(체크포인트별 순위) — 이미 입력된 통과 순위와 모순 없는 것만 */
-function xRealizations(g, cps, xi){
-  let list=[{xr:{cp1:-1,cp2:-1}, inter:0}];
-  cps.forEach(cp=>{
-    const fixed=g.cp[cp], myR=fixed.indexOf(xi);
-    let opts;
-    if(myR>=0) opts=[myR];
-    else { opts=[-1]; [0,1].forEach(r=>{ if(r>=fixed.length) opts.push(r); }); }
-    const nx=[];
-    list.forEach(o=>opts.forEach(r=>{
-      const xr=Object.assign({},o.xr); xr[cp]=r;
-      nx.push({xr, inter:o.inter+(r>=0?INTER_PTS[r]:0)});
-    }));
-    list=nx;
-  });
-  return list;
-}
-
-const _otherCache = new Map();
-function heatKey(g, per){ return JSON.stringify([per, S.event, g.skaters.map(s=>s.ad?1:0), g.cp]); }
-function otherTableCached(g, cps, per){
-  const k=heatKey(g,per);
-  if(!_otherCache.has(k)) _otherCache.set(k, otherHeatTable(g,cps,per));
-  return _otherCache.get(k);
-}
-
-/* 작전 컨텍스트: computeAll 결과(C) 기반 */
 function stratContext(C){
-  const R=getRule(), per=R.per, cps=checkpoints();
-  const pending = S.groups.map((g,gi)=>!heatDone(g));
-  /* 경기 끝난 조의 점수 경쟁 대상(조 순위권·AD 제외) */
-  const doneCands = C.rows.filter(r=>!pending[r.gi] && !r.isWinner && !r.ad);
-  const tables = S.groups.map((g,gi)=> pending[gi] ? otherTableCached(g,cps,per) : null);
-  const kp = C.scoreSlots;
-  return {R, per, cps, pending, doneCands, tables, kp, C};
+  const R=getRule(), pending=S.groups.map(g=>!heatDone(g));
+  const E={heats:S.groups.map(toHeat), per:R.per, extra:R.extra, mi:S.model||0};
+  return {R, per:R.per, E, pending, remain:pending.filter(Boolean).length, kp:C.scoreSlots, C};
 }
-function sumOther(X, exGi, T, mode){
-  let s=0;
-  X.tables.forEach((t,gi)=>{ if(!t || gi===exGi) return;
-    s += mode==='max' ? t.maxC[Math.min(T,ST_MAXT+1)] : t.minC[Math.min(T,ST_MAXT+1)]; });
-  return s;
-}
-
-/* 경기가 끝난 선수 r의 진출 확정/탈락 판정 */
-function judgeDone(X, r){
-  if(X.kp<=0) return 'out';
-  const beatW = X.doneCands.filter(o=>o!==r && worstBeats(o,r)).length;
-  const beatB = X.doneCands.filter(o=>o!==r && bestBeats(o,r)).length;
-  const worst = beatW + sumOther(X,-1,r.total,'max');
-  const best  = beatB + sumOther(X,-1,r.total+1,'min');
-  if(worst < X.kp) return 'sure';
-  if(best >= X.kp) return 'out';
-  return 'open';
-}
-function worstBeats(o,r){
-  if(o.total!==r.total) return o.total>r.total;
-  if(o.gi===r.gi) return (o.finRank<0?99:o.finRank) < (r.finRank<0?99:r.finRank);
-  const both = o.timeSec!==Infinity && r.timeSec!==Infinity;
-  return both ? o.timeSec<r.timeSec : true;
-}
-function bestBeats(o,r){
-  if(o.total!==r.total) return o.total>r.total;
-  if(o.gi===r.gi) return (o.finRank<0?99:o.finRank) < (r.finRank<0?99:r.finRank);
-  const both = o.timeSec!==Infinity && r.timeSec!==Infinity;
-  return both ? o.timeSec<r.timeSec : false;
-}
-
 /* 끝난 조 기준 '확정 점수': 이 점수 이상이면 남은 조 결과와 무관하게 진출 */
 function guaranteedScore(X){
   if(X.kp<=0) return null;
-  for(let T=0;T<=ST_MAXT;T++){
-    const ahead = X.doneCands.filter(o=>o.total>=T).length + sumOther(X,-1,T,'max');
-    if(ahead < X.kp) return T;
+  const O=X.E.heats.map(h=>outHeat(h,X.per,X.E.mi,null));
+  let ans=null;
+  for(let i=SL.length-1;i>=0;i--){
+    const T=SL[i], here=X.C.candidates.filter(r=>!X.pending[r.gi] && r.total===T);
+    const ok = here.length ? here.every(r=>r.status&&r.status.txt==='진출확정') : O.reduce((a,o)=>a+o.hi[i],0) < X.E.extra;
+    if(!ok) break; ans=T;
   }
-  return null;
+  return ans;
 }
-
-/* 남은 조 선수(gi, xi)의 작전표: 중간점수 × 결승 순위별 판정 */
-function stratMatrix(X, gi, xi){
-  const g=S.groups[gi], n=g.skaters.length, per=X.per, cps=X.cps;
-  const reals = xRealizations(g,cps,xi);
-  const byInter = new Map();
-  reals.forEach(o=>{ if(!byInter.has(o.inter)) byInter.set(o.inter,[]); byInter.get(o.inter).push(o); });
-  const inters=[...byInter.keys()].sort((a,b)=>a-b);
-  /* 실현 경우별 나머지 선수 분포 캐시 */
-  const vecCache=new Map();
-  const getH = o=>{ const k=JSON.stringify(o.xr); if(!vecCache.has(k)) vecCache.set(k, heatVectors(g,cps,xi,o.xr)); return vecCache.get(k); };
-  /* 현재(입력된 점수 기준) 순위표의 경쟁자 — 대상 선수 제외 */
-  const curCands = X.C.rows.filter(r=>!(r.gi===gi && r.si===xi) && !r.isWinner && !r.ad);
-  const cells = [];
-  for(let p=0;p<n;p++){
-    const row=[];
-    inters.forEach(I=>{
-      const T = I + (FINISH_PTS[p]||0);
-      if(p<per){ row.push({T, st:'win'}); return; }
-      if(X.kp<=0){ row.push({T, st:'out'}); return; }
-      let worstOwn=0, bestOwn=999;
-      byInter.get(I).forEach(o=>{
-        const H=getH(o);
-        const plMax=heatPlaces(n,per,p,H.nAd,'max');
-        H.vecs.forEach(v=>{ worstOwn=Math.max(worstOwn, dpCount(v,plMax,T,T+1,'max')); });
-        bestOwn = Math.min(bestOwn, bestCount(H,n,per,p,T,T+1));
-      });
-      if(bestOwn===999) bestOwn=0;
-      const worst = X.doneCands.filter(o=>o.total>=T).length + sumOther(X,gi,T,'max') + worstOwn;
-      const best  = X.doneCands.filter(o=>o.total>T).length  + sumOther(X,gi,T+1,'min') + bestOwn;
-      let st;
-      if(worst < X.kp) st='sure';
-      else if(best >= X.kp) st='out';
-      else {
-        const curAhead = curCands.filter(o=>o.gi===gi ? o.total>T : o.total>=T).length;
-        st = curAhead < X.kp ? 'likely' : 'open';
-      }
-      row.push({T, st});
-    });
-    cells.push(row);
-  }
-  return {inters, cells, n};
-}
-
-/* 조 요약: 순위별로 필요한 최소 중간점수 (확정 / 현재 커트 기준) */
+/* 조 요약: 결승선 순위별로 필요한 최소 중간점수 (확정 / 80% 이상) */
 function heatSummary(X, gi){
-  const g=S.groups[gi];
-  /* 대표 선수: 중간점수가 없는 비AD 선수 (없으면 첫 비AD) */
-  const cand = g.skaters.map((sk,i)=>i).filter(i=>!g.skaters[i].ad);
-  if(!cand.length) return null;
-  const zero = cand.find(i=>X.cps.every(cp=>g.cp[cp].indexOf(i)<0));
-  const xi = zero!=null ? zero : cand[0];
-  const M = stratMatrix(X, gi, xi);
-  const sure=[], likely=[];
-  for(let p=X.per;p<M.n;p++){
-    const row=M.cells[p];
-    const iS = row.findIndex(c=>c.st==='sure');
-    const iL = row.findIndex(c=>c.st==='sure'||c.st==='likely');
-    sure.push({p, I: iS<0?null:M.inters[iS]});
-    likely.push({p, I: iL<0?null:M.inters[iL]});
-  }
-  return {sure, likely, xi};
+  const g=S.groups[gi], ok=g.skaters.map((_,i)=>i).filter(i=>!isOut(g.skaters[i])&&!g.skaters[i].ad&&g.finish.indexOf(i)<0);
+  if(!ok.length) return null;
+  const zero=ok.find(i=>checkpoints().every(cp=>g.cp[cp].indexOf(i)<0));
+  const M=stratTable(analyse(X.E,gi,(zero!=null?zero:ok[0])+1)), sure=[], likely=[];
+  M.cells.forEach((row,p)=>{
+    if(row.every(c=>!c)) return;
+    const iS=row.findIndex(c=>c&&(c.st==='sure'||c.st==='win')), iL=row.findIndex(c=>c&&(c.st==='sure'||c.st==='win'||c.p>=.8));
+    sure.push({p, I:iS<0?null:M.inters[iS]}); likely.push({p, I:iL<0?null:M.inters[iL]});
+  });
+  return {sure, likely};
 }
-
 
 function renderStandings(){
+  autoSave();
   const C = computeAll();
   const R = getRule();
   renderRuleRow();
@@ -1106,18 +1141,17 @@ function renderStandings(){
     hint.classList.add('hidden'); gap.classList.add('hidden');
   } else {
     $('qualSummary').classList.remove('hidden');
-    const X=C.X, G=guaranteedScore(X);
-    const remain = X.pending.filter(Boolean).length;
+    const X=C.X, G=guaranteedScore(X), remain=X.remain, fc=cutForecast(X.E);
     const cut = C.cutoffRow&&C.cutoffRow.total>0 ? C.cutoffRow.total : null;
     $('qualSummary').innerHTML = `
       <div class="qs-box"><div class="v">${C.winnerSlots}</div><div class="l">조 ${R.per>1?R.per+'위 이내':'1위'} 자동</div></div>
       <div class="qs-box"><div class="v">${C.scoreSlots}${C.adCount?`<span style="font-size:11px;font-weight:700;color:var(--warn)"> +AD ${C.adCount}</span>`:''}</div><div class="l">점수 진출 자리</div></div>
-      <div class="qs-box cut"><div class="v">${cut!=null?cut+'점':'–'}</div><div class="l">현재 커트라인</div></div>
-      <div class="qs-box sure"><div class="v">${G==null?'–':(remain?G+'점':'–')}</div><div class="l">확정 점수</div></div>`;
-    if(remain && G!=null){
+      <div class="qs-box cut"><div class="v">${fc?fc.cut+'점':cut!=null?cut+'점':'–'}</div><div class="l">${remain?'예상 커트라인':'커트라인'}</div>${fc?`<div class="l2">${fc.lo===fc.hi?'참고용':`범위 ${fc.lo}~${fc.hi}점`}</div>`:''}</div>
+      <div class="qs-box sure"><div class="v">${G==null||!remain||remain===S.groups.length?'–':G+'점'}</div><div class="l">확정 점수</div></div>`;
+    if(remain && remain<S.groups.length && G!=null){
       gap.classList.remove('hidden');
       gap.innerHTML = `<b>확정 점수</b> = 남은 ${remain}개 조가 어떻게 끝나도 진출하는 점수(끝난 조 선수 기준).`+
-        (cut!=null && G>cut ? ` <b>${cut}~${G-1}점</b>은 남은 조 결과에 따라 결정됩니다.` : '');
+        ' 그보다 낮으면 아래 표의 상태를 확인하세요.';
     } else gap.classList.add('hidden');
 
     /* 남은 조별 진출 조건 */
@@ -1125,34 +1159,34 @@ function renderStandings(){
     S.groups.forEach((g,gi)=>{
       if(!X.pending[gi]) return;
       const hs=heatSummary(X,gi); if(!hs) return;
-      lines.push(`<div class="hq"><span class="g">${gi+1}조</span><span>확정: <b>${fmtReq(hs.sure)||'–'}</b><br>현재 커트 기준: ${fmtReq(hs.likely)||'–'}</span></div>`);
+      lines.push(`<div class="hq"><span class="g">${gi+1}조</span><span>확정: <b>${fmtReq(hs.sure)||'–'}</b><br>80% 이상: ${fmtReq(hs.likely)||'–'}</span></div>`);
     });
     if(lines.length && C.scoreSlots>0){
       hint.classList.remove('hidden');
-      hint.innerHTML = `<b>남은 조 진출 조건</b> <span style="font-size:9.5px;color:var(--ink2)">(결승 순위 + 필요한 중간점수, 조 ${R.per>1?R.per+'위 이내':'1위'}는 자동 진출)</span><div class="heat-req">${lines.join('')}</div>`;
+      hint.innerHTML = `<b>남은 조 진출 조건</b> <span style="font-size:9.5px;color:var(--ink2)">(결승선 순위 + 필요한 중간점수)</span><div class="heat-req">${lines.join('')}</div>`;
     } else hint.classList.add('hidden');
   }
 
   /* 테이블 */
   const tb=$('stBody'); tb.innerHTML='';
-  const lastIn = C.cutoffRow ? C.rows.indexOf(C.cutoffRow) : -1;
+  const lastIn = C.cutoffRow && !(C.X&&C.X.remain) ? C.rows.indexOf(C.cutoffRow) : -1;
   C.rows.forEach((r,idx)=>{
     const tr=document.createElement('tr');
     tr.className='gbg'+(r.gi%8)+(idx===lastIn?' cutline':'');
     tr.innerHTML=`
-      <td class="rk">${r.total>0?r.rank+(r.tied?'<span style="font-size:9px;font-weight:700;color:var(--ink2)"> 공동</span>':''):'–'}</td>
+      <td class="rk">${r.total>0&&!r.out?r.rank+(r.tied?'<span style="font-size:9px;font-weight:700;color:var(--ink2)"> 공동</span>':''):'–'}</td>
       <td class="nm"><span class="cdot" style="background:${r.color.hex};color:${r.color.text}">${r.lane}</span>${esc(shortName(r.name)||r.color.name)}<span class="gtag">${r.gi+1}조</span></td>
-      <td>${fmtPts(r.inter)}${r.interDetail.length?`<div class="pt-detail">${r.interDetail.join('·')}</div>`:''}</td>
-      <td>${r.finRank>=0?`${r.finRank+1}위+${r.fin}`:'–'}</td>
+      <td>${fmtPts(r.inter)}${r.interDetail.length?`<div class="pt-detail">${r.interDetail.join('<br>')}</div>`:''}</td>
+      <td>${r.finRank>=0?`${r.finRank+1}위${HAS_OFFICIAL?'<br>':''}+${r.fin}`:'–'}</td>
       <td class="tot">${r.total}</td>
       ${HAS_OFFICIAL?`<td class="off${r.official!=null&&r.official!==r.total?' diff':''}">${r.official!=null?r.official:'–'}</td>`:''}
-      <td>${r.time?esc(r.time):'–'}</td>
+      <td>${r.time?esc(r.time):(r.noTime?'NT':'–')}</td>
       <td><span class="st-badge ${r.status.cls}">${r.status.txt}</span></td>`;
     tb.appendChild(tr);
   });
 
   $('ruleNoteRace').innerHTML = (R.final ? '결승: 합계 점수 순으로 최종 순위' :
-    `진출 방식: 조 ${R.per>1?R.per+'위 이내':'1위'} ${C.winnerSlots}명 자동 진출${C.adCount?` + AD ${C.adCount}명 우선 진출(1번 포지션)`:''} + 상위 점수 ${C.scoreSlots}명 = 총 ${C.totalSlots}명 ${C.nextRound} 진출<br>진출확정·탈락: 남은 조의 모든 경우(중간점수·결승 순위)를 따져 결과와 무관하게 정해진 경우에만 표시`)+
+    `진출 방식: 조 ${R.per>1?R.per+'위 이내':'1위'} ${C.winnerSlots}명 자동 진출${C.adCount?` + AD ${C.adCount}명 우선 진출(1번 포지션)`:''} + 상위 점수 ${C.scoreSlots}명 = 총 ${C.totalSlots}명 ${C.nextRound} 진출<br>조 ${R.per>1?'순위':'1위'}: 조에서 득점이 높은 순(동점이면 결승선 순위)<br>진출확정·탈락: 남은 조의 모든 경우를 따져 정해진 경우에만 표시 · 진출 %와 예상 커트라인은 참고용 추정치`)+
     `<br>동점 처리: 같은 조 → 결승선 통과 순위 우선 · 다른 조 → 기록(시간) 빠른 선수 우선, 기록 미입력 시 동률`;
 }
 
@@ -1170,6 +1204,20 @@ $('btnRecalc').onclick=()=>{
    - 단독 브라우저 실행: JSON 파일 다운로드/업로드로 대체
 ========================================================= */
 const SAVE_KEY='shorttrack-scoring:save';
+/* 자동 저장(이 브라우저): 대회 사이트에서 연 경기는 경기별로, 직접 설정한 경기는 하나만 보관 */
+const AUTO_PRE='st-scoring:'+location.pathname.split('/').pop().replace(/\.html$/,'')+':';
+let autoKey='manual', autoBase=null;
+function autoSave(){
+  if(!S) return;
+  try{
+    const s=JSON.stringify([S.groups,S.rule,S.model||0]);
+    if(autoBase===null){ autoBase=s; return; }             // 처음 상태(입력 없음)는 저장하지 않음
+    if(s===autoBase && !localStorage.getItem(AUTO_PRE+autoKey)) return;
+    localStorage.setItem(AUTO_PRE+autoKey, snapshot());
+  }catch(e){}
+}
+function autoGet(k){ try{ return JSON.parse(localStorage.getItem(AUTO_PRE+k)); }catch(e){ return null; } }
+function autoDel(k){ try{ localStorage.removeItem(AUTO_PRE+k); }catch(e){} }
 const hasStorage = typeof window.storage!=='undefined' && window.storage && typeof window.storage.set==='function';
 
 function uiConfirm(msg,okLabel){
@@ -1219,11 +1267,11 @@ function restoreFrom(payload){
   st.groups.forEach(g=>{
     g.cp=g.cp||{cp1:[],cp2:[]}; g.cp.cp1=g.cp.cp1||[]; g.cp.cp2=g.cp.cp2||[];
     g.finish=g.finish||[];
-    g.skaters=(g.skaters||[]).map((sk,i)=>({lane:sk.lane||i+1,name:sk.name||'',ad:!!sk.ad,time:sk.time||'',official:(sk.official==null?null:sk.official),note:sk.note||''}));
+    g.skaters=(g.skaters||[]).map((sk,i)=>({lane:sk.lane||i+1,name:sk.name||'',ad:!!sk.ad,time:sk.time||'',official:(sk.official==null?null:sk.official),note:sk.note||'',dq:!!sk.dq,me:!!sk.me,noTime:!!sk.noTime,tac:sk.tac}));
   });
-  S=st;
+  S=st; autoBase='';
   curGroup=Math.min(obj.curGroup||0, S.groups.length-1);
-  curMode='cp1'; selPill=null;
+  curMode=firstMode(S.groups[curGroup]); selPill=null;
   $('viewSetup').classList.add('hidden');
   $('viewRace').classList.remove('hidden');
   $('btnReset').classList.remove('hidden');
@@ -1269,13 +1317,16 @@ let HAS_OFFICIAL = false;
     event: d.event===3000 ? 3000 : 2000,
     groups: d.groups.map(g=>{
       const skaters = g.skaters.map((sk,i)=>{
-        const rec = (sk.record||'').trim();
-        return { lane: i+1, name: sk.name + (sk.org?`(${sk.org})`:''), ad: !!sk.ad,
-                 time: isTimed(rec) ? rec : '', official: (sk.pts==null ? null : sk.pts), note: isTimed(rec) ? '' : rec };
+        const rec = (sk.record||'').trim(), timed=isTimed(rec);
+        /* 기록이 없어도 득점이 있으면(NO TIME 등) 완주로 보고 결승선 순서 맨 뒤에 둠 */
+        const noTime = !timed && !!rec && sk.pts!=null;
+        return { lane: i+1, name: sk.name + (sk.org?`(${sk.org})`:''), ad: !!sk.ad, me: !!sk.me, noTime,
+                 time: timed ? rec : '', official: (sk.pts==null ? null : sk.pts), note: timed||noTime ? '' : rec };
       });
       /* 결승선 순서: 기록이 있으면 기록 순으로 미리 채움 (중간점수는 직접 입력) */
       const finish = skaters.map((sk,i)=>({i,t:parseTime(sk.time)}))
         .filter(x=>x.t!==Infinity).sort((a,b)=>a.t-b.t).map(x=>x.i);
+      skaters.forEach((sk,i)=>{ if(sk.noTime) finish.push(i); });
       return { skaters, cp:{cp1:[],cp2:[]}, finish };
     })
   };
@@ -1283,7 +1334,26 @@ let HAS_OFFICIAL = false;
   st.rule = parseAdv(d.adv, st.groups.length);
   HAS_OFFICIAL = st.groups.some(g=>g.skaters.some(sk=>sk.official!=null));
   document.querySelectorAll('.offcol').forEach(el=>el.classList.toggle('hidden',!HAS_OFFICIAL));
+  /* 이 브라우저에 자동 저장된 입력이 있으면 이어서 (조편성이 같을 때만) */
+  autoKey = `${d.day||0}-${d.n}`;
+  const old = autoGet(autoKey), names = x => JSON.stringify([x.event, x.groups.map(g=>g.skaters.map(s=>s.name))]);
+  let resumed='';
+  if(old && old.state){
+    if(names(old.state)===names(st)){
+      const o=old.state;
+      st.groups.forEach((g,gi)=>{
+        const og=o.groups[gi]; g.cp=og.cp;
+        const newOff=g.skaters.some(q=>q.official!=null) && !og.skaters.some(q=>q.official!=null);   // 공식 결과가 새로 올라오면 공식 순서 사용
+        if(og.finish.length && !(newOff && g.finish.length)) { g.finish=og.finish; g.autoLast=og.autoLast; }
+        g.skaters.forEach((s,i)=>{ const q=og.skaters[i]; if(!s.time) s.time=q.time||''; s.ad=s.ad||!!q.ad; s.dq=!!q.dq&&!s.time; s.tac=q.tac; });
+        g.finish=g.finish.filter(i=>!isOut(g.skaters[i]));
+      });
+      if(o.rule && o.adv===st.adv) st.rule=o.rule;
+      st.me=o.me; st.model=o.model; resumed='ok';
+    } else { autoDel(autoKey); resumed='changed'; }
+  }
   startRace(st);
+  if(resumed==='ok'){ autoBase=''; if(old.curGroup<S.groups.length) curGroup=old.curGroup; curMode=firstMode(S.groups[curGroup]); renderAll(); }
   $('hEvent').textContent = `${d.n}번 · ${st.event}m`;
   const anyRec = st.groups.some(g=>g.finish.length);
   const notes = [];
@@ -1292,9 +1362,20 @@ let HAS_OFFICIAL = false;
   box.innerHTML = `<b>${esc(d.title||'')}</b> — 대회 사이트의 조편성${anyRec?'·기록':''}을 불러왔습니다.<br>`+
     (anyRec ? '결승선 순서는 <b>기록 순으로 자동 입력</b>했습니다. 중간점수(1000m'+(st.event===3000?'·2000m':'')+' 통과 순위)만 입력하면 합계를 결과지 득점과 비교할 수 있습니다'+(HAS_OFFICIAL?' (다르면 빨간색 표시)':'')+'.'
             : '결승선 순서와 중간점수를 입력하세요.')+
-    (notes.length?`<br>기록 없음: ${esc(notes.join(', '))}`:'');
+    (notes.length?`<br>기록 없음: ${esc(notes.join(', '))}`:'')+
+    (resumed==='ok'?`<br><b>전에 입력한 내용을 이어서 불러왔습니다.</b><button id="btnFresh">처음부터 다시</button>`:'')+
+    (resumed==='changed'?'<br><b>조편성이 바뀌어</b> 전에 입력한 내용은 지웠습니다.':'');
   $('viewRace').insertBefore(box, $('viewRace').firstChild);
+  const fr=$('btnFresh');
+  if(fr) fr.onclick=async()=>{ if(await uiConfirm('이 경기에 입력한 내용을 모두 지우고 처음부터 시작합니다.','처음부터')){ S=null; autoDel(autoKey); location.reload(); } };
 })();
+/* 직접 설정한 경기 이어하기 */
+function showResume(){
+  const o=autoGet('manual'); $('resumeCard').classList.toggle('hidden',!o);
+  if(o&&o.state) $('resumeTxt').textContent=`입력하던 경기가 있습니다 (${o.state.event}m · ${o.state.groups.length}개 조)`;
+}
+$('btnResume').onclick=()=>{ const o=autoGet('manual'); if(o){ autoKey='manual'; restoreFrom(JSON.stringify(o)); } };
+if(!S) showResume();
 </script>
 </body>
 </html>
