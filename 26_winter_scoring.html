@@ -1305,6 +1305,23 @@ function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
    대회 사이트(26_hjb.html)에서 넘어온 경기 데이터 불러오기
    URL #data=<base64 JSON> : 종목·조·레인·선수·기록·AD·결과지 득점
 ========================================================= */
+/* 성남팀 판별 (26_winter.html 과 같은 목록) — 작전표에서 먼저 선택 */
+const SEONGNAM_TEAM = new Set([
+  // 초등부
+  '한지아','이소윤','최하빈','윤우재','백준우','김이겸','임정현',
+  // 중등부
+  '정예은','임채민','박보민','조수빈','이세움','임지우','김윤후','이규민','우서진','정지흔','한호',
+  // 고등부
+  '주시하','유지수','이제인','정현우','국대헌','강윤하',
+  // 대학부
+  '이나을',
+]);
+// 일반부: 이 소속의 선수는 전원 성남팀으로 강조
+const SEONGNAM_ORGS = new Set(['성남시청']);
+// 동명이인이 있는 선수: '이름|소속' 으로 지정 (해당 소속 선수만 강조)
+//  박지원 — 남자 고등부(동안고)만. 일반부 이정민은 성남시청 소속만(SEONGNAM_ORGS) — 화성시청 이정민 제외
+const SEONGNAM_PAIRS = new Set(['박지원|동안고']);
+const isSeongnam = a => SEONGNAM_TEAM.has(a.name) || SEONGNAM_ORGS.has(a.org) || SEONGNAM_ORGS.has(a.name) || SEONGNAM_PAIRS.has(a.name + '|' + a.org);
 let HAS_OFFICIAL = false;
 (function loadFromSite(){
   const m = location.hash.match(/data=([^&]+)/);
@@ -1320,7 +1337,7 @@ let HAS_OFFICIAL = false;
         const rec = (sk.record||'').trim(), timed=isTimed(rec);
         /* 기록이 없어도 득점이 있으면(NO TIME 등) 완주로 보고 결승선 순서 맨 뒤에 둠 */
         const noTime = !timed && !!rec && sk.pts!=null;
-        return { lane: i+1, name: sk.name + (sk.org?`(${sk.org})`:''), ad: !!sk.ad, me: !!sk.me, noTime,
+        return { lane: i+1, name: sk.name + (sk.org?`(${sk.org})`:''), ad: !!sk.ad, me: !!sk.name && isSeongnam(sk), noTime,
                  time: timed ? rec : '', official: (sk.pts==null ? null : sk.pts), note: timed||noTime ? '' : rec };
       });
       /* 결승선 순서: 기록이 있으면 기록 순으로 미리 채움 (중간점수는 직접 입력) */

@@ -1964,7 +1964,7 @@ function openScoring(uid) {
     event: parseInt(ev.dist, 10), round: ev.round, adv: ev.adv,
     groups: ev.heats.map(h => ({
       skaters: h.athletes.map((a, i) => ({
-        lane: i + 1, name: a.name, org: a.org, ad: !!a.adv, me: !!a.name && isSeongnam(a),
+        lane: i + 1, name: a.name, org: a.org, ad: !!a.adv,
         record: a.record || '', pts: (a.pts === undefined ? null : a.pts),
       })),
     })),
