@@ -837,6 +837,18 @@
   .ath-row .ago { color: var(--muted); font-size: 15px; }
   .player-medal-table .pmt-name[data-k] { cursor: pointer; text-decoration: underline dotted rgba(127,160,190,0.55); text-underline-offset: 3px; }
   .ath-hist { display: inline-block; margin-top: 5px; padding: 3px 0; font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none; }
+
+  /* ===== 조별 경기 영상 버튼 ===== */
+  .heat-title.has-v { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; padding: 5px 8px 5px 12px; }
+  .heat-title.has-v > span { grid-column: 2; }
+  .v-btn { position: relative; justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0; color: var(--accent); border: 1px solid var(--accent); text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .v-btn::after { content: ''; position: absolute; inset: -8px; }
+  .v-btn svg, .v-play svg { width: 9px; height: 9px; fill: currentColor; }
+  .ath-row.has-v { grid-template-columns: 44px minmax(0, 1fr) auto 32px; }
+  .v-play { position: relative; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+  .v-play::after { content: ''; position: absolute; inset: -6px; }
+  .v-btn:hover, .v-btn:active, .v-play:hover, .v-play:active { background: rgba(0,201,255,0.16); }
 </style>
 </head>
 <body>
@@ -3696,7 +3708,7 @@ function renderSchedule() {
           <span class="toggle-icon">▼</span>
         </div>
         <div class="time-group-body">
-          ${renderHeats(event.heats, hasData)}
+          ${renderHeats(event.heats, hasData, day, event)}
         </div>
       `;
       section.appendChild(tg);
@@ -3715,16 +3727,115 @@ function parseRecord(rec) {
   return Infinity;
 }
 
-function renderHeats(heats, hasData) {
+// ============================================================
+// 조별 경기 영상 (유튜브) — '일차-경기번호-조': ['영상ID', 시작 초, '구분']   (결승은 조 대신 A 또는 B)
+// 구분: 없음 = 그 조의 시작 지점 / '추정' = 합본 영상에서 시작 위치를 추정
+// 새 영상은 한 줄만 추가하면 조편성·선수 팝업에 함께 표시된다. 출처: 이승준의 PRAISE 재생목록, 권선수들[Kwon Pros], 쇼트사랑방앤디 등
+// ============================================================
+const HEAT_VIDEO = {
+  '1-1-1':['cccXY1J-WCc',0], '1-1-3':['1yMR07d1H2s',0], '1-1-5':['jxJKgpCcbjg',0],   // 여자 중학부 1500M 준준결승
+  '1-2-4':['_3FUwqv9UI8',0], '1-2-5':['0HZ-ns1iiO4',0],   // 여자 고등부 1500M 준준결승
+  '1-3-3':['WH528_gfUYA',0], '1-3-4':['YnJtEZF0Au8',510,'추정'],   // 남자 고등부 1500M 준준결승
+  '1-5-1':['wKiHps4uwiA',0],   // 여자 초등 3,4학년 1500M 준결승
+  '1-6-3':['yanzYeRmUqs',0],   // 여자 초등 5,6학년 1500M 준결승
+  '1-7-1':['83igiwwzuac',0], '1-7-2':['CzbMFomsYnY',0], '1-7-3':['Fgna995MRRo',0],   // 여자 중학부 1500M 준결승
+  '1-8-1':['o8VPLm455_M',0], '1-8-3':['O8xxxESwRw4',0],   // 여자 고등부 1500M 준결승
+  '1-9-1':['x-3pIW-OQ7I',0],   // 여자 대학부 1500M 준결승
+  '1-10-1':['PDopebG0UC4',0], '1-10-2':['tEYyBKrBBCk',0],   // 여자 일반부 1500M 준결승
+  '1-11-2':['qiBEiD7o2e8',0],   // 남자 초등 3,4학년 1500M 준결승
+  '1-13-1':['MrdtFbP1_z4',0], '1-13-2':['RP59EeEj5x8',0], '1-13-3':['VcDFqHf-3UA',0],   // 남자 중학부 1500M 준결승
+  '1-14-2':['cfD_lBfmIjQ',174,'추정'],   // 남자 고등부 1500M 준결승
+  '1-16-1':['rkK2mmHBk-k',0], '1-16-2':['-riJqyd4W-c',169,'추정'], '1-16-3':['dyptKzCPwcM',0],   // 남자 일반부 1500M 준결승
+  '1-18-A':['dYGlUJZez8Y',0],   // 여자 초등 3,4학년 1500M 결승
+  '1-20-B':['p6m80b0Hko4',0], '1-20-A':['eP_ATrwqU5c',0],   // 여자 중학부 1500M 결승
+  '1-21-A':['SOLAyOE3OoM',0],   // 여자 고등부 1500M 결승
+  '1-22-B':['CqZy-SpdPZA',0],   // 여자 대학부 1500M 결승
+  '1-23-B':['BbK86eCA5Nc',0], '1-23-A':['I8tg80BBXdM',0],   // 여자 일반부 1500M 결승
+  '1-25-A':['nlJVJb9_NA0',0],   // 남자 초등 3,4학년 1500M 결승
+  '1-27-B':['-DeAmn6qiZs',0], '1-27-A':['PLd-DTzx5Q8',0],   // 남자 중학부 1500M 결승
+  '1-28-B':['Tlb4jVGSH7M',1371],   // 남자 고등부 1500M 결승
+  '1-30-B':['YjnuBClIL-k',0], '1-30-A':['I8t5Fuf_OL8',0],   // 남자 일반부 1500M 결승
+  '2-1-1':['-hVNOmSEHHQ',0], '2-1-2':['Rdb5Y1JarHM',0], '2-1-4':['QdHaM33Q2N0',0],   // 여자 중학부 500M 예선
+  '2-2-1':['ZWSueRT0byU',0], '2-2-2':['R9ya3HnDNEY',68,'추정'], '2-2-4':['R9ya3HnDNEY',203,'추정'],   // 여자 고등부 500M 예선
+  '2-4-4':['NvkhcptT_p0',190,'추정'], '2-4-6':['qxqzSrDHJrI',0],   // 남자 고등부 500M 예선
+  '2-6-3':['I_0SNWS0ksY',0],   // 여자 초등 3,4학년 500M 준준결승
+  '2-7-4':['cehYJyJSCO8',0],   // 여자 초등 5,6학년 500M 준준결승
+  '2-8-1':['OqEw3U0Zki8',0], '2-8-3':['_a4sy_IhW6A',0], '2-8-4':['DzLBMwiyLmA',0],   // 여자 중학부 500M 준준결승
+  '2-9-1':['TfCIhum5JTc',0],   // 여자 고등부 500M 준준결승
+  '2-10-1':['Ag-c3jDP4kA',0],   // 여자 대학부 500M 준준결승
+  '2-11-1':['kiSmsVadZS4',0], '2-11-2':['yD8gPUMOjik',0],   // 여자 일반부 500M 준준결승
+  '2-12-1':['TuTf2e_QcBE',0],   // 남자 초등 3,4학년 500M 준준결승
+  '2-14-1':['h-0EuUEfXdw',0], '2-14-3':['jw-3LRLKLVU',0], '2-14-4':['AzeSNmKcmWI',0],   // 남자 중학부 500M 준준결승
+  '2-15-3':['wjblUctkoeA',140,'추정'],   // 남자 고등부 500M 준준결승
+  '2-17-1':['hXNpWusNTa4',0], '2-17-2':['XYRWvhJCcsE',0], '2-17-3':['qBTKu5zo08E',0],   // 남자 일반부 500M 준준결승
+  '2-18-2':['gEQr0GyQ3Mo',0],   // 여자 초등 3,4학년 500M 준결승
+  '2-19-1':['AM10eUOxKHw',0],   // 여자 초등 5,6학년 500M 준결승
+  '2-20-1':['IzDgJLH3Lh0',0], '2-20-2':['5Dt2KbLBG14',0],   // 여자 중학부 500M 준결승
+  '2-21-1':['cKXNZc8yuyA',0], '2-21-2':['bizUQhVqNAs',124,'추정'],   // 여자 고등부 500M 준결승
+  '2-23-2':['a2U6Bro2Mn4',115,'추정'],   // 여자 일반부 500M 준결승
+  '2-24-1':['v7ozGo7DMPg',0],   // 남자 초등 3,4학년 500M 준결승
+  '2-26-1':['e4BrfmCwfTQ',0], '2-26-2':['UXst6coeQsE',0],   // 남자 중학부 500M 준결승
+  '2-31-B':['tNeyVrxJ4J4',0],   // 여자 초등 3,4학년 500M 결승
+  '2-32-B':['JUcmQSTvIQM',0],   // 여자 초등 5,6학년 500M 결승
+  '2-33-B':['xQyXqbB_beo',0], '2-33-A':['bhlnSGzzNIw',0],   // 여자 중학부 500M 결승
+  '2-34-B':['s8wDjDen5ns',0], '2-34-A':['rOgpmDEp0es',744],   // 여자 고등부 500M 결승
+  '2-36-A':['eGTI7mtDSCo',0],   // 여자 일반부 500M 결승
+  '2-38-A':['q6ZkYUCgr0Q',0],   // 남자 초등 3,4학년 500M 결승
+  '2-40-B':['hYe-QnJlKXc',0], '2-40-A':['sJlNmfaGXX0',0],   // 남자 중학부 500M 결승
+  '3-1-1':['Z_V5zdPPzlA',0], '3-1-2':['d6IZIGXgs3U',0],   // 여자 중학부 1000M 예선
+  '3-2-1':['M1C_95SqIKo',0], '3-2-5':['lPG3ZPr8azs',0],   // 여자 고등부 1000M 예선
+  '3-4-1':['UEsf0Ziy0f8',0], '3-4-3':['hgKEjQPRiqc',217,'추정'],   // 남자 고등부 1000M 예선
+  '3-6-2':['ghPVTA0_saE',0],   // 여자 초등 3,4학년 1000M 준준결승
+  '3-7-2':['Hc2Q2-VAGhg',0],   // 여자 초등 5,6학년 1000M 준준결승
+  '3-8-1':['xm47HWd0kqk',0], '3-8-3':['_MGAIgN9Upw',0],   // 여자 중학부 1000M 준준결승
+  '3-9-1':['M1C_95SqIKo',568,'추정'], '3-9-2':['EFmbh5S1kGI',0], '3-9-3':['GuCzNB4U3vw',0],   // 여자 고등부 1000M 준준결승
+  '3-10-2':['uz1LsEqUxlg',0],   // 여자 대학부 1000M 준준결승
+  '3-11-1':['VJBsIC2N7vI',0], '3-11-3':['f587NPbGLDc',0],   // 여자 일반부 1000M 준준결승
+  '3-14-1':['EvBh4wESmf8',0], '3-14-2':['XAEXWR35Vao',0], '3-14-3':['I9dikrqDN54',0],   // 남자 중학부 1000M 준준결승
+  '3-15-2':['hgKEjQPRiqc',760,'추정'],   // 남자 고등부 1000M 준준결승
+  '3-17-1':['URHyLyqJ3S8',0], '3-17-3':['F7fXUx5uAcg',0], '3-17-4':['_7K4slyg33g',0],   // 남자 일반부 1000M 준준결승
+  '3-18-2':['tV3UlSEZtHE',0],   // 여자 초등 3,4학년 1000M 준결승
+  '3-19-2':['uawfQ82AwOQ',0],   // 여자 초등 5,6학년 1000M 준결승
+  '3-20-1':['Jsg9HKT6OUY',0],   // 여자 중학부 1000M 준결승
+  '3-21-1':['7lXExisTkes',0], '3-21-2':['k_VRGiYu5u4',0],   // 여자 고등부 1000M 준결승
+  '3-22-1':['5zZDViXcXGg',0],   // 여자 대학부 1000M 준결승
+  '3-24-2':['srmGhx_yb4A',0],   // 남자 초등 3,4학년 1000M 준결승
+  '3-26-1':['NSEWjba-ZRc',0], '3-26-2':['YbjXQ2e00NE',0],   // 남자 중학부 1000M 준결승
+  '3-27-1':['dXjTTuRFB18',0],   // 남자 고등부 1000M 준결승
+  '3-29-1':['8IXa-rvzN_8',0], '3-29-2':['jRkYiCtZ2ng',0],   // 남자 일반부 1000M 준결승
+  '3-31-A':['3cSwootR3pg',0],   // 여자 초등 3,4학년 1000M 결승
+  '3-32-A':['0d7wbFR0HzY',0],   // 여자 초등 5,6학년 1000M 결승
+  '3-33-B':['5BqqU57ISg4',0], '3-33-A':['NdjMVg8dxgw',723],   // 여자 중학부 1000M 결승
+  '3-34-B':['Tl6BvHqRYDM',0],   // 여자 고등부 1000M 결승
+  '3-35-B':['8dtCVks4s9Y',0],   // 여자 대학부 1000M 결승
+  '3-38-A':['ygVjvkEZG-g',0],   // 남자 초등 3,4학년 1000M 결승
+  '3-40-B':['NQ7_eGlcyho',0], '3-40-A':['G7rkmwraj3c',0],   // 남자 중학부 1000M 결승
+  '3-41-A':['NdjMVg8dxgw',2815],   // 남자 고등부 1000M 결승
+  '3-43-B':['oezgXk6a_F4',0], '3-43-A':['Y8-xt4kyoVc',0],   // 남자 일반부 1000M 결승
+};
+const VIDEO_TIP = { '추정': '합본 영상 — 시작 위치가 추정이라 몇십 초 다를 수 있음' };
+const heatVideo = (day, ev, hi) => {
+  const fab = (String(ev.heats[hi].heatName || '').match(/^결승\s*([AB])/) || [])[1];
+  const v = HEAT_VIDEO[`${String(day.day).replace('day', '')}-${ev.num}-${fab || hi + 1}`];
+  if (!v) return null;
+  return { kind: v[2] || '', label: v[2] ? `영상·${v[2]}` : '영상', tip: VIDEO_TIP[v[2]] || '',
+           url: `https://www.youtube.com/watch?v=${v[0]}${v[1] ? `&t=${v[1]}s` : ''}` };
+};
+const PLAY_ICON = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0l8 5-8 5z"/></svg>';
+
+function renderHeats(heats, hasData, day, ev) {
   if (!hasData) {
     const allEmpty = heats.every(h => h.athletes.length === 0);
     if (allEmpty) return `<div class="tbd-note">✦ 해당 조편성은 이전 라운드 결과에 따라 결정됩니다</div>`;
   }
 
   let html = '<div class="heats-grid">';
-  heats.forEach(heat => {
+  heats.forEach((heat, hi) => {
+    const v = heatVideo(day, ev, hi);
     html += `<div class="heat-card" id="${heat._uid}">
-      <div class="heat-title">${heat.heatName}</div>`;
+      ` + (v
+      ? `<div class="heat-title has-v"><span>${heat.heatName}</span><a class="v-btn" href="${v.url}" target="_blank" rel="noopener"${v.tip ? ` title="${v.tip}"` : ''} aria-label="${heat.heatName} ${v.label} 유튜브로 보기">${PLAY_ICON}${v.label}</a></div>`
+      : `<div class="heat-title">${heat.heatName}</div>`);
     if (heat.athletes.length === 0) {
       html += `<div class="tbd-note">결과에 따라 결정</div>`;
     } else {
@@ -4052,10 +4163,11 @@ function openAthletePop(key) {
       res = `${rk}<span class="rc${sp ? ' dnf' : ''}">${e.a.record}</span>`;
     }
     const title = `${e.dist} ${/계주/.test(e.ev.name) ? '계주 ' : ''}${e.round}`.trim() || e.ev.name;
-    return `<div class="ath-row" data-uid="${e.ev._uid}" data-h="${e.heatNo - 1}"><span class="ad">${D}</span>
+    const v = heatVideo(e.day, e.ev, e.heatNo - 1);
+    return `<div class="ath-row${v ? ' has-v' : ''}" data-uid="${e.ev._uid}" data-h="${e.heatNo - 1}"><span class="ad">${D}</span>
       <span><div class="ae">${e.ev.num ? `<b>${e.ev.num}.</b> ` : ''}${title}</div>
-        <div class="ah"><span class="lane-dot ${e.lane.cls}"></span>${heat}${e.lane.label}</div></span>
-      <span class="ar">${res}</span><span class="ago">\u203a</span></div>`;
+        <div class="ah"><span class="lane-dot ${e.lane.cls}"></span>${heat}${e.lane.label}${v && v.kind ? ` · ${v.kind}` : ''}</div></span>
+      <span class="ar">${res}</span>${v ? `<a class="v-play" href="${v.url}" target="_blank" rel="noopener"${v.tip ? ` title="${v.tip}"` : ''} aria-label="${title} ${v.label} 유튜브로 보기">${PLAY_ICON}</a>` : '<span class="ago">\u203a</span>'}</div>`;
   }).join('');
   const pop = document.createElement('div');
   pop.className = 'sched-pop ath-pop';
@@ -4063,11 +4175,12 @@ function openAthletePop(key) {
       <div class="sched-pop-head"><div class="ath-head"><div class="an${sn ? ' seongnam' : ''}">${a0.name}${sn ? ' \u2713' : ''}</div>
         <div class="ao">${a0.org}${grps ? ' · ' + grps : ''}</div>${sn ? `<a class="ath-hist" href="players.html#n=${encodeURIComponent(String(a0.name).replace(/\u00a0/g, ' '))}">시즌 기록·History 보기 \u203a</a>` : ''}</div><button class="sched-pop-close">닫기 \u2715</button></div>
       <div class="ath-sum">${athleteSummary(ents)}</div>
-      <div class="sched-pop-body">${rows}<div class="sched-pop-sub">경기를 누르면 해당 조편성으로 이동합니다</div></div></div>`;
+      <div class="sched-pop-body">${rows}<div class="sched-pop-sub">${rows.includes('v-play') ? '경기를 누르면 조편성으로 이동 · ▶ 유튜브 영상' : '경기를 누르면 해당 조편성으로 이동합니다'}${rows.includes(' · 추정</div>') ? '<br>추정: 합본 영상이라 시작 위치가 몇십 초 다를 수 있습니다' : ''}</div></div></div>`;
   const close = () => { pop.remove(); document.body.style.overflow = ''; };
   pop.querySelector('.sched-pop-close').onclick = close;
   pop.addEventListener('click', e => {
     if (e.target === pop) return close();
+    if (e.target.closest('.v-play')) return;   // 영상 버튼: 팝업은 그대로 두고 새 창으로
     const row = e.target.closest('.ath-row');
     if (row) { close(); goToEvent(row.dataset.uid, key); }
   });
