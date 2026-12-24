@@ -10,6 +10,7 @@
   --ice:#EAF1F6; --ice2:#DDE8F0; --ink:#101E30; --ink2:#43566B;
   --line:#C6D4E0; --card:#FFFFFF; --track:#0E2A47; --track2:#123A63;
   --red:#D8383F; --ok:#1B8A4C; --warn:#B8860B; --danger:#C0392B;
+  --sn:#E0A800; --sn-t:#935800; --sn-bg:#FFF7DC;   /* 성남팀 표시(금색) */
   --radius:14px;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -189,8 +190,22 @@ td.c-na{color:#9AAABB;}
 .verdict .vt{font-size:14.5px;font-weight:800;line-height:1.35;word-break:keep-all;}
 .verdict .vs{font-size:11px;line-height:1.55;margin-top:3px;opacity:.92;word-break:keep-all;}
 .strat-pick button .gt{font-size:9px;font-weight:800;opacity:.7;}
-.strat-pick button.sn{border-color:var(--red);}
-.strat-pick button.sn.on{background:var(--track);}
+.strat-pick button.sn{border:2px solid var(--sn);color:var(--sn-t);font-weight:800;}
+.strat-pick button.sn.on{background:var(--track);color:#FFE066;}
+/* 성남팀 표시: 금색 + ★ */
+.star{color:#C98A00;font-size:.92em;margin-right:1px;}
+.gtabs button.on .star,.strat-pick button.sn.on .star{color:#FFE066;}
+.helmet.sn .disc{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--sn),0 4px 9px rgba(16,30,48,.25),inset 0 -6px 10px rgba(0,0,0,.14),inset 0 5px 8px rgba(255,255,255,.35);}
+.helmet.sn .cname{color:var(--sn-t);font-weight:900;margin-top:4px;}
+.helmet.sn .mark{z-index:1;}
+.rec-pill.sn{border:2px solid var(--sn);}
+.skrow.sn{background:var(--sn-bg);} .skrow .star{margin:0 -5px 0 -3px;} .skrow.sn input.nm{font-size:13px;letter-spacing:-.4px;} .skrow.sn input.nm{color:var(--sn-t);font-weight:800;}
+table.stable tr.sn td:first-child{box-shadow:inset 5px 0 0 var(--sn);}
+table.stable tr.sn td.rk{padding-left:8px;}
+table.stable tr.sn td.nm{color:var(--sn-t);font-weight:900;}
+.sn-sum{display:flex;flex-wrap:wrap;gap:4px 14px;background:var(--sn-bg);border:1.5px solid var(--sn);border-radius:9px;padding:6px 9px;margin-bottom:7px;font-size:12px;font-weight:700;}
+.sn-sum span.i{white-space:nowrap;} .sn-sum b{color:var(--sn-t);font-weight:900;margin-right:3px;}
+.sn-sum .st-badge{font-size:10.5px;padding:1px 5px;}
 .flow{background:var(--ice);border-radius:9px;padding:7px 9px;margin:7px 0;}
 .flow .fh{font-size:11.5px;font-weight:800;margin-bottom:5px;} .flow .fh span{font-size:9.5px;font-weight:600;color:var(--ink2);margin-left:4px;}
 .flow .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:5px 10px;}
@@ -352,6 +367,7 @@ table.stable td.gcell{font-weight:800;color:var(--ink2);}
       <h2 id="standTitle">종합 득점 순위</h2>
       <button class="btn-recalc" id="btnRecalc">⟳ 순위 재계산</button>
     </div>
+    <div class="sn-sum hidden" id="snSum"></div>
     <div class="rule-row" id="ruleRow"></div>
     <div class="next-hint hidden" id="nextHint"></div>
     <div class="qual-summary" id="qualSummary"></div>
@@ -411,6 +427,7 @@ function newState(event, sizes, names){
 const checkpoints = ()=> S.event===3000 ? ['cp1','cp2'] : ['cp1'];
 /* 실격·기권 등으로 결승선 순위가 없는 선수 */
 const isOut = sk => !!(sk.dq || sk.note);
+const STAR = '<span class="star">★</span>';      // 성남팀
 const cpLimit = g => Math.min(2, g.skaters.length);
 const cpLabel = c => c==='cp1' ? '1000m 통과' : '2000m 통과';
 
@@ -598,7 +615,7 @@ function renderStrategy(){
   if(!list.some(o=>o.gi===me.gi&&o.si===me.si)) list.unshift({gi:me.gi,si:me.si,s:sk});
   let h = `<div id="verdict">${verdictHTML(A,X,me,P)}</div><div class="strat-pick">`+list.map(({gi,si,s,sn})=>{
     const c=LANE_COLORS[s.lane-1], off=isOut(s)||s.ad;
-    return `<button data-gi="${gi}" data-si="${si}" class="${sn?'sn ':''}${me.gi===gi&&me.si===si?'on':''}"${off?' disabled style="opacity:.45"':''}><span class="cdot" style="background:${c.hex};color:${c.text}">${s.lane}</span>${esc(shortName(s.name)||c.name)}${s.dq?' (실격)':s.ad?' (AD)':''}<span class="gt">${gi+1}조</span></button>`;
+    return `<button data-gi="${gi}" data-si="${si}" class="${sn?'sn ':''}${me.gi===gi&&me.si===si?'on':''}"${off?' disabled style="opacity:.45"':''}><span class="cdot" style="background:${c.hex};color:${c.text}">${s.lane}</span>${sn?STAR:''}${esc(shortName(s.name)||c.name)}${s.dq?' (실격)':s.ad?' (AD)':''}<span class="gt">${gi+1}조</span></button>`;
   }).join('')+`</div>`;
   /* 조별 흐름 예상: 모든 조를 한 줄에 */
   h += `<div class="flow"><div class="fh">조별 흐름 예상 <span>고르면 자동 저장</span></div><div class="fg">`+S.groups.map((gr,gi)=>
@@ -640,7 +657,7 @@ function renderTabs(){
     const b=document.createElement('button');
     b.className = gi===curGroup?'on':'';
     const done = heatDone(g);
-    b.innerHTML = `${gi+1}조${done?'<span class="done-dot"></span>':''}`;
+    b.innerHTML = `${gi+1}조${g.skaters.some(sk=>sk.me)?' <span class="star" title="성남팀 출전">★</span>':''}${done?'<span class="done-dot"></span>':''}`;
     b.onclick=()=>{ gotoGroup(gi); };
     box.appendChild(b);
   });
@@ -701,7 +718,7 @@ function renderGroupPanel(){
   const grid=$('chipGrid'); grid.innerHTML='';
   g.skaters.forEach((sk,i)=>{
     const c=LANE_COLORS[sk.lane-1];
-    const btn=document.createElement('button'); btn.className='helmet';
+    const btn=document.createElement('button'); btn.className='helmet'+(sk.me?' sn':'');
     const inCur = rec.indexOf(i);
     if(((rec.length>=lim && inCur<0) || isOut(sk)) && curMode==='finish') btn.classList.add('dim');
     if(inCur>=0 && curMode!=='finish') {} 
@@ -713,7 +730,7 @@ function renderGroupPanel(){
         : `<span class="mark">${inCur+1}위 +${INTER_PTS[inCur]}</span>`;
     }
     btn.innerHTML = `<span class="disc" style="background:${c.hex};color:${c.text};">${sk.lane}</span>
-      <span class="cname">${esc(shortName(sk.name)||c.name)}</span>${mark}`;
+      <span class="cname">${sk.me?STAR:''}${esc(shortName(sk.name)||c.name)}</span>${mark}`;
     btn.onclick=()=>{
       const arr = grpRec(g,curMode);
       const pos = arr.indexOf(i);
@@ -738,7 +755,7 @@ function renderGroupPanel(){
     let pills = arr.map((si,ri)=>{
       const sk=g.skaters[si], c=LANE_COLORS[sk.lane-1];
       const p = m==='finish' ? (FINISH_PTS[ri]||0) : (isOut(sk)?0:INTER_PTS[ri]);
-      return `<span class="rec-pill${isSel(ri)?' sel':''}" data-m="${m}" data-i="${ri}"><span class="dot" style="background:${c.hex}"></span>${ri+1}위 ${c.name}<span class="p">+${p}</span></span>`;
+      return `<span class="rec-pill${sk.me?' sn':''}${isSel(ri)?' sel':''}" data-m="${m}" data-i="${ri}"><span class="dot" style="background:${c.hex}"></span>${ri+1}위 ${c.name}<span class="p">+${p}</span></span>`;
     }).join('');
     if(!pills) pills = `<span class="empty-txt">미입력</span>`;
     line.innerHTML = `<span class="rl-label">${m==='finish'?'결승선':cpLabel(m)}</span>${pills}
@@ -784,9 +801,9 @@ function renderGroupPanel(){
   g.skaters.forEach((sk,i)=>{
     const c=LANE_COLORS[sk.lane-1];
     const finished = g.finish.indexOf(i)>=0;
-    const row=document.createElement('div'); row.className='skrow';
+    const row=document.createElement('div'); row.className='skrow'+(sk.me?' sn':'');
     row.innerHTML=`
-      <span class="dot" style="background:${c.hex};color:${c.text}">${sk.lane}</span>
+      <span class="dot" style="background:${c.hex};color:${c.text}">${sk.lane}</span>${sk.me?STAR:''}
       <input class="nm" placeholder="${c.name} 선수 이름(선택)" value="${esc(sk.name)}">
       <input class="tm" inputmode="numeric" placeholder="기록(숫자만)" value="${esc(sk.time)}" ${finished?'':'disabled'}>
       ${sk.note&&!sk.dq?`<span class="nt" title="${esc(sk.note)}">${esc(sk.note)}</span>`:''}
@@ -847,7 +864,7 @@ function computeAll(){
       const fr=g.finish.indexOf(i);
       const fin = fr>=0?(FINISH_PTS[fr]||0):0;
       rows.push({
-        gi, si:i, lane:sk.lane, name:sk.name, ad:sk.ad, official:sk.official, out:isOut(sk), outTxt:sk.dq||/^PEN/i.test(sk.note||'')?'실격':(sk.note||''), noTime:sk.noTime,
+        gi, si:i, lane:sk.lane, name:sk.name, ad:sk.ad, official:sk.official, out:isOut(sk), outTxt:sk.dq||/^PEN/i.test(sk.note||'')?'실격':(sk.note||''), noTime:sk.noTime, me:!!sk.me,
         color:LANE_COLORS[sk.lane-1],
         inter, interDetail, finRank:fr, fin,
         total:inter+fin,
@@ -1180,15 +1197,26 @@ function renderStandings(){
     } else hint.classList.add('hidden');
   }
 
+  /* 성남팀 요약 */
+  const sn=C.rows.filter(r=>r.me).sort((a,b)=>a.gi-b.gi||a.si-b.si), sum=$('snSum');
+  sum.classList.toggle('hidden',!sn.length);
+  sum.innerHTML=sn.map(r=>{
+    const done=heatDone(S.groups[r.gi]), parts=[];
+    if(!R.final) parts.push(`${r.gi+1}조`);
+    if(!r.out && done && !(R.final)) parts.push(`${r.rank}위`);
+    if(!r.out && r.total>0) parts.push(`${r.total}점`);
+    return `<span class="i">${STAR}<b>${esc(shortName(r.name))}</b>${parts.join(' · ')} <span class="st-badge ${r.status.cls}">${r.status.txt}</span></span>`;
+  }).join('');
+
   /* 테이블 */
   const tb=$('stBody'); tb.innerHTML='';
   const lastIn = C.cutoffRow && !(C.X&&C.X.remain) ? C.rows.indexOf(C.cutoffRow) : -1;
   C.rows.forEach((r,idx)=>{
     const tr=document.createElement('tr');
-    tr.className='gbg'+(r.gi%8)+(idx===lastIn?' cutline':'');
+    tr.className='gbg'+(r.gi%8)+(r.me?' sn':'')+(idx===lastIn?' cutline':'');
     tr.innerHTML=`
       <td class="rk">${r.total>0&&!r.out?r.rank+(r.tied?'<span style="font-size:9px;font-weight:700;color:var(--ink2)"> 공동</span>':''):'–'}</td>
-      <td class="nm"><span class="cdot" style="background:${r.color.hex};color:${r.color.text}">${r.lane}</span>${esc(shortName(r.name)||r.color.name)}<span class="gtag">${r.gi+1}조</span></td>
+      <td class="nm"><span class="cdot" style="background:${r.color.hex};color:${r.color.text}">${r.lane}</span>${r.me?STAR:''}${esc(shortName(r.name)||r.color.name)}<span class="gtag">${r.gi+1}조</span></td>
       <td>${fmtPts(r.inter)}${r.interDetail.length?`<div class="pt-detail">${r.interDetail.join('<br>')}</div>`:''}</td>
       <td>${r.finRank>=0?`${r.finRank+1}위${HAS_OFFICIAL?'<br>':''}+${r.fin}`:'–'}</td>
       <td class="tot">${r.total}</td>
