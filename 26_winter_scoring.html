@@ -191,6 +191,14 @@ td.c-na{color:#9AAABB;}
 .strat-pick button .gt{font-size:9px;font-weight:800;opacity:.7;}
 .strat-pick button.sn{border-color:var(--red);}
 .strat-pick button.sn.on{background:var(--track);}
+.flow{background:var(--ice);border-radius:9px;padding:7px 9px;margin:7px 0;}
+.flow .fh{font-size:11.5px;font-weight:800;margin-bottom:5px;} .flow .fh span{font-size:9.5px;font-weight:600;color:var(--ink2);margin-left:4px;}
+.flow .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:5px 10px;}
+.flow .fi{display:flex;align-items:center;gap:7px;font-size:12px;min-height:34px;} .flow .fi b{flex:0 0 auto;}
+.flow .fs{display:flex;flex:1;max-width:220px;background:var(--ice2);border-radius:8px;padding:2px;}
+.flow .fs button{flex:1;border:none;background:transparent;color:var(--ink2);font-size:12px;font-weight:800;padding:7px 4px;border-radius:7px;cursor:pointer;white-space:nowrap;}
+.flow .fs button.on{background:var(--track);color:#fff;}
+.flow .fd{font-size:10px;font-weight:700;color:var(--ink2);line-height:1.3;}
 details.more{margin-top:7px;border-top:1px solid var(--line);padding-top:6px;}
 details.more summary{font-size:12px;font-weight:800;color:var(--track);cursor:pointer;padding:4px 0;}
 .pl-row{display:grid;grid-template-columns:1fr 38px;gap:1px 8px;align-items:center;font-size:11.5px;font-weight:700;padding:4px 0;}
@@ -592,6 +600,11 @@ function renderStrategy(){
     const c=LANE_COLORS[s.lane-1], off=isOut(s)||s.ad;
     return `<button data-gi="${gi}" data-si="${si}" class="${sn?'sn ':''}${me.gi===gi&&me.si===si?'on':''}"${off?' disabled style="opacity:.45"':''}><span class="cdot" style="background:${c.hex};color:${c.text}">${s.lane}</span>${esc(shortName(s.name)||c.name)}${s.dq?' (실격)':s.ad?' (AD)':''}<span class="gt">${gi+1}조</span></button>`;
   }).join('')+`</div>`;
+  /* 조별 흐름 예상: 모든 조를 한 줄에 */
+  h += `<div class="flow"><div class="fh">조별 흐름 예상 <span>고르면 자동 저장</span></div><div class="fg">`+S.groups.map((gr,gi)=>
+    `<div class="fi"><b>${gi+1}조</b>${heatDone(gr)?'<span class="fd">경기 끝 · 실제 결과로 계산</span>'
+      :`<span class="fs">${MODELS.map((m,i)=>`<button data-gi="${gi}" data-v="${i}" class="${flowOf(gr)===i?'on':''}" aria-pressed="${flowOf(gr)===i}">${m.n}</button>`).join('')}</span>`}</div>`).join('')+
+    `</div><div class="strat-note">몰림(기본): 강한 선수가 중간점수도 따는 흐름 · 혼합: 중간점수가 여러 선수에게 나뉘는 흐름</div></div>`;
   if(!A.done){
     const M=stratTable(A), txt={win:'조 순위',sure:'확정',out:'불가'};
     h += `<table class="smat"><thead><tr><th class="rh">결승선 \\ 중간</th>${M.inters.map(I=>`<th>${I?'+'+I:'0점'}</th>`).join('')}</tr></thead><tbody>`+
@@ -602,6 +615,7 @@ function renderStrategy(){
   } else h += `<div class="strat-note">${X.remain?'%는 선수 실력을 반영하지 않은 참고용 추정치입니다.':'모든 조의 경기가 끝났습니다.'}</div>`;
   body.innerHTML=h;
   body.querySelectorAll('.strat-pick button').forEach(b=>b.onclick=()=>{ S.me={gi:+b.dataset.gi,si:+b.dataset.si}; autoSave(); renderStrategy(); });
+  body.querySelectorAll('.fs button').forEach(b=>b.onclick=()=>{ S.groups[+b.dataset.gi].flow=+b.dataset.v; renderAll(); });
   if(A.done) return;
   body.querySelector('details').ontoggle=e=>{ stratOpen=e.target.open; };
   const need=[.5,.8,'sure'].map(q=>A.need(q));
@@ -609,17 +623,14 @@ function renderStrategy(){
     <h3>조 1위를 못 했을 때 필요한 점수</h3>
     <div class="need3">${['50% 이상','80% 이상','확정'].map((t,i)=>`<div class="qs-box"><div class="v">${need[i]!=null?need[i]+'점':'없음'}</div><div class="l">${t}</div></div>`).join('')}</div>
     <h3>가정 바꾸기 <span style="font-weight:600;color:var(--ink2)">(${esc(shortName(sk.name)||'이 선수')} 기준)</span></h3>
-    ${[['exp','예상 결승선 순위',1,A.N,1,'위'],['cost','중간 시도 시 밀림',0,3,.5,'계단'],['succ','중간점수 성공률',10,95,5,'%']].map(([k,t,a,b,s,u])=>`<label class="tac-row">${t}<input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${tac[k]}"><output>${tac[k]}${u}</output></label>`).join('')}
-    <label class="tac-row">다른 선수 흐름<select id="selModel">${['몰림 (기본)','혼합'].map((t,i)=>`<option value="${i}"${(S.model||0)===i?' selected':''}>${t}</option>`).join('')}</select></label>`;
+    ${[['exp','예상 결승선 순위',1,A.N,1,'위'],['cost','중간 시도 시 밀림',0,3,.5,'계단'],['succ','중간점수 성공률',10,95,5,'%']].map(([k,t,a,b,s,u])=>`<label class="tac-row">${t}<input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${tac[k]}"><output>${tac[k]}${u}</output></label>`).join('')}`;
   const drawPlans=P=>{ $('planRows').innerHTML=P.map(x=>`<div class="pl-row${x.best?' best':''}"><span>${x.n}${x.best?'<span class="rec">추천</span>':''}</span><b>${pct(x.p)}</b><div class="bar"><i style="width:${(x.p*100).toFixed(1)}%"></i></div></div>`).join('')+'<div class="strat-note">차이가 2% 이내면 힘을 덜 쓰는 작전을 추천합니다.</div>'; };
-  $('moreBody').insertAdjacentHTML('beforeend','<div class="strat-note">몰림: 강한 선수가 중간점수도 따는 흐름 (지난 두 대회와 가장 비슷) · 혼합: 중간점수가 여러 선수에게 나뉘는 흐름</div>');
   drawPlans(P);
   body.querySelectorAll('.tac-row input').forEach(el=>el.oninput=()=>{
     const k=el.dataset.k; sk.tac=Object.assign({},tacOf(me),{[k]:+el.value});
     el.nextElementSibling.textContent=el.value+{exp:'위',cost:'계단',succ:'%'}[k];
     const P2=plans(A,sk.tac,S.event); drawPlans(P2); $('verdict').innerHTML=verdictHTML(A,X,me,P2); autoSave();
   });
-  $('selModel').onchange=e=>{ S.model=+e.target.value; renderAll(); };
 }
 
 /* ---------- 조 탭 ---------- */
@@ -1022,12 +1033,12 @@ function outHeat(h, per, mi, myT){
   const o={D,GT,lo,hi}; if(_heatCache.size>400)_heatCache.clear(); _heatCache.set(key,o); return o;
 }
 const conv=(list,i)=>{let d=[1];for(const X of list){const q=X[i],r=Array(d.length+MAXN-1).fill(0);d.forEach((x,a)=>{if(x)for(let b=0;b<MAXN;b++)if(q[b])r[a+b]+=x*q[b];});d=r;}return d;};
-/* 선수 me(조 hi)의 진출 분석. E={heats,per,extra,mi} */
+/* 선수 me(조 hi)의 진출 분석. E={heats(각 조 h.mi=흐름 예상),per,extra} */
 function analyse(E, gi, me){
   const h=E.heats[gi], per=E.per, K=E.extra;
   if(h.out.includes(me))return{out:true};
   const mine=h.done?heatScores(h).find(x=>x.l===me):null;
-  const O=E.heats.filter((_,i)=>i!==gi).map(o=>outHeat(o,per,E.mi,mine?mine.t:null));
+  const O=E.heats.filter((_,i)=>i!==gi).map(o=>outHeat(o,per,o.mi||0,mine?mine.t:null));
   const lo=SL.map((_,i)=>O.reduce((a,o)=>a+o.lo[i],0)), hi=SL.map((_,i)=>O.reduce((a,o)=>a+o.hi[i],0));
   const cdf=SL.map((_,i)=>{let t=0;return conv(O.map(o=>o.D),i).map(x=>t+=x);});
   const P=(i,inn)=>{const k=K-1-inn;return k<0?0:Math.min(1,cdf[i][Math.min(k,cdf[i].length-1)]);};
@@ -1039,7 +1050,7 @@ function analyse(E, gi, me){
     return{done:true,mine,win,ad:mine.ad,sure,can,p:sure?1:can?P(i,inn):0};
   }
   const G={}, T=SL.map(()=>({w:0,p:0,sure:true,seen:false})), othersAd=h.ad.filter(l=>l!==me);
-  enumHeat(h,me,MODELS[E.mi],(w,sc,at,mm)=>{
+  enumHeat(h,me,MODELS[h.mi||0],(w,sc,at,mm)=>{
     const mp=at[me], s=sc[mp], i=SI[s], wn=winPos(sc,per), win=wn[mp]; let inn=adOut;
     if(!win)for(let p=0;p<sc.length;p++)if(p!==mp&&!wn[p]&&(sc[p]>s||sc[p]===s&&p<mp||othersAd.some(l=>at[l]===p)))inn++;
     const sure=win||inn+hi[i]<K, can=win||inn+lo[i]<K, q=win?1:sure?1:can?P(i,inn):0;
@@ -1085,28 +1096,30 @@ function plans(A, tac, d){
 /* 예상 커트라인(점수 진출 마지막 선수의 점수): 중앙값과 80% 범위 */
 function cutForecast(E){
   if(E.extra<=0||E.heats.every(h=>h.done))return null;
-  const O=E.heats.map(h=>outHeat(h,E.per,E.mi,null).GT);
+  const O=E.heats.map(h=>outHeat(h,E.per,h.mi||0,null).GT);
   const F=SL.map((_,i)=>conv(O,i).slice(0,E.extra).reduce((a,b)=>a+b,0));
   const q=v=>{const i=F.findIndex(x=>x>=v-1e-9);return i<0?null:SL[i];};
   return q(.5)==null?null:{cut:q(.5),lo:q(.1),hi:q(.9)??SL[SL.length-1]};
 }
 
+/* 조별 흐름 예상: 0 몰림(기본) · 1 혼합 */
+const flowOf = g => g.flow ?? S.model ?? 0;      // S.model: 이전 버전 저장분(모든 조 공통)
 /* 화면 상태(S) → 엔진 입력 */
 function toHeat(g){
   const id=i=>i+1, out=[],ad=[],time={};
   g.skaters.forEach((sk,i)=>{ if(isOut(sk))out.push(id(i)); if(sk.ad)ad.push(id(i)); const t=parseTime(sk.time); time[id(i)]=t===Infinity?null:t; });
   return {d:S.event, n:g.skaters.length-out.length, m:checkpoints().map(cp=>[0,1].map(r=>g.cp[cp][r]!=null?id(g.cp[cp][r]):null)),
-          fin:g.finish.map(id), out, ad, time, done:heatDone(g)};
+          fin:g.finish.map(id), out, ad, time, done:heatDone(g), mi:flowOf(g)};
 }
 function stratContext(C){
   const R=getRule(), pending=S.groups.map(g=>!heatDone(g));
-  const E={heats:S.groups.map(toHeat), per:R.per, extra:R.extra, mi:S.model||0};
+  const E={heats:S.groups.map(toHeat), per:R.per, extra:R.extra};
   return {R, per:R.per, E, pending, remain:pending.filter(Boolean).length, kp:C.scoreSlots, C};
 }
 /* 끝난 조 기준 '확정 점수': 이 점수 이상이면 남은 조 결과와 무관하게 진출 */
 function guaranteedScore(X){
   if(X.kp<=0) return null;
-  const O=X.E.heats.map(h=>outHeat(h,X.per,X.E.mi,null));
+  const O=X.E.heats.map(h=>outHeat(h,X.per,h.mi||0,null));
   let ans=null;
   for(let i=SL.length-1;i>=0;i--){
     const T=SL[i], here=X.C.candidates.filter(r=>!X.pending[r.gi] && r.total===T);
@@ -1359,7 +1372,7 @@ let HAS_OFFICIAL = false;
     if(names(old.state)===names(st)){
       const o=old.state;
       st.groups.forEach((g,gi)=>{
-        const og=o.groups[gi]; g.cp=og.cp;
+        const og=o.groups[gi]; g.cp=og.cp; g.flow=og.flow;
         const newOff=g.skaters.some(q=>q.official!=null) && !og.skaters.some(q=>q.official!=null);   // 공식 결과가 새로 올라오면 공식 순서 사용
         if(og.finish.length && !(newOff && g.finish.length)) { g.finish=og.finish; g.autoLast=og.autoLast; }
         g.skaters.forEach((s,i)=>{ const q=og.skaters[i]; if(!s.time) s.time=q.time||''; s.ad=s.ad||!!q.ad; s.dq=!!q.dq&&!s.time; s.tac=q.tac; });
@@ -1367,9 +1380,15 @@ let HAS_OFFICIAL = false;
       });
       if(o.rule && o.adv===st.adv) st.rule=o.rule;
       st.me=o.me; st.model=o.model; resumed='ok';
-    } else { autoDel(autoKey); resumed='changed'; }
+    } else {                                                   // 조편성이 바뀌면 입력은 지우고, 조 수가 같으면 흐름 예상만 유지
+      autoDel(autoKey); resumed='changed';
+      if(old.state.groups.length===st.groups.length && old.state.groups.some(g=>g.flow!=null)){
+        st.groups.forEach((g,gi)=>{ g.flow=old.state.groups[gi].flow; }); resumed='flow';
+      }
+    }
   }
   startRace(st);
+  if(resumed==='flow'){ autoBase=''; autoSave(); }
   if(resumed==='ok'){ autoBase=''; if(old.curGroup<S.groups.length) curGroup=old.curGroup; curMode=firstMode(S.groups[curGroup]); renderAll(); }
   $('hEvent').textContent = `${d.n}번 · ${st.event}m`;
   const anyRec = st.groups.some(g=>g.finish.length);
@@ -1381,7 +1400,8 @@ let HAS_OFFICIAL = false;
             : '결승선 순서와 중간점수를 입력하세요.')+
     (notes.length?`<br>기록 없음: ${esc(notes.join(', '))}`:'')+
     (resumed==='ok'?`<br><b>전에 입력한 내용을 이어서 불러왔습니다.</b><button id="btnFresh">처음부터 다시</button>`:'')+
-    (resumed==='changed'?'<br><b>조편성이 바뀌어</b> 전에 입력한 내용은 지웠습니다.':'');
+    (resumed==='changed'?'<br><b>조편성이 바뀌어</b> 전에 입력한 내용은 지웠습니다.':'')+
+    (resumed==='flow'?'<br><b>조편성이 바뀌어</b> 경기 입력은 지우고 <b>조별 흐름 예상</b>은 그대로 두었습니다. 다시 확인해 주세요.':'');
   $('viewRace').insertBefore(box, $('viewRace').firstChild);
   const fr=$('btnFresh');
   if(fr) fr.onclick=async()=>{ if(await uiConfirm('이 경기에 입력한 내용을 모두 지우고 처음부터 시작합니다.','처음부터')){ S=null; autoDel(autoKey); location.reload(); } };
