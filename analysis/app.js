@@ -1,0 +1,266 @@
+'use strict';
+/* 화면. 데이터는 DB(SQLite) 파일을 브라우저에서 직접 열어 읽는다 — PC: 실행 프로그램이 주는 사본, 웹: 암호화된 사본. */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem('sa-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('sa-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem('sa-' + k); } catch (e) {} } };
+const fmt = t => t == null ? '-' : t >= 60 ? Math.floor(t / 60) + ':' + (t % 60).toFixed(3).padStart(6, '0') : t.toFixed(3);
+const pct = p => p >= .995 ? '99%+' : p > 0 && p < .01 ? '1% 미만' : Math.round(p * 100) + '%';
+const rate = (w, n) => Math.round(w / n * 100) + '%';
+const dstr = d => { d = String(d); return d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6); };
+const med = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const LANES = [['흰', '#fff'], ['노', '#ffd800'], ['빨', '#e5383b'], ['파', '#2b6fe0'], ['보', '#8b4fd0'], ['검', '#111'], ['주', '#ff8a1f'], ['초', '#2fa84f'], ['회', '#888']];
+const GRP = { E: '초등부', 12: '초1-2', 34: '초3-4', 56: '초5-6', M: '중학부', H: '고등부', U: '대학부', G: '일반부' };
+const grpName = g => (g[0] === 'W' ? '여자 ' : '남자 ') + (GRP[g.slice(1)] || g.slice(1));
+const TRAITS = ['스타트 빠름', '선두 유지형', '후반 추월형', '인코스 추월', '아웃코스 추월', '자리싸움 강함', '막판 스퍼트', '체력형', '반칙 주의'];
+const PTS = ev => ev === '2000M' || ev === '3000M';
+let D, ST, NOW, match, MEETS = [];
+const app = $('#app');
+
+/* ── DB 열기 ── */
+async function decrypt(buf, pass) {
+  const u = new Uint8Array(buf); if (new TextDecoder().decode(u.slice(0, 5)) !== 'SADB1') throw new Error('형식');
+  const it = new DataView(buf).getUint32(5), salt = u.slice(9, 25), iv = u.slice(25, 37), km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: it }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, u.slice(37));
+  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+async function openDb(buf) {
+  const SQL = await initSqlJs({ locateFile: f => 'analysis/' + f }), db = new SQL.Database(new Uint8Array(buf));
+  const all = q => { const r = db.exec(q)[0]; return r ? r.values.map(v => Object.fromEntries(r.columns.map((c, i) => [c, v[i]]))) : []; };
+  D = SA.load(all); db.close(); D.heats.forEach(h => h.comp0 = SA.dnum(h.comp.d1)); ST = SA.stateAt(D); NOW = Math.max(SA.dnum(D.latest), Math.floor(Date.now() / 864e5)); match = SA.matcher(D);
+}
+async function boot() {
+  if (location.protocol === 'file:') { app.innerHTML = '<div class="card gate"><h2>실행 파일로 열어 주세요</h2><p class="note">이 파일을 바로 열면 브라우저가 DB를 읽지 못합니다. 폴더의 “선수분석_실행.bat”을 더블클릭해 주세요.</p></div>'; return; }
+  const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  if (local) { try { const r = await fetch('analysis/players.db', { cache: 'no-store' }); if (r.ok) { await openDb(await r.arrayBuffer()); return start(); } } catch (e) { console.error(e); } }
+  let enc; try { const r = await fetch('analysis/players.db.enc', { cache: 'no-cache' }); if (!r.ok) throw 0; enc = await r.arrayBuffer(); } catch (e) { app.innerHTML = '<div class="empty">선수 DB를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</div>'; return; }
+  const saved = store.get('pass'); if (saved) { try { await openDb(await decrypt(enc, saved)); return start(); } catch (e) { store.del('pass'); } }
+  gate(enc);
+}
+function gate(enc) {
+  app.innerHTML = `<form class="card gate" id="g"><h1>쇼트트랙 선수 분석</h1><p class="note">팀 전용 자료입니다. 팀 비밀번호를 입력해 주세요.</p><input type="password" id="pw" autocomplete="current-password" aria-label="팀 비밀번호" placeholder="팀 비밀번호" required><label class="row sub"><input type="checkbox" id="keep" checked> 이 기기에서 다시 묻지 않기</label><button class="btn fill">열기</button><div class="err" id="ge" role="alert"></div></form>`;
+  $('#g').onsubmit = async e => { e.preventDefault(); const b = $('button', e.target), pw = $('#pw').value.trim(); b.disabled = true; b.textContent = '여는 중…'; $('#ge').textContent = '';
+    let buf; try { buf = await decrypt(enc, pw); } catch (x) { $('#ge').textContent = typeof DecompressionStream === 'undefined' ? '이 브라우저는 지원하지 않습니다. 브라우저를 최신 버전으로 업데이트해 주세요.' : '비밀번호가 맞지 않습니다.'; b.disabled = false; b.textContent = '열기'; return; }
+    if ($('#keep').checked) store.set('pass', pw); await openDb(buf); start(); };
+  $('#pw').focus();
+}
+async function start() {
+  try { const h = await (await fetch('index.html', { cache: 'no-cache' })).text(), re = /start:\s*'([\d-]+)',\s*end:\s*'([\d-]+)'[^}]*?url:\s*'([\w.-]+\.html)'/g; let m;
+    while (m = re.exec(h)) { const i = Math.max(h.lastIndexOf("name: '", m.index), h.lastIndexOf("name:'", m.index)), n = (h.slice(i).match(/name:\s*'([^']+)'/) || [])[1]; MEETS.push({ url: m[3], d1: +m[1].replace(/-/g, ''), d2: +m[2].replace(/-/g, ''), name: n || m[3] }); } } catch (e) {}
+  MEETS = MEETS.filter(m => !/schedule/.test(m.url)).sort((a, b) => b.d1 - a.d1);
+  addEventListener('hashchange', route); route();
+}
+
+/* ── 공통 조각 ── */
+const lvTxt = p => p.grade || p.level;
+const nameA = (p, extra) => `<a class="nm${p.sn ? ' sn' : ''}" href="#/p/${p.key}">${p.sn ? '★ ' : ''}${esc(p.name)}</a>${extra ? ` <span class="sub">${esc(p.org)} · ${esc(lvTxt(p))}</span>` : ''}`;
+const bar = p => `<span class="pb"><i><u style="width:${Math.round(p * 100)}%"></u></i><b>${pct(p)}</b></span>`;
+const best = (p, ev, days, st, now) => { const a = SA.times(st || ST, p.pid, ev, now || NOW, days || 400); return a.length ? a[0] : null; };
+const pbOf = (p, ev) => { let b = null; for (const r of p.res) if (r.ev === ev && !r.sf && r.t && (!b || r.t < b.t)) b = r; return b; };
+const seasonBest = (p, ev, s) => { let b = null; for (const r of p.res) if (r.ev === ev && !r.sf && r.t && r.comp.season === s && (!b || r.t < b)) b = r.t; return b; };
+const medals = rs => { const m = [0, 0, 0]; rs.forEach(r => { if (r.rnd === 5 && r.rk >= 1 && r.rk <= 3) m[r.rk - 1]++; }); return m; };
+const h2h = (a, b, days, st, now) => { const f = (x, y) => ((st || ST).h2h.get(SA.hk(x.pid, y.pid)) || []).filter(d => !days || (now || NOW) - d <= days).length; return [f(a, b), f(b, a)]; };
+const chipset = (id, items, cur) => `<div class="chips" data-set="${id}">${items.map(([v, l]) => `<button type="button" class="chip${String(v) === String(cur) ? ' on' : ''}" aria-pressed="${String(v) === String(cur)}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+const onset = (id, fn) => $$(`[data-set="${id}"] .chip`).forEach(b => b.onclick = () => fn(b.dataset.v));
+const FOOT = () => `<p class="note">DB 기준: ${dstr(D.latest)} 대회까지 · 대한체육회 경기기록. 확률은 지난 기록·순위·맞대결로 계산한 참고값입니다. 진출 여부를 제42회 회장배에서 76%, 제5회 국무총리배에서 73% 맞혔습니다(두 대회 이전 자료로 계산).</p>`;
+function suggest(box, onPick, filter) {
+  box.innerHTML = '<input type="search" autocomplete="off" placeholder="선수 이름으로 추가" aria-label="선수 이름으로 추가"><ul hidden></ul>'; const i = $('input', box), u = $('ul', box);
+  const go = () => { const q = i.value.trim(); if (!q) { u.hidden = true; return; } const L = D.list.filter(p => p.name.includes(q) && (!filter || filter(p))).slice(0, 30); u.hidden = false;
+    u.innerHTML = L.length ? L.map(p => `<li><button type="button" data-k="${p.key}"><b class="${p.sn ? 'sn' : ''}">${esc(p.name)}</b> <span class="sub">${esc(p.gender)} · ${esc(lvTxt(p))} · ${esc(p.org)}</span></button></li>`).join('') : '<li class="empty">DB에 없는 선수입니다</li>'; $$('button', u).forEach(b => b.onclick = () => onPick(D.byKey.get(b.dataset.k))); };
+  i.addEventListener('input', e => { if (!e.isComposing) go(); }); i.addEventListener('compositionend', go);
+}
+const tip = $('#tip');
+document.addEventListener('pointerover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.className = ''; return; } tip.textContent = t.dataset.tip; tip.className = 'on'; const r = t.getBoundingClientRect(), w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = Math.max(6, r.top - 34) + 'px'; });
+
+/** 시즌별 최고기록 선 그래프 — 위로 갈수록 빠름 */
+function lines(ps, ev) {
+  const ss = []; for (let s = D.season - 6; s <= D.season; s++) ss.push(s);
+  const S = ps.map(p => ss.map(s => seasonBest(p, ev, s))), v = S.flat().filter(x => x); if (!v.length) return '<div class="empty">최근 7시즌 기록이 없습니다</div>';
+  let lo = Math.min(...v), hi = Math.max(...v); const pad = Math.max((hi - lo) * .12, .3); lo -= pad; hi += pad; const W = 640, H = 250, L = 58, R = 14, T = 12, B = 28, x = i => L + i * (W - L - R) / (ss.length - 1), y = t => T + (t - lo) / (hi - lo) * (H - T - B);
+  const ticks = [0, 1, 2, 3].map(i => lo + (hi - lo) * (i + .5) / 4);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${ev} 시즌별 최고기록">${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--border)"/><text x="${L - 7}" y="${y(t) + 4}" text-anchor="end" font-size="12">${t >= 60 ? fmt(t).slice(0, -2) : t.toFixed(1)}</text>`).join('')}${ss.map((s, i) => `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" font-size="12">${s}</text>`).join('')}
+  ${S.map((a, k) => { const pt = a.map((t, i) => t && [x(i), y(t), t, i]).filter(Boolean); return `<polyline points="${pt.map(q => q[0] + ',' + q[1]).join(' ')}" fill="none" stroke="var(--c${k + 1})" stroke-width="2" stroke-linejoin="round"/>` + pt.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="var(--c${k + 1})" stroke="var(--card)" stroke-width="2"/><circle cx="${q[0]}" cy="${q[1]}" r="14" fill="transparent" data-tip="${esc(ps[k].name)} ${ss[q[3]]} 시즌 ${fmt(q[2])}"/>`).join(''); }).join('')}</svg>`;
+}
+
+/* ── 1. 조 편성 분석 ── */
+const cache = {};
+async function loadMeet(url) {
+  if (cache[url]) return cache[url]; const m = MEETS.find(x => x.url === url), html = await (await fetch(url, { cache: 'no-cache' })).text(), P = SA.parseProgram(html);
+  P.sort((a, b) => (a.day || 1) - (b.day || 1) || a.n - b.n); P.forEach((E, i) => { E.id = i; E.day = E.day || 1; [...E.heats.flat(), ...E.prio].forEach(a => { const r = match(a, E.grp); a.p = r.p; a.unsure = r.unsure; }); });
+  const past = m.d1 <= D.latest, st = SA.stateAt(D, past ? m.d1 : 0), st0 = past ? SA.stateAt(D, m.d1) : st, dn = SA.dnum(m.d1); let live = 0;
+  P.forEach(E => { const has = E.heats.length && E.heats.every(h => h.length); E.done = has && E.heats.flat().some(a => a.rec); E.q = E.done ? SA.qualified(E) : new Map();
+    if (has) { E.sim = SA.simRound(D, st, E.heats.map(h => h.map(a => a.p ? a.p.pid : null)), E.ev, E.auto || 3, E.auto ? E.extra : 0, dn); }
+    if (E.done) { live++; SA.feedProgram(st, E, m.d1); } });
+  if (!live || m.d2 >= +new Date().toLocaleDateString('sv').replace(/-/g, '')) setTimeout(() => delete cache[url], 60000);
+  return cache[url] = { m, P, st, st0, dn, past };
+}
+const isSn = a => a.p && a.p.sn;
+async function meetPage() {
+  const u = store.get('meet', ''), def = [...MEETS].reverse().find(m => m.d2 >= +new Date().toLocaleDateString('sv').replace(/-/g, '')) || MEETS[0]; if (!def) { app.innerHTML = '<div class="empty">대회 페이지를 찾지 못했습니다.</div>'; return; }
+  const url = MEETS.some(m => m.url === ui.meet) ? ui.meet : def.url; let M; try { M = await loadMeet(url); } catch (e) { console.error(e); app.innerHTML = `<div class="empty">이 대회의 조편성을 읽지 못했습니다.</div>`; return; } if (!/^#?\/?(meet)?$/.test(location.hash.replace('#/', ''))) return;
+  const grps = [...new Set(M.P.map(e => e.grp))], days = [...new Set(M.P.map(e => e.day))], evs = [...new Set(M.P.map(e => e.ev))];
+  if (!days.includes(+ui.day)) ui.day = 0; if (!grps.includes(ui.grp)) ui.grp = ''; if (!evs.includes(ui.ev)) ui.ev = '';
+  const L = M.P.filter(e => (!+ui.day || e.day === +ui.day) && (!ui.grp || e.grp === ui.grp) && (!ui.ev || e.ev === ui.ev) && (!ui.sn || e.heats.flat().some(isSn)));
+  const miss = [...new Set(M.P.flatMap(e => e.heats.flat()).filter(a => !a.p).map(a => a.name + '(' + a.org + ')'))];
+  app.innerHTML = `<div><h1>조 편성 분석</h1><div class="sub">조를 누르면 상대 분석과 대응 방안을 볼 수 있습니다</div></div>
+  <div class="row"><select id="mt" aria-label="대회">${MEETS.map(m => `<option value="${m.url}"${m.url === url ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select><a class="btn" href="#/heat/new">직접 조 만들기</a></div>
+  ${days.length > 1 ? chipset('day', [[0, '전체 일차'], ...days.map(d => [d, d + '일차'])], ui.day || 0) : ''}
+  <div class="row"><select id="gr" aria-label="종별"><option value="">전체 종별</option>${grps.map(g => `<option value="${g}"${g === ui.grp ? ' selected' : ''}>${grpName(g)}</option>`).join('')}</select><select id="ev" aria-label="종목"><option value="">전체 종목</option>${evs.map(g => `<option${g === ui.ev ? ' selected' : ''}>${g}</option>`).join('')}</select><button type="button" class="chip${ui.sn ? ' on' : ''}" id="sn" aria-pressed="${!!ui.sn}">★ 성남팀 경기만</button></div>
+  <p class="note">${M.past ? `이 대회 <b>이전</b> 기록만으로 계산한 예상과 실제 결과를 함께 보여 줍니다.` : `대회 페이지에 결과가 올라오면 다음 경기 예상에 바로 반영됩니다.`}${miss.length ? ` DB에 기록이 없는 선수: ${esc(miss.join(', '))} — 조 평균 실력으로 가정합니다.` : ''}</p>
+  ${L.length ? L.map(e => eventCard(M, e)).join('') : '<div class="empty">조건에 맞는 경기가 없습니다</div>'}${FOOT()}`;
+  $('#mt').onchange = e => { ui.meet = e.target.value; meetPage(); }; $('#gr').onchange = e => { ui.grp = e.target.value; meetPage(); }; $('#ev').onchange = e => { ui.ev = e.target.value; meetPage(); }; $('#sn').onclick = () => { ui.sn = !ui.sn; meetPage(); }; onset('day', v => { ui.day = +v; meetPage(); });
+}
+function eventCard(M, e) {
+  const fin = !e.auto, hd = `<div class="hd"><b>${e.day}일차 #${e.n} · ${grpName(e.grp)} ${e.ev} ${esc(e.round)}</b><span class="tag">${esc(e.time || '')}</span>${e.auto ? `<span class="tag">조 ${e.auto}위까지${e.extra ? ` + ${PTS(e.ev) ? '득점' : '기록'} 상위 ${e.extra}명` : ''}</span>` : ''}</div>`;
+  if (!e.sim) return `<section class="card pad0">${hd}<div class="empty">앞 라운드가 끝나면 조가 정해집니다 (${e.slots.join('·')}명)</div></section>`;
+  return `<section class="card pad0">${hd}${e.heats.map((h, i) => heatTable(M, e, h, i, fin)).join('')}</section>`;
+}
+function heatTable(M, e, h, i, fin) {
+  const tev = PTS(e.ev) ? '1500M' : e.ev, order = h.map((a, j) => j).sort((x, y) => fin ? e.sim[i][y].rank[0] - e.sim[i][x].rank[0] : e.sim[i][y].adv - e.sim[i][x].adv);
+  const rk = new Map(); if (e.done) [...h].filter(a => PTS(e.ev) ? a.pts != null : a.t).sort((x, y) => PTS(e.ev) ? y.pts - x.pts || x.t - y.t : x.t - y.t).forEach((a, k) => rk.set(a, k + 1));
+  return `<div class="scroll heat"><table><thead><tr><th class="l">${e.heats.length > 1 ? (i + 1) + '조' : '결승'} <a href="#/heat/${esc(M.m.url)}/${e.id}/${i}">상대 분석 ›</a></th><th class="hidem">${tev} 최근 최고</th><th>${fin ? '우승' : '1위'}</th><th>${fin ? '3위 안' : '진출'}</th>${e.done ? '<th>결과</th>' : ''}</tr></thead><tbody>${order.map(j => { const a = h[j], s = e.sim[i][j], t = a.p && best(a.p, tev, 400, M.st0, M.dn), ln = LANES[j] || LANES[8];
+    return `<tr class="${isSn(a) ? 'me' : ''}"><td class="l"><span class="lane" style="background:${ln[1]}" title="${ln[0]}"></span>${a.p ? nameA(a.p) : `<span class="nm">${esc(a.name)}</span>`} <span class="sub">${esc(a.org)}</span>${!a.p ? ' <span class="tag w">기록 없음</span>' : a.unsure ? ' <span class="tag w">소속 확인</span>' : ''}</td><td class="hidem">${fmt(t)}</td><td>${pct(s.rank[0])}</td><td>${bar(fin ? s.rank[0] + (s.rank[1] || 0) + (s.rank[2] || 0) : s.adv)}</td>${e.done ? `<td>${rk.has(a) ? rk.get(a) + '위' : esc((a.rec || '-').replace(/\(.*/, ''))} ${e.q.has(a) ? `<span class="tag q">${e.q.get(a)}</span>` : ''}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
+}
+
+/* ── 조 상세: 상대 분석과 대응 ── */
+/** 같은 종별·종목·라운드의 최근 기준선: 조 k위 기록, 다음 라운드에 오른 선수들의 기록/득점 */
+function cutline(gender, divs, ev, rnd, k, now) {
+  now = now || NOW;
+  const pts = PTS(ev), H = D.heats.filter(h => h.gender === gender && h.ev === ev && h.rnd === rnd && !h.sf && divs.includes(h.div) && h.comp0 < now && now - h.dn < 460), by = new Map(); H.forEach(h => { if (!by.has(h.cid)) by.set(h.cid, []); by.get(h.cid).push(h); });
+  return [...by.values()].map(hs => { const nx = new Set(); D.heats.forEach(h => { if (h.cid === hs[0].cid && h.ev === ev && h.gender === gender && h.div === hs[0].div && h.rnd > rnd && h.rnd !== 4) h.rows.forEach(r => nx.add(r.pid)); });
+    const key = r => pts ? r.pts : r.t, win = hs.map(h => h.rows.find(r => r.rk === 1)).filter(r => r && key(r) != null).map(key), kth = hs.map(h => h.rows.find(r => r.rk === k)).filter(r => r && key(r) != null).map(key), ex = hs.flatMap(h => h.rows).filter(r => r.rk > k && nx.has(r.pid) && key(r) != null).map(key);
+    return { comp: hs[0].comp, div: hs[0].div, n: hs.length, win: med(win), kth: med(kth), last: ex.length ? (pts ? Math.min(...ex) : Math.max(...ex)) : null }; }).filter(x => x.win).sort((a, b) => b.comp.d1 - a.comp.d1).slice(0, 5);
+}
+function advice(me, foes, s, ctx) {
+  const A = [], pts = PTS(ctx.ev), near = foes.filter(f => f.p && f.win > .35 && f.win < .65), strong = foes.filter(f => f.p && f.win <= .35), weak = foes.filter(f => f.p && f.win >= .65), nm = a => a.map(f => f.p.name).join(', ');
+  if (ctx.auto) {
+    if (s.adv >= .8) A.push(['안정적으로 진출할 수 있는 조', `진출 확률 ${pct(s.adv)}. 무리한 추월과 접촉을 피하고 ${pts ? '중간점수보다 실격 없는 완주' : `${ctx.auto}위 안 자리 유지`}를 우선해 볼 만합니다.`]);
+    else if (s.adv >= .4) A.push(['진출 경계에 있는 조', `진출 확률 ${pct(s.adv)}.${near.length ? ` ${nm(near)} 선수와의 순위가 진출을 가를 가능성이 큽니다.` : ''} 마지막 바퀴들을 누구 앞에서 맞을지 먼저 정해 두세요.`]);
+    else A.push(['도전하는 조', `진출 확률 ${pct(s.adv)}. 강한 선수의 뒤를 따라가며 순위가 흔들리는 순간을 노리는 편이 현실적입니다.`]);
+    if (ctx.extra && s.extra >= .12) A.push([pts ? '득점 추가 진출을 함께 계산' : '기록 추가 진출을 함께 계산', pts ? `조 1위가 아니어도 득점으로 오를 확률이 ${pct(s.extra)}입니다. 중간 통과 점수(1위 15점·2위 10점)를 노릴 시점을 정해 두세요.` : `조 ${ctx.auto + 1}위로도 오를 확률이 ${pct(s.extra)}입니다. 느린 레이스가 되면 불리하므로, 조가 눈치를 보면 앞에서 속도를 올리는 선택도 준비하세요.`]);
+  } else A.push([`${ctx.n}명 결승`, `우승 확률 ${pct(s.rank[0])}, 3위 안 ${pct(s.rank[0] + (s.rank[1] || 0) + (s.rank[2] || 0))}.${near.length ? ` 비슷한 전력: ${nm(near)}.` : ''}`]);
+  if (strong.length) A.push(['경계할 상대', `${nm(strong)} 선수가 예상에서 앞섭니다.${pts ? '' : ' 초반에 이 선수들보다 뒤에 갇히지 않도록 출발 자리와 첫 코너를 확인하세요.'}`]);
+  const beat = foes.filter(f => f.p && f.all[0] + f.all[1] >= 3 && f.all[0] > f.all[1] && f.gap > .2), lose = foes.filter(f => f.p && f.all[0] + f.all[1] >= 3 && f.all[0] < f.all[1] && f.gap < -.2);
+  if (beat.length) A.push(['기록은 뒤져도 순위 싸움은 앞선 상대', `${beat.map(f => `${f.p.name}(${f.all[0]}승 ${f.all[1]}패)`).join(', ')}. 빠른 기록 경쟁보다 전술적인 레이스가 유리할 수 있습니다.`]);
+  if (lose.length) A.push(['기록은 앞서도 자주 진 상대', `${lose.map(f => `${f.p.name}(${f.all[0]}승 ${f.all[1]}패)`).join(', ')}. 느린 레이스로 끌려가지 않도록 일찍 속도를 올리는 방법을 검토하세요.`]);
+  if (!strong.length && !near.length && weak.length && ctx.auto) A.push(['가장 큰 위험은 실격과 넘어짐', '전력이 앞서므로 접촉이 생길 수 있는 추월은 서두르지 않아도 됩니다.']);
+  return A;
+}
+async function heatPage(parts) {
+  let pids, ev, ctx, title, back = '#/meet', st = ST, dn = NOW, sims, idx = 0, H, noteKey, lanes = true, builder = '', actual = '', extraTxt = '';
+  if (parts[0] === 'new') {
+    const b = ui.build || (ui.build = { ks: [], ev: '500M', auto: 2, extra: 0 }), ps = b.ks.map(k => D.byKey.get(k)).filter(Boolean); ev = b.ev; H = ps.map(p => ({ p, name: p.name, org: p.org })); noteKey = 'c:' + ev + ':' + [...b.ks].sort().join(','); title = '직접 만든 조';
+    ctx = { ev, auto: b.auto, extra: 0, n: ps.length }; sims = [ps.length ? SA.simRound(D, st, [ps.map(p => p.pid)], ev, b.auto || 3, 0, dn)[0] : []];
+    builder = `<div class="card noprint"><div class="row">${chipset('bev', SA.EVS.map(x => [x, x]), ev)}</div><div class="row"><span class="sub">진출 규칙</span>${chipset('ba', [[0, '결승'], [1, '1위'], [2, '2위까지'], [3, '3위까지']], b.auto)}</div><div class="row"><div class="sug" id="add"></div></div><div class="chips">${ps.map(p => `<button type="button" class="chip" data-rm="${p.key}" aria-label="${esc(p.name)} 빼기">${esc(p.name)} ✕</button>`).join('')}</div><p class="note">추가한 순서가 레인 순서입니다. 다른 조와의 기록 비교가 필요한 추가 진출은 계산하지 않습니다.</p></div>`;
+  } else {
+    let M; try { M = await loadMeet(parts[0]); } catch (e) { app.innerHTML = '<div class="empty">조편성을 읽지 못했습니다</div>'; return; } const e = M.P[+parts[1]]; idx = +parts[2] || 0; if (!e || !e.sim) { location.hash = '#/meet'; return; }
+    ev = e.ev; H = e.heats[idx]; sims = e.sim; dn = M.dn; ctx = { ev, auto: e.auto, extra: e.extra, n: H.length, e }; noteKey = `h:${parts[0]}:${e.day}-${e.n}-${idx + 1}`; title = `${grpName(e.grp)} ${ev} ${e.round}${e.heats.length > 1 ? ' ' + (idx + 1) + '조' : ''}`; extraTxt = `${M.m.name} · ${e.day}일차 #${e.n} · ${e.time || ''}`; st = M.st0;
+    actual = e.done ? heatTable(M, e, H, idx, !e.auto) : '';
+  }
+  const S = sims[idx] || [], known = H.filter(a => a.p); let me = known.find(a => a.p.key === ui.me) || known.find(isSn) || known[0];
+  const head = `<div class="row"><a class="btn noprint" href="${back}">‹ 조 편성</a><span class="sp"></span><button class="btn noprint" id="pr" type="button">인쇄</button></div><div><h1>${esc(title)}</h1><div class="sub">${esc(extraTxt)}${ctx.auto ? `${extraTxt ? ' · ' : ''}조 ${ctx.auto}위까지 진출${ctx.extra ? ` + ${PTS(ev) ? '득점' : '기록'} 상위 ${ctx.extra}명` : ''}` : ''}</div></div>${builder}`;
+  const bindB = () => { $('#pr').onclick = () => print(); if (!builder) return; const b = ui.build; onset('bev', v => { b.ev = v; route(); }); onset('ba', v => { b.auto = +v; route(); }); $$('[data-rm]').forEach(x => x.onclick = () => { b.ks = b.ks.filter(k => k !== x.dataset.rm); route(); }); suggest($('#add'), p => { if (b.ks.length < 9 && !b.ks.includes(p.key)) b.ks.push(p.key); route(); }, p => !b.ks.length || p.gender === D.byKey.get(b.ks[0]).gender); };
+  if (known.length < 2) { app.innerHTML = head + '<div class="empty">선수를 두 명 이상 넣으면 분석이 나옵니다</div>'; bindB(); return; }
+  const mi = H.indexOf(me), s = S[mi], tev = PTS(ev) ? '1500M' : ev, mt = best(me.p, tev, 400, st, dn), notes = store.get('notes', {});
+  const foes = H.map((a, j) => { if (a === me) return null; const o = { a, p: a.p, j, s: S[j], win: SA.sig(s.s - S[j].s) }; if (a.p) { o.all = h2h(me.p, a.p, 0, st, dn); o.rec = h2h(me.p, a.p, 400, st, dn); o.t = best(a.p, tev, 400, st, dn); o.gap = mt && o.t ? mt - o.t : 0; o.tr = ((notes['p:' + a.p.key] || {}).tags || []); } return o; }).filter(Boolean).sort((x, y) => x.win - y.win);
+  const rn = ctx.e ? SA.RND.indexOf(ctx.e.round) : 3, divs = ctx.e ? SA.levelsOf(ctx.e.grp).slice(-1) : [me.p.level], cl = cutline(me.p.gender, divs, ev, ctx.auto ? rn : 5, ctx.auto || 3, dn), val = x => x == null ? '-' : PTS(ev) ? Math.round(x) + '점' : fmt(x);
+  const nt = notes[noteKey] || {};
+  app.innerHTML = head + `<div class="card noprint"><div class="sub">어느 선수 입장에서 볼까요?</div>${chipset('me', known.map(a => [a.p.key, (a.p.sn ? '★ ' : '') + a.p.name]), me.p.key)}</div>
+  <div class="stats"><div class="stat"><span>${ctx.auto ? '진출 확률' : '3위 안'}</span><b>${pct(ctx.auto ? s.adv : s.rank.slice(0, 3).reduce((x, y) => x + y, 0))}</b><em>${ctx.auto && ctx.extra ? `순위 ${pct(s.direct)} + 추가 ${pct(s.extra)}` : esc(me.p.name)}</em></div><div class="stat"><span>1위 확률</span><b>${pct(s.rank[0])}</b><em>${H.length}명 중</em></div><div class="stat"><span>${tev} 최근 최고</span><b>${fmt(mt)}</b><em>최근 13개월</em></div><div class="stat"><span>${tev} 개인 최고</span><b>${fmt((pbOf(me.p, tev) || {}).t)}</b><em>${pbOf(me.p, tev) ? esc(pbOf(me.p, tev).comp.short) : ''}</em></div></div>
+  <div class="grid2"><div class="stack"><section class="card"><h2>대응 방안<small>${esc(me.p.name)} 기준 참고 제안</small></h2><ul class="adl">${advice(me, foes, s, ctx).map(a => `<li class="adv"><b>${esc(a[0])}</b>${esc(a[1])}</li>`).join('')}</ul></section>
+  <section class="card"><h2>예상 순위 분포</h2><div class="rankbar">${s.rank.map((x, k) => `<div class="${ctx.auto && k < ctx.auto ? 'in' : ''}" data-tip="${k + 1}위 ${pct(x)}"><b>${pct(x)}</b><u style="height:${Math.round(x / Math.max(...s.rank) * 66)}%"></u>${k + 1}위</div>`).join('')}</div></section>
+  <section class="card"><h2>작전 메모<small>이 기기에만 저장</small></h2><textarea id="nt" placeholder="예) 첫 코너 2번 자리 확보, 4바퀴 남기고 바깥으로 추월" aria-label="작전 메모">${esc(nt.text || '')}</textarea><div class="sub" id="ns" role="status"></div></section></div>
+  <div class="stack"><section class="card pad0"><div class="hd"><h2>상대별 비교<small>강한 상대부터</small></h2></div><div class="scroll"><table><thead><tr><th class="l">상대</th><th>내가 앞설 확률</th><th>맞대결<br>전체</th><th>최근<br>13개월</th><th>기록 차<br>(초)</th></tr></thead><tbody>${foes.map(f => `<tr><td class="l wrapt"><span class="lane" style="background:${(LANES[f.j] || LANES[8])[1]}"></span>${f.p ? nameA(f.p) : `<span class="nm">${esc(f.a.name)}</span> <span class="tag w">기록 없음</span>`}${f.p && f.tr.length ? `<div class="sub">${esc(f.tr.join(' · '))}</div>` : ''}</td>${f.p ? `<td>${bar(f.win)}</td><td>${f.all[0] + f.all[1] ? f.all.join('-') : '없음'}</td><td>${f.rec[0] + f.rec[1] ? f.rec.join('-') : '없음'}</td><td>${mt && f.t ? (f.gap > 0 ? '+' : f.gap < 0 ? '−' : '') + Math.abs(f.gap).toFixed(2) : '-'}</td>` : '<td colspan="4">-</td>'}</tr>`).join('')}</tbody></table></div><p class="note" style="padding:10px 14px">맞대결은 승-패입니다. 기록 차는 최근 13개월 ${tev} 최고기록 기준이며 −면 내가 빠릅니다.</p></section>
+  <section class="card pad0"><div class="hd"><h2>기준 ${PTS(ev) ? '득점' : '기록'}<small>같은 종별 ${ctx.auto ? '같은 라운드' : '결승'}의 최근 대회</small></h2></div>${cl.length ? `<div class="scroll"><table><thead><tr><th class="l">대회</th><th>조 1위</th><th>조 ${ctx.auto || 3}위</th>${ctx.auto ? '<th>추가 진출<br>마지막</th>' : ''}</tr></thead><tbody>${cl.map(c => `<tr><td class="l wrapt">${esc(c.comp.short)} <span class="sub">${esc(c.div)}</span></td><td>${val(c.win)}</td><td class="best">${val(c.kth)}</td>${ctx.auto ? `<td>${val(c.last)}</td>` : ''}</tr>`).join('')}</tbody></table></div><p class="note" style="padding:10px 14px">조가 여럿이면 가운데 값입니다. ${PTS(ev) ? '' : '레이스 흐름에 따라 기록은 크게 달라집니다.'}</p>` : '<div class="empty">비교할 최근 대회가 없습니다</div>'}</section>${PTS(ev) && /^26_/.test(parts[0]) ? `<a class="btn noprint" href="${esc(parts[0].replace('.html', '_scoring.html'))}">득점 계산·작전 페이지 열기</a>` : ''}</div></div>${actual ? `<section class="card pad0"><div class="hd"><h2>실제 결과</h2></div>${actual}</section>` : ''}${FOOT()}`;
+  bindB(); onset('me', v => { ui.me = v; const y = scrollY; heatPage(parts).then(() => scrollTo(0, y)); });
+  const ta = $('#nt'); let tm; ta.oninput = () => { clearTimeout(tm); tm = setTimeout(() => saveNote(noteKey, { text: ta.value, title, sub: extraTxt || H.map(a => a.name).join(', '), href: parts[0] === 'new' ? '' : location.hash }), 400); };
+}
+function saveNote(k, v) { const n = store.get('notes', {}); if (!v.text.trim() && !(v.tags || []).length) delete n[k]; else n[k] = { ...v, at: Date.now() }; const ok = store.set('notes', n), s = $('#ns'); if (s) s.textContent = ok ? '저장했습니다' : '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'; }
+
+/* ── 2. 선수 찾기 ── */
+function playersPage() {
+  const lv = [['', '전체'], ...SA.LEVELS.map(l => [l, l])];
+  app.innerHTML = `<div><h1>선수 찾기</h1><div class="sub">전체 ${D.list.length}명</div></div><div class="row"><input type="search" id="q" autocomplete="off" placeholder="선수 이름 또는 소속" aria-label="선수 이름 또는 소속" value="${esc(ui.q || '')}"></div>${chipset('lv', lv, ui.lv || '')}<div class="row">${chipset('gd', [['', '남녀'], ['여', '여자'], ['남', '남자']], ui.gd || '')}<button type="button" class="chip${ui.psn ? ' on' : ''}" id="psn" aria-pressed="${!!ui.psn}">★ 성남팀</button><select id="so" aria-label="정렬"><option value="name">이름순</option><option value="R"${ui.so === 'R' ? ' selected' : ''}>실력 점수순</option></select></div><div id="pl"></div>${FOOT()}`;
+  const draw = () => { const q = (ui.q || '').trim(); let L = D.list.filter(p => (!ui.lv || p.level === ui.lv) && (!ui.gd || p.gender === ui.gd) && (!ui.psn || p.sn) && (!q || p.name.includes(q) || p.org.includes(q))); L.sort((a, b) => ui.so === 'R' ? (ST.R.get(b.pid) || 0) - (ST.R.get(a.pid) || 0) : a.name.localeCompare(b.name, 'ko')); const n = ui.more || 60;
+    $('#pl').innerHTML = `<p class="sub">${L.length}명</p><div class="plist">${L.slice(0, n).map(p => { const m = medals(p.res.filter(r => r.comp.season === D.season)); return `<a class="pitem" href="#/p/${p.key}"><div><span class="nm${p.sn ? ' sn' : ''}">${p.sn ? '★ ' : ''}${esc(p.name)}</span> <span class="sub">${esc(lvTxt(p))} · ${esc(p.gender)}</span><div class="sub">${esc(p.org)}</div></div><div class="sub" style="text-align:right">${ST.R.has(p.pid) ? `실력 <b class="nm">${Math.round(ST.R.get(p.pid))}</b>` : '기록 없음'}${m[0] + m[1] + m[2] ? `<div>올해 금 ${m[0]} 은 ${m[1]} 동 ${m[2]}</div>` : ''}</div></a>`; }).join('') || '<div class="empty">조건에 맞는 선수가 없습니다</div>'}</div>${L.length > n ? `<div style="text-align:center;margin-top:14px"><button type="button" class="btn" id="mr">더 보기 (${L.length - n}명)</button></div>` : ''}`; const b = $('#mr'); if (b) b.onclick = () => { ui.more = n + 120; draw(); }; };
+  draw(); const i = $('#q'), go = () => { ui.q = i.value; ui.more = 0; draw(); }; i.addEventListener('input', e => { if (!e.isComposing) go(); }); i.addEventListener('compositionend', go);
+  onset('lv', v => { ui.lv = v; ui.more = 0; playersPage(); }); onset('gd', v => { ui.gd = v; ui.more = 0; playersPage(); }); $('#psn').onclick = () => { ui.psn = !ui.psn; playersPage(); }; $('#so').onchange = e => { ui.so = e.target.value; draw(); };
+}
+
+/* ── 3. 선수 상세 ── */
+const poolOf = (g, lv) => D.list.filter(p => p.gender === g && p.level === lv && p.res.length && NOW - p.res[p.res.length - 1].dn < 460);
+function standing(pool, ev) { const s = SA.strengths(ST, pool.map(p => p.pid), ev, NOW); return pool.map((p, i) => ({ p, s: s[i] })).sort((a, b) => b.s - a.s); }
+/** 기록 대비 순위: 같은 조 선수들의 '경기 전 1년 최고기록' 순위와 실제 순위의 차이 (+면 기록보다 좋은 순위) */
+function overRank(p) { let s = 0, n = 0; p.res.forEach(r => { if (!r.rk || NOW - r.dn > 760 || r.sf || PTS(r.ev)) return; const v = r.h.rows.filter(x => x.rk), b = v.map(x => { const a = (ST.T.get(x.pid + '|' + x.ev) || []).filter(q => q[0] < r.comp0 && r.comp0 - q[0] < 400); return a.length ? Math.min(...a.map(q => q[1])) : null; }); if (v.length < 4 || b.some(x => x == null)) return; const i = v.indexOf(r), er = b.filter(x => x < b[i]).length + 1; s += er - (v.filter(x => x.rk < r.rk).length + 1); n++; }); return n >= 5 ? { v: s / n, n } : null; }
+function playerPage(k) {
+  const p = D.byKey.get(k); if (!p) { app.innerHTML = '<div class="empty">선수를 찾을 수 없습니다</div>'; return; } p.res.forEach(r => r.comp0 = SA.dnum(r.comp.d1));
+  const R2 = p.res.filter(r => NOW - r.dn < 760), pool = poolOf(p.gender, p.level), M = medals(p.res), notes = store.get('notes', {}), nk = 'p:' + k, nt = notes[nk] || { text: '', tags: [] }, over = overRank(p), inFinal = {};
+  R2.forEach(r => { const q = r.cid + r.ev + r.sf; if (r.rnd === 5) inFinal[q] = 1; else if (!(q in inFinal)) inFinal[q] = 0; }); const fv = Object.values(inFinal), noRk = R2.filter(r => !r.rk).length;
+  const stand = SA.DISTS.map(ev => { const L = standing(pool, ev), i = L.findIndex(x => x.p === p); return { ev, i: i + 1, n: L.length }; }), okS = stand.filter(x => x.i && best(p, x.ev)), top = okS.length ? okS.reduce((a, b) => b.i < a.i ? b : a) : null;
+  const rv = new Map(); R2.forEach(r => { if (r.rk) r.h.rows.forEach(o => { if (o.rk && o !== r && o.rk !== r.rk) { let x = rv.get(o.pid); if (!x) rv.set(o.pid, x = [0, 0]); x[o.rk > r.rk ? 0 : 1]++; } }); }); const riv = [...rv].map(([q, x]) => ({ p: D.players.get(q), w: x[0], l: x[1] })).sort((a, b) => b.w + b.l - a.w - a.l).slice(0, 8);
+  const seasons = [...new Set(p.res.map(r => r.comp.season))].sort((a, b) => b - a), ev = ui.pev || '500M';
+  const rt = [1, 2, 3, 5].map(rd => [rd, ...SA.DISTS.map(e => med(R2.filter(r => r.rnd === rd && r.ev === e && !r.sf && r.t).map(r => r.t)))]).filter(x => x.slice(1).some(Boolean));
+  app.innerHTML = `<div class="row noprint"><a class="btn" href="#/players">‹ 선수 찾기</a><span class="sp"></span><button type="button" class="btn fill" id="cmp">비교에 추가</button></div>
+  <div class="card"><h1 class="${p.sn ? 'sn' : ''}">${p.sn ? '★ ' : ''}${esc(p.name)}</h1><div>${esc(lvTxt(p))} · ${esc(p.gender)}자 · ${esc(p.org)}${p.sido ? ' · ' + esc(p.sido) : ''}</div><div class="sub">통산 결승 메달 금 ${M[0]} · 은 ${M[1]} · 동 ${M[2]}</div></div>
+  <div class="stats"><div class="stat"><span>강한 종목</span><b>${top ? top.ev : '-'}</b><em>${top ? `${p.level} ${p.gender}자 ${top.n}명 중 예상 ${top.i}위` : '최근 기록 부족'}</em></div><div class="stat"><span>결승 진출률</span><b>${fv.length ? rate(fv.reduce((a, b) => a + b, 0), fv.length) : '-'}</b><em>최근 2년 ${fv.length}개 종목 출전</em></div><div class="stat"><span>기록 대비 순위</span><b>${over ? (over.v > .15 ? '기록보다 강함' : over.v < -.15 ? '기록보다 약함' : '기록만큼') : '-'}</b><em>${over ? `평균 ${over.v > 0 ? '+' : over.v < 0 ? '−' : ''}${Math.abs(over.v).toFixed(1)}계단 · ${over.n}경기` : '비교할 경기 부족'}</em></div><div class="stat"><span>순위 없는 경기</span><b>${noRk}회</b><em>최근 2년 ${R2.length}경기 중</em></div></div>
+  <div class="grid2"><div class="stack"><section class="card pad0"><div class="hd"><h2>종목별 기록과 위치</h2></div><div class="scroll"><table><thead><tr><th class="l">종목</th><th>개인 최고</th><th>최근 13개월</th><th>종별 예상 순위</th></tr></thead><tbody>${stand.map(x => { const b = pbOf(p, x.ev); return `<tr><td class="l">${x.ev}</td><td class="best" ${b ? `data-tip="${esc(b.comp.short)} ${dstr(b.d)}"` : ''}>${b ? fmt(b.t) : '-'}</td><td>${fmt(best(p, x.ev))}</td><td>${x.i ? `${x.i}위 / ${x.n}명` : '-'}</td></tr>`; }).join('')}</tbody></table></div></section>
+  <section class="card"><div class="row"><h2>시즌별 최고기록</h2><span class="sp"></span>${chipset('pev', SA.DISTS.map(x => [x, x]), ev)}</div>${lines([p], ev)}<p class="note">위로 갈수록 빠릅니다. 시즌은 3월 종별종합까지입니다.</p></section>
+  ${rt.length ? `<section class="card pad0"><div class="hd"><h2>라운드별 보통 기록<small>최근 2년 가운데 값</small></h2></div><div class="scroll"><table><thead><tr><th class="l">라운드</th>${SA.DISTS.map(e => `<th>${e}</th>`).join('')}</tr></thead><tbody>${rt.map(x => `<tr><td class="l">${SA.RND[x[0]]}</td>${x.slice(1).map(t => `<td>${fmt(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}</div>
+  <div class="stack"><section class="card pad0"><div class="hd"><h2>자주 만난 상대<small>최근 2년</small></h2></div>${riv.length ? `<div class="scroll"><table><thead><tr><th class="l">상대</th><th>승-패</th><th>승률</th><th></th></tr></thead><tbody>${riv.map(x => `<tr><td class="l wrapt">${nameA(x.p, 1)}</td><td>${x.w}-${x.l}</td><td>${rate(x.w, x.w + x.l)}</td><td><a href="#/compare/${k},${x.p.key}">비교</a></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">최근 맞대결이 없습니다</div>'}</section>
+  <section class="card"><h2>관찰 메모<small>이 기기에만 저장</small></h2><div class="chips" id="tg">${TRAITS.map(t => `<button type="button" class="chip${(nt.tags || []).includes(t) ? ' on' : ''}" aria-pressed="${(nt.tags || []).includes(t)}">${t}</button>`).join('')}</div><textarea id="nt" placeholder="주행 스타일, 약점, 상대할 때 주의할 점" aria-label="관찰 메모">${esc(nt.text || '')}</textarea><div class="sub" id="ns" role="status"></div><p class="note">DB에는 랩타임과 추월 정보가 없어 주행 스타일은 직접 기록합니다. 표시한 항목은 조 분석의 상대 표에 함께 나옵니다.</p></section></div></div>
+  <section class="stack"><h2>대회별 결과<small>종목별 마지막 라운드</small></h2>${seasons.map((s, i) => { const by = new Map(); p.res.filter(r => r.comp.season === s).forEach(r => { let c = by.get(r.cid); if (!c) by.set(r.cid, c = { c: r.comp, e: new Map() }); const q = r.ev + r.sf, o = c.e.get(q); if (!o || r.rnd > o.rnd) c.e.set(q, r); }); const m = medals(p.res.filter(r => r.comp.season === s)); return `<details class="card pad0"${i ? '' : ' open'}><summary>${s} 시즌<span>${by.size}개 대회 · 금 ${m[0]} 은 ${m[1]} 동 ${m[2]}</span></summary><div class="scroll"><table><tbody>${[...by.values()].sort((a, b) => b.c.d1 - a.c.d1).map(c => [...c.e.values()].sort((a, b) => SA.EVS.indexOf(a.ev) - SA.EVS.indexOf(b.ev)).map((r, j) => `<tr><td class="l wrapt">${j ? '' : `<b class="nm">${esc(c.c.short)}</b> <span class="sub">${dstr(c.c.d1)}</span>`}</td><td class="l">${r.ev}${r.sf ? ' 슈퍼파이널' : ''} ${SA.RND[r.rnd]}</td><td>${r.rk ? r.rk + '위' : '-'}</td><td>${fmt(r.t)}${r.pts != null ? ` <span class="sub">${r.pts}점</span>` : ''}</td></tr>`).join('')).join('')}</tbody></table></div></details>`; }).join('') || '<div class="empty">쇼트트랙 출전 기록이 없습니다</div>'}</section>${FOOT()}`;
+  onset('pev', v => { ui.pev = v; const y = scrollY; playerPage(k); scrollTo(0, y); }); $('#cmp').onclick = () => { const L = store.get('cmp', []).filter(x => D.byKey.has(x) && x !== k); if (L.length && D.byKey.get(L[0]).gender !== p.gender) L.length = 0; L.push(k); location.hash = '#/compare/' + L.slice(-4).join(','); };
+  const save = () => saveNote(nk, { text: $('#nt').value, tags: $$('#tg .on').map(b => b.textContent), title: p.name, sub: p.org + ' · ' + lvTxt(p), href: '#/p/' + k }); let tm; $('#nt').oninput = () => { clearTimeout(tm); tm = setTimeout(save, 400); }; $$('#tg .chip').forEach(b => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); save(); });
+}
+
+/* ── 4. 비교 ── */
+function comparePage(arg) {
+  const ks = (arg ? arg.split(',') : store.get('cmp', [])).filter(k => D.byKey.has(k)).slice(0, 4), ps = ks.map(k => D.byKey.get(k)), ev = ui.cev || '500M'; store.set('cmp', ks); const go = L => { const h = '#/compare/' + L.join(','); if (location.hash === h) comparePage(L.join(',')); else location.hash = h; };
+  const head = `<div><h1>선수 비교</h1><div class="sub">2~4명을 나란히 비교합니다</div></div><div class="card noprint"><div class="chips">${ps.map((p, i) => `<button type="button" class="chip" data-rm="${p.key}" aria-label="${esc(p.name)} 빼기"><i class="lane" style="background:var(--c${i + 1});margin:0"></i>${esc(p.name)} ✕</button>`).join('')}</div>${ps.length < 4 ? '<div class="sug" id="add"></div>' : '<div class="sub">최대 4명입니다</div>'}</div>`;
+  const bind = () => { $$('[data-rm]').forEach(b => b.onclick = () => go(ks.filter(k => k !== b.dataset.rm))); if ($('#add')) suggest($('#add'), p => go([...ks.filter(k => k !== p.key), p.key]), p => !ps.length || p.gender === ps[0].gender); };
+  if (ps.length < 2) { app.innerHTML = head + '<div class="empty">선수를 두 명 이상 추가해 주세요</div>'; bind(); return; }
+  const s = SA.strengths(ST, ps.map(p => p.pid), ev, NOW), rp = SA.rankProbs(s), tb = (label, f, lo) => { const v = ps.map(f), n = v.map(x => x && x.n != null ? x.n : null), ok = n.filter(x => x != null), b = ok.length ? (lo ? Math.min(...ok) : Math.max(...ok)) : null; return `<tr><td class="l">${label}</td>${v.map((x, i) => `<td class="${n[i] != null && n[i] === b && ok.length > 1 ? 'best' : ''}">${x ? x.t : '-'}</td>`).join('')}</tr>`; };
+  const T = t => t ? { n: t, t: fmt(t) } : null, R2 = p => p.res.filter(r => NOW - r.dn < 760), fr = p => { const m = {}; R2(p).forEach(r => { const q = r.cid + r.ev + r.sf; m[q] = m[q] || r.rnd === 5; }); const v = Object.values(m); return v.length ? { n: v.filter(Boolean).length / v.length, t: rate(v.filter(Boolean).length, v.length) } : null; };
+  const set = new Set(ps.map(p => p.pid)), races = D.heats.filter(h => h.rows.filter(r => set.has(r.pid)).length > 1).reverse();
+  app.innerHTML = head + `<section class="card"><div class="row"><h2>같이 뛴다면</h2><span class="sp"></span>${chipset('cev', SA.EVS.map(x => [x, x]), ev)}</div><div class="scroll"><table><thead><tr><th class="l">선수</th>${ps.map((_, i) => `<th>${i + 1}위</th>`).join('')}</tr></thead><tbody>${ps.map((p, i) => `<tr><td class="l wrapt"><i class="lane" style="background:var(--c${i + 1})"></i>${nameA(p, 1)}</td>${rp[i].map(x => `<td>${pct(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <div class="grid2"><section class="card pad0"><div class="hd"><h2>기본 비교</h2></div><div class="scroll"><table><thead><tr><th class="l"></th>${ps.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${SA.DISTS.map(e => tb(e + ' 개인 최고', p => T((pbOf(p, e) || {}).t), 1) + tb(e + ' 최근 13개월', p => T(best(p, e)), 1)).join('')}${tb('실력 점수', p => ST.R.has(p.pid) ? { n: Math.round(ST.R.get(p.pid)), t: Math.round(ST.R.get(p.pid)) } : null)}${tb('결승 진출률(2년)', fr)}${tb('올해 메달(금-은-동)', p => { const m = medals(p.res.filter(r => r.comp.season === D.season)); return { n: null, t: m.join('-') }; })}</tbody></table></div></section>
+  <div class="stack"><section class="card"><h2>${PTS(ev) ? '1500M' : ev} 시즌별 최고기록</h2><div class="leg">${ps.map((p, i) => `<span><i style="background:var(--c${i + 1})"></i>${esc(p.name)}</span>`).join('')}</div>${lines(ps, PTS(ev) ? '1500M' : ev)}<p class="note">위로 갈수록 빠릅니다.</p></section>
+  <section class="card pad0"><div class="hd"><h2>맞대결<small>왼쪽 선수의 승-패 (전체 / 최근 13개월)</small></h2></div><div class="scroll"><table><thead><tr><th class="l"></th>${ps.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${ps.map(a => `<tr><td class="l nm">${esc(a.name)}</td>${ps.map(b => { if (a === b) return '<td>·</td>'; const x = h2h(a, b), y = h2h(a, b, 400); return `<td class="${x[0] > x[1] ? 'best' : ''}">${x[0] + x[1] ? `${x.join('-')} / ${y.join('-')}` : '없음'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section></div></div>
+  <section class="card pad0"><div class="hd"><h2>함께 뛴 경기<small>${races.length}경기 중 최근 ${Math.min(20, races.length)}경기</small></h2></div>${races.length ? `<div class="scroll"><table><thead><tr><th class="l">경기</th>${ps.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${races.slice(0, 20).map(h => `<tr><td class="l wrapt">${esc(h.comp.short)} <span class="sub">${dstr(h.d)} · ${h.ev} ${SA.RND[h.rnd]}</span></td>${ps.map(p => { const r = h.rows.find(x => x.pid === p.pid); return `<td>${r ? `${r.rk ? r.rk + '위' : '-'}<div class="sub">${fmt(r.t)}</div>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">같은 조에서 뛴 기록이 없습니다</div>'}</section>${FOOT()}`;
+  bind(); onset('cev', v => { ui.cev = v; const y = scrollY; comparePage(ks.join(',')); scrollTo(0, y); });
+}
+
+/* ── 5. 경쟁 구도 ── */
+function rankPage() {
+  const lv = ui.rlv || '중등', gd = ui.rgd || '여', ev = ui.rev || '500M', nx = !!ui.nx; const up = p => { if (!p.grade) return p.level; const n = +p.grade.slice(1), c = p.grade[0]; return c === '초' ? n === 6 ? '중등' : n >= 4 ? '초5-6' : n >= 2 ? '초3-4' : '초1-2' : c === '중' ? n === 3 ? '고등' : '중등' : n === 3 ? '' : '고등'; };
+  const pool = D.list.filter(p => p.gender === gd && (nx ? up(p) : p.level) === lv && p.res.length && NOW - p.res[p.res.length - 1].dn < 460), tev = PTS(ev) ? '1500M' : ev, L = standing(pool, ev), inPool = L.find(x => x.p.key === ui.rme), top8 = L.slice(0, 8).map(x => best(x.p, tev)).filter(Boolean), pastB = p => { const a = SA.times(ST, p.pid, tev, NOW - 400, 400); return a[0] || null; };
+  const cl = cutline(gd, [lv], ev, 5, 3), val = x => x == null ? '-' : PTS(ev) ? Math.round(x) + '점' : fmt(x), meT = inPool && best(inPool.p, tev), meI = inPool && L.indexOf(inPool);
+  const goals = inPool ? [[`한 계단 위 ${meI ? `(${L[meI - 1].p.name})` : ''}`, meI ? best(L[meI - 1].p, tev) : null], ['상위 8명 가운데 값', med(top8)], ['상위 3명 가운데 값', med(L.slice(0, 3).map(x => best(x.p, tev)).filter(Boolean))]] : [];
+  app.innerHTML = `<div><h1>종별 경쟁 구도</h1><div class="sub">최근 13개월에 출전한 선수의 예상 전력 순위입니다</div></div>${chipset('rlv', SA.LEVELS.map(x => [x, x]), lv)}<div class="row">${chipset('rgd', [['여', '여자'], ['남', '남자']], gd)}${chipset('rev', SA.EVS.map(x => [x, x]), ev)}</div><button type="button" class="chip${nx ? ' on' : ''}" id="nx" aria-pressed="${nx}" style="align-self:flex-start">다음 학년도 기준으로 보기 (한 학년 올림)</button>
+  ${nx ? '<p class="note">내년 3월 진급을 가정합니다. 고3은 진로를 알 수 없어 빠집니다.</p>' : ''}
+  <div class="grid2"><section class="card pad0"><div class="hd"><h2>${gd}자 ${lv} ${ev}<small>${L.length}명</small></h2></div>${L.length ? `<div class="scroll"><table><thead><tr><th>순위</th><th class="l">선수</th><th>${tev}<br>최근 13개월</th><th>1년 전보다</th></tr></thead><tbody>${L.map((x, i) => { const b = best(x.p, tev), o = pastB(x.p), df = b && o ? b - o : null; return `<tr class="${x === inPool ? 'me' : ''}"><td>${i + 1}</td><td class="l wrapt">${nameA(x.p)} <span class="sub">${esc(lvTxt(x.p))} ${esc(x.p.org)}</span></td><td>${fmt(b)}</td><td>${df == null ? '-' : (df < 0 ? '▲ ' : df > 0 ? '▼ ' : '') + Math.abs(df).toFixed(2)}</td></tr>`; }).join('')}</tbody></table></div><p class="note" style="padding:10px 14px">순위는 기록만이 아니라 실력 점수와 맞대결을 합친 예상입니다. ▲는 빨라진 초입니다.</p>` : '<div class="empty">해당 선수가 없습니다</div>'}</section>
+  <div class="stack"><section class="card"><h2>목표까지 남은 차이</h2><select id="rme" aria-label="선수 고르기"><option value="">선수 고르기</option>${[...L].sort((a, b) => b.p.sn - a.p.sn || a.p.name.localeCompare(b.p.name, 'ko')).map(x => `<option value="${x.p.key}"${x === inPool ? ' selected' : ''}>${x.p.sn ? '★ ' : ''}${esc(x.p.name)} (${esc(x.p.org)})</option>`).join('')}</select>${inPool ? `<div>${esc(inPool.p.name)} 예상 <b class="nm">${meI + 1}위</b> · ${tev} 최근 최고 <b class="nm">${fmt(meT)}</b></div><table><tbody>${goals.map(g => `<tr><td class="l wrapt">${esc(g[0])}</td><td>${fmt(g[1])}</td><td class="best">${meT && g[1] ? (meT - g[1] > 0 ? `${(meT - g[1]).toFixed(2)}초 단축 필요` : `${(g[1] - meT).toFixed(2)}초 앞섬`) : '-'}</td></tr>`).join('')}</tbody></table><a class="btn" href="#/compare/${[inPool, L[meI - 1], L[meI + 1]].filter(Boolean).map(x => x.p.key).join(',')}">바로 위·아래 선수와 비교</a>` : '<p class="note">선수를 고르면 위 순위와 결승권 선수들의 기록까지 얼마나 남았는지 보여 줍니다.</p>'}</section>
+  <section class="card pad0"><div class="hd"><h2>최근 결승 ${PTS(ev) ? '득점' : '기록'}</h2></div>${cl.length ? `<div class="scroll"><table><thead><tr><th class="l">대회</th><th>1위</th><th>3위</th></tr></thead><tbody>${cl.map(c => `<tr><td class="l wrapt">${esc(c.comp.short)} <span class="sub">${dstr(c.comp.d1)}</span></td><td>${val(c.win)}</td><td>${val(c.kth)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">최근 결승 기록이 없습니다</div>'}</section></div></div>${FOOT()}`;
+  onset('rlv', v => { ui.rlv = v; rankPage(); }); onset('rgd', v => { ui.rgd = v; rankPage(); }); onset('rev', v => { ui.rev = v; rankPage(); }); $('#nx').onclick = () => { ui.nx = !nx; rankPage(); }; $('#rme').onchange = e => { ui.rme = e.target.value; const y = scrollY; rankPage(); scrollTo(0, y); };
+}
+
+/* ── 6. 노트 ── */
+function notesPage() {
+  const n = store.get('notes', {}), L = Object.entries(n).sort((a, b) => b[1].at - a[1].at);
+  app.innerHTML = `<div class="row"><div><h1>대응 노트</h1><div class="sub">조별 작전과 선수 관찰 메모를 모았습니다</div></div><span class="sp"></span><button type="button" class="btn noprint" id="pr">인쇄</button></div><p class="note noprint">노트는 이 기기의 브라우저에만 저장됩니다. 다른 기기로 옮기거나 보관하려면 파일로 내보내 주세요.</p><div class="row noprint"><button type="button" class="btn" id="ex">내보내기</button><button type="button" class="btn" id="im">가져오기</button><input type="file" id="fi" accept=".json,application/json" hidden><span class="sub" id="ns" role="status"></span></div>${L.map(([k, v]) => `<section class="card"><div class="row"><h2>${v.href ? `<a href="${esc(/^#\//.test(v.href) ? v.href : '#/notes')}">${esc(v.title)}</a>` : esc(v.title)}<small>${esc(v.sub)}</small></h2><span class="sp"></span><button type="button" class="chip noprint" data-del="${esc(k)}">삭제</button></div>${(v.tags || []).length ? `<div class="chips">${v.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap">${esc(v.text)}</div></section>`).join('') || '<div class="empty">아직 메모가 없습니다. 조 분석이나 선수 화면에서 적으면 여기에 모입니다.</div>'}`;
+  $('#pr').onclick = () => print(); $('#ex').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(n, null, 1)], { type: 'application/json' })); a.download = '쇼트트랙_대응노트.json'; a.click(); };
+  $('#im').onclick = () => $('#fi').click(); $('#fi').onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()), c = {}; Object.entries(j).forEach(([k, v]) => { if (v && typeof v.text === 'string' && typeof v.at === 'number') c[k] = { text: v.text, tags: Array.isArray(v.tags) ? v.tags.map(String) : [], title: String(v.title || ''), sub: String(v.sub || ''), href: String(v.href || ''), at: v.at }; }); const cur = store.get('notes', {}); Object.entries(c).forEach(([k, v]) => { if (!cur[k] || cur[k].at < v.at) cur[k] = v; }); store.set('notes', cur); notesPage(); $('#ns').textContent = `${Object.keys(c).length}개를 가져왔습니다`; } catch (x) { $('#ns').textContent = '노트 파일을 읽지 못했습니다'; } };
+  $$('[data-del]').forEach(b => b.onclick = () => { if (!confirm('이 메모를 삭제할까요?')) return; const c = store.get('notes', {}); delete c[b.dataset.del]; store.set('notes', c); notesPage(); });
+}
+
+/* ── 이동 ── */
+const ui = { sn: true };
+const NAV = [['meet', '조 편성'], ['players', '선수'], ['compare', '비교'], ['rank', '경쟁 구도'], ['notes', '노트']];
+let last = '';
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, '')), a = h.split('/'), v = a[0] || 'meet', on = v === 'p' ? 'players' : v === 'heat' ? 'meet' : v;
+  $('#nav').innerHTML = NAV.map(([k, l]) => `<a href="#/${k}"${k === on ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('');
+  const old = last; last = h; const r = v === 'heat' ? heatPage(a.slice(1)) : v === 'p' ? playerPage(a[1]) : v === 'players' ? playersPage() : v === 'compare' ? comparePage(a[1]) : v === 'rank' ? rankPage() : v === 'notes' ? notesPage() : meetPage(); if (old !== h) scrollTo(0, 0); return r;
+}
+$('#theme').onclick = () => { const l = document.documentElement.getAttribute('data-theme') === 'light'; if (l) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'light'); try { localStorage.setItem('hjb-theme', l ? 'dark' : 'light'); } catch (e) {} };
+boot();

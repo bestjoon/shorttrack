@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>쇼트트랙 선수 분석</title>
+<script>try { if (localStorage.getItem('hjb-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}</script>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="analysis/style.css">
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="logo" href="#/meet">선수 분석</a>
+  <nav id="nav" aria-label="화면"></nav>
+  <button class="icon-btn" id="theme" type="button" aria-label="밝기 바꾸기">◐</button>
+</div></header>
+<main class="wrap" id="app"><div class="empty">선수 DB를 여는 중입니다…</div></main>
+<div id="tip" role="status"></div>
+<script src="analysis/sql-wasm.js"></script>
+<script src="analysis/engine.js"></script>
+<script src="analysis/app.js"></script>
+</body>
+</html>
