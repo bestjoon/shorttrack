@@ -12,18 +12,11 @@ import os, re, sys, sqlite3, hashlib, tempfile
 from datetime import date, datetime
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from export_seongnam import short_org, short_comp, norm_date, season_of, secs, rec_disp, grade
+from export_seongnam import short_org, short_comp, norm_date, season_of, secs, rec_disp, grade, is_short_track, FLOOR
 
 EVENTS = {'500M': ('500M', 0), '1000M': ('1000M', 0), '1500M': ('1500M', 0), '2000M': ('2000M', 0), '3000M': ('3000M', 0),
           '1000M S.F': ('1000M', 1), '1500M S.F': ('1500M', 1), '3000M S.F': ('3000M', 1)}
-FLOOR = {'500M': 39.0, '1000M': 80.0, '1500M': 125.0, '2000M': 165.0, '3000M': 255.0}   # 이보다 빠르면 입력 오류로 본다
 ROUNDS = [('예비예선', 0), ('예선', 1), ('준준결승', 2), ('준결승', 3)]
-
-def is_short_track(comp, dt, rnd):
-    if '공인기록회' in comp: return False
-    if '스피드스케이팅' in comp and '쇼트트랙' not in comp: return False
-    if re.fullmatch(r'\d+조', rnd) and '.' in (dt or '') and '쇼트트랙' not in comp: return False   # 롱트랙은 일자에 점, 라운드가 'N조'
-    return True
 
 def norm_div(kind):
     """종별 표기 통일. 사이트 명칭이 바뀐 것(15세이하부=중학부 등)을 같은 종별로 본다."""

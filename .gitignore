@@ -3,3 +3,6 @@ analysis/players.db
 db/analysis_password.txt
 analysis/players.db-journal
 __pycache__/
+# 고유번호·출생년도가 든 원본 선수 DB 는 올리지 않는다 (PC 에만 보관)
+db/shorttrack_players*.db
+db/shorttrack_data*.json

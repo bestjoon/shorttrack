@@ -16,4 +16,4 @@
 1. Chrome 에서 result.sports.or.kr/SK/INF701.do 를 열고 `kssf_collect.js` 실행 (고유번호 목록, DB 최신 일자 since 지정).
 2. 결과 묶음(txt 또는 내려받은 json → `bundle_from_json.py`)을 `import_kssf.py` 로 넣기:
    `python tools/import_kssf.py shorttrack_players.db <묶음 폴더> [--roster roster.json --team seongnam --basis "제42회 회장배"]`
-3. 대회 데이터 단위 대량 수집은 기존 `data_scrap.py` (requests, 사이트 접속 가능한 PC 에서).
+3. 대회 데이터 단위 대량 수집은 기존 `data_scrap.py` (2026-12-25 저장소에서 내리고 PC Backup/github_db_20261225/db 에 보관, requests, 사이트 접속 가능한 PC 에서).

@@ -8,7 +8,7 @@
   - 대회명에 '종별종합/종별 종합' 이 있고 1~6월이면 → (연도-1) 시즌
   - 그 밖의 대회는 1~3월이면 (연도-1) 시즌, 4월 이후면 그 해 시즌
 메달: 모든 대회의 개인전 결승(결승Final·결승A·결승) 1~3위. 결승B·결승1조 등·계주·채점종합 제외.
-쇼트트랙만: 대회명에 '스피드스케이팅' 이 있고 '쇼트트랙' 이 없는 대회(롱트랙)는 제외.
+쇼트트랙만: 롱트랙 기록은 is_short_track() 으로 제외. 있을 수 없는 기록(FLOOR 미만)은 시간만 비운다.
 
 사용: python export_seongnam.py <DB> <출력 js> [--season 2026] [--today 2026-12-22]
 """
@@ -18,6 +18,15 @@ from datetime import date
 DISTS = ['500M', '1000M', '1500M']
 MEDAL_ROUNDS = {'결승Final', '결승A', '결승'}
 ROUND_ORDER = [('예비예선', 0), ('예선', 1), ('준준결승', 2), ('준결승', 3), ('결승B', 4), ('결승', 5)]
+
+FLOOR = {'500M': 39.0, '1000M': 80.0, '1500M': 125.0, '2000M': 165.0, '3000M': 255.0}   # 이보다 빠르면 사이트 입력 오류로 본다
+
+def is_short_track(comp, dt, rnd):
+    """롱트랙(스피드스케이팅) 행 거르기. 동계체전처럼 두 종목이 섞인 대회는 일자에 점이 있고 라운드가 'N조'인 행이 롱트랙"""
+    if '공인기록회' in comp: return False
+    if '스피드스케이팅' in comp and '쇼트트랙' not in comp: return False
+    if re.fullmatch(r'\d+조', rnd or '') and '.' in (dt or '') and '쇼트트랙' not in comp: return False
+    return True
 
 def short_org(o):
     o = o or ''
@@ -122,12 +131,16 @@ def main():
     for pid, name, gender, by, kind_nm, team_nm, r_org, r_grp in players:
         rows = conn.execute("""SELECT competition_nm,event_date,kind_nm,event_nm,round_nm,team_nm,record,rank
             FROM player_history WHERE player_id=?""", (pid,)).fetchall()
-        H = []
+        H = []; orgs = {}   # orgs: 시즌별 소속 (소속 이력은 롱트랙 출전 때의 소속도 센다)
         for comp, dt, kind, ev, rnd, team, rec, rk in rows:
             d8 = norm_date(dt) or (comp_date.get(comp, '') if rec else '')   # 기록은 있는데 일자가 없으면 그 대회의 대표 일자
             if not d8 or rnd == '채점종합' or '릴레이' in ev or 'RELAY' in ev.upper(): continue
             if '스피드스케이팅' in comp and '쇼트트랙' not in comp: continue
             if ev not in ('500M', '1000M', '1500M', '2000M', '3000M', '1500M S.F', '3000M S.F'): continue
+            if team: orgs.setdefault(season_of(comp, d8), []).append(team)
+            if not is_short_track(comp, dt, rnd): continue
+            base = ev.replace(' S.F', ''); t0 = secs(rec_disp(rec)[0])
+            if t0 is not None and t0 < FLOOR[base]: rec = ''   # 불가능한 기록(예: 1000M 13초)은 시간만 비우고 순위는 살린다
             H.append(dict(comp=comp, d=d8, kind=kind, ev=ev, rnd=rnd, team=team, rec=rec, rk=int(rk) if (rk or '').isdigit() else None,
                           s=season_of(comp, d8), t=secs(rec) if ev in DISTS else None))
         if not H: continue
@@ -204,8 +217,8 @@ def main():
                                highlights=hl, results=comp_list,
                                best={ev: fmt(season_best[(s, ev)]['t']) for ev in DISTS if (s, ev) in season_best})
         org_hist = []
-        for s in seasons:
-            ts = [h['team'] for h in H if h['s'] == s and h['team']]
+        for s in sorted(orgs):
+            ts = orgs[s]
             if ts:
                 t = short_org(max(sorted(set(ts)), key=ts.count))
                 if not org_hist or org_hist[-1]['org'] != t: org_hist.append(dict(org=t, season=s))
