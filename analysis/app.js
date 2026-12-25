@@ -34,14 +34,14 @@ async function boot() {
   const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   if (local) { try { const r = await fetch('analysis/players.db', { cache: 'no-store' }); if (r.ok) { await openDb(await r.arrayBuffer()); return start(); } } catch (e) { console.error(e); } }
   let enc; try { const r = await fetch('analysis/players.db.enc', { cache: 'no-cache' }); if (!r.ok) throw 0; enc = await r.arrayBuffer(); } catch (e) { app.innerHTML = '<div class="empty">선수 DB를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</div>'; return; }
-  const saved = store.get('pass'); if (saved) { try { await openDb(await decrypt(enc, saved)); return start(); } catch (e) { store.del('pass'); } }
+  const saved = store.get('pass'); if (saved) { try { await openDb(await decrypt(enc, saved)); $('#logout').hidden = false; return start(); } catch (e) { store.del('pass'); } }
   gate(enc);
 }
 function gate(enc) {
   app.innerHTML = `<form class="card gate" id="g"><h2>🔒 팀 전용</h2><p class="note">팀 전용 자료입니다. 팀 비밀번호를 입력해 주세요.</p><input type="password" id="pw" autocomplete="current-password" aria-label="팀 비밀번호" placeholder="팀 비밀번호" required><label class="row sub"><input type="checkbox" id="keep" checked> 이 기기에서 다시 묻지 않기</label><button class="btn fill">열기</button><div class="err" id="ge" role="alert"></div></form>`;
   $('#g').onsubmit = async e => { e.preventDefault(); const b = $('button', e.target), pw = $('#pw').value.trim(); b.disabled = true; b.textContent = '여는 중…'; $('#ge').textContent = '';
     let buf; try { buf = await decrypt(enc, pw); } catch (x) { $('#ge').textContent = typeof DecompressionStream === 'undefined' ? '이 브라우저는 지원하지 않습니다. 브라우저를 최신 버전으로 업데이트해 주세요.' : '비밀번호가 맞지 않습니다.'; b.disabled = false; b.textContent = '열기'; return; }
-    if ($('#keep').checked) store.set('pass', pw); await openDb(buf); start(); };
+    if ($('#keep').checked) store.set('pass', pw); await openDb(buf); $('#logout').hidden = false; start(); };
   $('#pw').focus();
 }
 async function start() {
@@ -290,5 +290,8 @@ function route() {
   $('#nav').innerHTML = NAV.map(([k, l]) => `<a href="#/${k}"${k === on ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('');
   const old = last; last = h; const r = v === 'heat' ? heatPage(a.slice(1)) : v === 'p' ? playerPage(a[1]) : v === 'players' ? playersPage() : v === 'compare' ? comparePage(a[1]) : v === 'rank' ? rankPage() : v === 'notes' ? notesPage() : meetPage(); if (old !== h) scrollTo(0, 0); return r;
 }
+/* 로그아웃: 이 기기에 저장한 비밀번호를 지우고 새로 연다(메모·접기 설정은 남긴다). 다른 탭도 함께 닫힌다 */
+$('#logout').onclick = () => { if (!confirm('로그아웃할까요?\n다시 보려면 팀 비밀번호를 입력해야 합니다. 저장한 메모는 이 기기에 남습니다.')) return; store.del('pass'); try { localStorage.setItem('sa-logout', Date.now()); } catch (e) {} location.reload(); };
+addEventListener('storage', e => { if (e.key === 'sa-logout' && !$('#logout').hidden) location.reload(); });
 $('#theme').onclick = () => { const l = document.documentElement.getAttribute('data-theme') === 'light'; if (l) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'light'); try { localStorage.setItem('hjb-theme', l ? 'dark' : 'light'); } catch (e) {} };
 boot();

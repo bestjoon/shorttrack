@@ -8,21 +8,24 @@
 <script>try { if (localStorage.getItem('hjb-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="analysis/style.css?v=20261225h">
+<link rel="stylesheet" href="analysis/style.css?v=20261226a">
 </head>
 <body>
 <div class="bar"><div class="in">
   <div class="sug" id="gs" hidden></div><span class="sp"></span>
+  <button class="icon-btn" id="logout" type="button" aria-label="로그아웃" title="로그아웃" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15.5 16.5 20 12l-4.5-4.5M20 12H9.5"/></svg>
+  </button>
   <button class="icon-btn" id="theme" type="button" aria-label="다크모드 전환" title="다크모드 켜기/끄기">
     <svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
     <svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
   </button>
 </div></div>
-<div class="top"><header><span class="t-sub">쇼트트랙</span><span class="t-main">선수 분석</span></header><nav id="nav" aria-label="화면"></nav></div>
+<div class="top"><header><div class="t-eye">SEONGNAM SHORT TRACK</div><div class="t-main">쇼트트랙 선수 분석</div><div class="t-desc">선수 조회 · 비교 · 조 편성 예측을 한곳에서</div></header><nav id="nav" aria-label="화면"></nav></div>
 <main class="wrap" id="app"><div class="empty">선수 DB를 여는 중입니다…</div></main>
 <div id="tip" role="status"></div>
 <script src="analysis/sql-wasm.js"></script>
-<script src="analysis/engine.js?v=20261225h"></script>
-<script src="analysis/app.js?v=20261225h"></script>
+<script src="analysis/engine.js?v=20261226a"></script>
+<script src="analysis/app.js?v=20261226a"></script>
 </body>
 </html>
