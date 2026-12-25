@@ -9,9 +9,12 @@
      (2026-12-25 조정: 2022.4~2026.10.15 대회로 정하고 국무총리배·회장배로 검증. 이전 값은 1000~1650 으로 신인을 과대평가) */
   const START = { '초1-2': 1000, '초3-4': 1000, '초등': 950, '초5-6': 900, '중등': 800, '고등': 800, '대학': 800, '일반': 800, '통합': 800 };
   const grpOf = ev => ev === '500M' ? 0 : ev === '1000M' ? 1 : 2;
-  /* 계수: 2024.7~2026.10.15 대회에서 추정 → 국무총리배(10.30)·회장배(12.18)로 검증
-     w = [IR 지수/100, 종목별 IR/100, 최근 1년 최고기록 차(%), 최근 기록 상위3 평균 차(%), 맞대결] */
-  const MODEL = { w: { '500M': [0.1701, 0.1691, 0.1909, 0.0173, 0.7454], '1000M': [0.3242, 0, 0.0646, 0.0329, 1.1619], '1500M': [0.247, 0.1167, 0.0414, 0.0097, 1.3918], 'PTS': [0.0353, 0.3524, 0.0264, 0.0146, 1.8917] },
+  /* 계수: 2024.7~2026.10.15 대회에서 추정 → 국무총리배(10.30)·회장배(12.18)로 검증. 2000·3000M(득점경기)는 'PTS'
+     w = [IR 지수/100, 종목별 IR/100, 그 종목 최고기록 차(%), 상위3 평균 차(%), 최근 90일 IR 변화/100,
+          500M·1000M·1500M 기록 차(%), 같은 종목 맞대결, 다른 종목 맞대결, 종목 성향]
+     종목은 500M / 1000M / 장거리(1500·2000·3000M) 세 묶음. 기록은 최근 13개월, 1년 지날 때마다 2% 느린 것으로 본다
+     (2026-12-25 변경: 이전 5개 → 11개 항목. 같은 조 두 선수 순서 71.6% → 72.7%) */
+  const MODEL = { w: { '500M': [0.1734, 0.125, 0.0819, 0.0098, 0.3943, 0.0819, 0.0556, -0.0072, 0.6858, 0.3674, 1.8105], '1000M': [0.209, 0.043, 0.0129, 0.0289, 0.2493, 0.0973, 0.0129, 0.0361, 0.6276, 0.7888, 0.8315], '1500M': [0.15, 0.1308, 0.0128, 0, 0.2667, 0.0924, 0.0508, 0.0128, 0.8386, 0.5078, 2.2299], 'PTS': [0, 0.2763, 0.0085, 0.0063, 0.1371, 0.0789, 0.0434, 0.0085, 1.6979, 0.1115, 2.1207] },
     time: { '500M': [0.015, 0.0135], '1000M': [0.0297, 0.0195], '1500M': [0.078, 0.0391] } };   // [조 페이스 폭, 개인 폭] (로그초)
 
   const dnum = d => Date.UTC(Math.floor(d / 1e4), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5;
@@ -39,13 +42,17 @@
   }
 
   /** 대회 단위로 쌓이는 상태: 실력점수(Elo), 맞대결, 기록 */
-  function newState() { return { R: new Map(), E: [new Map(), new Map(), new Map()], h2h: new Map(), T: new Map(), n: new Map(), until: 0 }; }
+  function newState() { return { R: new Map(), E: [new Map(), new Map(), new Map()], h2h: new Map(), hg: [new Map(), new Map(), new Map()], hist: new Map(), dev: [new Map(), new Map(), new Map()], R0: new Map(), cid: null, T: new Map(), n: new Map(), until: 0 }; }
   const hk = (a, b) => a * 100000 + b;
   function feed(st, h) {
     const v = h.rows.filter(r => r.rk), g = grpOf(h.ev), base = START[h.div] || 1000;
     h.rows.forEach(r => { if (r.t && !h.sf && r.ev === h.ev) { const k = r.pid + '|' + r.ev; let a = st.T.get(k); if (!a) st.T.set(k, a = []); a.push([r.dn, r.t]); } });
     if (v.length < 2) return;
-    const m = v.length - 1;
+    const m = v.length - 1, cid = h.cid == null ? 'live' : h.cid;
+    if (st.cid !== cid) { st.cid = cid; st.R0 = new Map(st.R); }   // 대회 시작 시점의 IR
+    /* 종목 성향: 대회 시작 때 IR 로 예상한 것보다 얼마나 앞섰나(-1~1) */
+    { const rt = v.map(r => st.R0.has(r.pid) ? st.R0.get(r.pid) : base);
+      v.forEach((r, i) => { let x = 0; v.forEach((q, j) => { if (i !== j) x += (r.rk < q.rk ? 1 : r.rk === q.rk ? 0.5 : 0) - 1 / (1 + Math.pow(10, (rt[j] - rt[i]) / 400)); }); let a = st.dev[g].get(r.pid); if (!a) st.dev[g].set(r.pid, a = []); a.push([h.dn, x / m]); }); }
     for (const M of [st.R, st.E[g]]) {
       const dl = v.map(() => 0), rt = v.map(r => M.has(r.pid) ? M.get(r.pid) : base);
       for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
@@ -54,24 +61,30 @@
       }
       v.forEach((r, i) => M.set(r.pid, rt[i] + dl[i]));
     }
-    v.forEach(r => st.n.set(r.pid, (st.n.get(r.pid) || 0) + 1));
+    v.forEach(r => { st.n.set(r.pid, (st.n.get(r.pid) || 0) + 1); let a = st.hist.get(r.pid); if (!a) st.hist.set(r.pid, a = []); a.push([h.dn, st.R.get(r.pid)]); });
     for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (v[i].rk !== v[j].rk) {
-      const a = hk(v[i].pid, v[j].pid); let x = st.h2h.get(a); if (!x) st.h2h.set(a, x = []); x.push(h.dn);
+      const a = hk(v[i].pid, v[j].pid); for (const M of [st.h2h, st.hg[g]]) { let x = M.get(a); if (!x) M.set(a, x = []); x.push(h.dn); }
     }
   }
   function stateAt(D, before) { const st = newState(); for (const h of D.heats) if (!before || h.comp.d1 < before) feed(st, h); st.until = before || D.latest; return st; }
-  /** 최근 2년에 무게를 둔 맞대결 승수 */
-  const wins = (st, a, b, dn) => { const x = st.h2h.get(hk(a, b)); if (!x) return 0; let s = 0; for (const d of x) s += Math.pow(0.5, (dn - d) / 365); return s; };
+  /** 최근일수록 무겁게 센 맞대결 승수(1년마다 절반). gs 는 종목 묶음 번호 */
+  const half = (dn, d) => Math.pow(0.5, (dn - d) / 365);
+  const wins = (st, gs, a, b, dn) => { let s = 0; for (const g of gs) { const x = st.hg[g].get(hk(a, b)); if (x) for (const d of x) s += half(dn, d); } return s; };
   function times(st, pid, ev, dn, days) { const a = st.T.get(pid + '|' + ev); return a ? a.filter(x => dn - x[0] <= (days || 400) && dn >= x[0]).map(x => x[1]).sort((p, q) => p - q) : []; }
 
   /** 한 조(또는 비교 묶음)의 특징값 — 기록·점수가 없는 선수는 조 평균으로 둔다 */
   function feats(st, pids, ev, dn) {
     const tev = ev === '2000M' || ev === '3000M' ? '1500M' : ev, g = grpOf(ev), fill = a => { const v = a.filter(x => x != null); const m = v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0; return a.map(x => x == null ? 0 : x - m); };
     const R = fill(pids.map(p => st.R.has(p) ? st.R.get(p) / 100 : null)), E = fill(pids.map(p => st.E[g].has(p) ? st.E[g].get(p) / 100 : null));
-    const tt = pids.map(p => times(st, p, tev, dn));
-    const B = fill(tt.map(a => a.length ? -100 * Math.log(a[0]) : null)), M = fill(tt.map(a => a.length ? -100 * a.slice(0, 3).reduce((s, x) => s + Math.log(x), 0) / Math.min(3, a.length) : null));
-    const H = pids.map((p, i) => { if (pids.length < 2) return 0; let s = 0; pids.forEach((q, j) => { if (i !== j) { const w = wins(st, p, q, dn), l = wins(st, q, p, dn); s += (w - l) / (w + l + 2); } }); return s / (pids.length - 1); });
-    return pids.map((p, i) => [R[i], E[i], clamp(B[i], 12), clamp(M[i], 12), H[i]]);
+    const lt = (p, e) => (st.T.get(p + '|' + e) || []).filter(x => dn - x[0] <= 400 && dn >= x[0]).map(x => 100 * Math.log(x[1]) + 2 * (dn - x[0]) / 365).sort((a, b) => a - b);
+    const tt = pids.map(p => lt(p, tev)), C = a => a.map(x => clamp(x, 12));
+    const B = C(fill(tt.map(a => a.length ? -a[0] : null))), M = C(fill(tt.map(a => a.length ? -a.slice(0, 3).reduce((s, x) => s + x, 0) / Math.min(3, a.length) : null)));
+    const X = DISTS.map(e => C(fill(pids.map(p => { const a = lt(p, e); return a.length ? -a[0] : null; }))));
+    const U = fill(pids.map(p => { let o = null; for (const x of st.hist.get(p) || []) { if (dn - x[0] >= 90) o = x[1]; else break; } return o == null ? null : (st.R.get(p) - o) / 100; }));
+    const H = gs => pids.map((p, i) => { if (pids.length < 2) return 0; let s = 0; pids.forEach((q, j) => { if (i !== j) { const w = wins(st, gs, p, q, dn), l = wins(st, gs, q, p, dn); s += (w - l) / (w + l + 2); } }); return s / (pids.length - 1); });
+    const H1 = H([g]), H2 = H([0, 1, 2].filter(x => x !== g));
+    const Q = fill(pids.map(p => { let s = 0, w = 0; for (const x of st.dev[g].get(p) || []) { const k = half(dn, x[0]); s += k * x[1]; w += k; } return s / (w + 5); }));
+    return pids.map((p, i) => [R[i], E[i], B[i], M[i], U[i], X[0][i], X[1][i], X[2][i], H1[i], H2[i], Q[i]]);
   }
   const clamp = (x, m) => Math.max(-m, Math.min(m, x));
   const wOf = ev => MODEL.w[ev] || MODEL.w.PTS;
