@@ -492,6 +492,9 @@
   }
 
   /* Ice resurfacing */
+  .cancel-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin: 4px 0; border: 1px dashed var(--border); border-radius: 8px; font-size: 12.5px; color: var(--muted); }
+  .cancel-row.hidden { display: none; }
+  .cancel-why { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--accent); }
   .ice-break {
     display: flex;
     align-items: center;
@@ -879,7 +882,7 @@
 // 다음 라운드 조편성이 나오면 숫자(예: 5)를 선수 배열로 바꿔 주세요.
 // UPDATED 값을 바꾸면 화면 하단 업데이트 시각이 바뀝니다.
 // ============================================================
-const UPDATED = '경기 일정 변경 반영 (rev, 2026-12-21 15:45)';
+const UPDATED = '여고 500M·남중 1500M 결승 조편성 반영, 두 종목 준결승 취소 (2026-12-26 18:18)';
 
 // 성남팀 선수 명단 (이름만 적으면 노란색 + \u2713 로 강조됩니다)
 const SEONGNAM_TEAM = new Set([
@@ -918,7 +921,7 @@ const GROUPS = {
 };
 
 const DAYS = [
-  { d:1, title:'1일차', date:'2026.12.26 (토) · 17:50~21:50 · 24경기' },
+  { d:1, title:'1일차', date:'2026.12.26 (토) · 17:50~21:50 · 22경기' },
   { d:2, title:'2일차', date:'2026.12.27 (일) · 09:30~17:25 · 44경기' },
 ];
 
@@ -946,10 +949,7 @@ const PROGRAM = [
     ['박보민 서현중','최수안 동수원중','조아인 화수중'],
     ['윤송현 화정중','최운서 낙원중','황서우 서현중','김태린 부림중'],
   ]},
-  { n:5, day:1, time:'18:50', dist:'500M', grp:'WH', round:'준결승', adv:'2조 (T2+1)', heats:[
-    ['주시하 서현고','이서희 화정고','장유리 평촌고'],
-    ['이민솔 화정고','노유송 화정고','이채현 고양동산고'],
-  ]},
+  { cancel:'기권으로 취소 → 1일차 11번 결승 직행', n:5, day:1, time:'18:50', dist:'500M', grp:'WH', round:'준결승' },
   { day:1, ice:'빙판정리 (Track)', time:'19:10' },
   { n:6, day:1, time:'19:20', dist:'500M', grp:'ME', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
   { n:7, day:1, time:'19:20', dist:'500M', grp:'MM', round:'준결승', adv:'2조 (T2+1)', heats:[
@@ -963,7 +963,9 @@ const PROGRAM = [
   { day:1, ice:'빙판정리 (Track)', time:'19:40' },
   { n:9, day:1, time:'19:50', dist:'500M', grp:'WE', round:'결승', adv:'Final A', heats:[5] },
   { n:10, day:1, time:'19:50', dist:'500M', grp:'WM', round:'결승', adv:'Final A', heats:[5] },
-  { n:11, day:1, time:'19:50', dist:'500M', grp:'WH', round:'결승', adv:'Final A', heats:[5] },
+  { n:11, day:1, time:'19:50', dist:'500M', grp:'WH', round:'결승', adv:'Final A', heats:[
+    ['주시하 서현고','이민솔 화정고','노유송 화정고','장유리 평촌고','이채현 고양동산고'],
+  ]},
   { n:12, day:1, time:'19:50', dist:'500M', grp:'WU', round:'결승', adv:'Final A', heats:[
     ['서수아 한체대','김태희 용인대','지윤서 경희대','이지아 경희대'],
   ]},
@@ -994,10 +996,7 @@ const PROGRAM = [
     ['유세윤 이솔초','김태윤 성남송현초','김태이 버들개초','안정빈 매송초','송지호 청수초','윤태인 원중초'],
   ]},
   { day:1, ice:'빙판정리 (Track)', time:'21:10' },
-  { n:22, day:1, time:'21:20', dist:'1500M', grp:'MM', round:'준결승', adv:'2조 (T3+1)', heats:[
-    ['우서진 서현중','지상우 상록중','김선우 부림중','신재빈 화수중'],
-    ['정하율 화수중','조현후 김포하늘빛중','김기태 대평중','김동후 푸른솔중','진승후 서현중'],
-  ]},
+  { cancel:'기권으로 취소 → 2일차 7번 결승 직행', n:22, day:1, time:'21:20', dist:'1500M', grp:'MM', round:'준결승' },
   { n:23, day:1, time:'21:20', dist:'1500M', grp:'MH', round:'준결승', adv:'2조 (T3+1)', heats:[
     ['허재영 화정고','조우진 천천고','금민준 천천고','박주원 곡정고','박지원 동안고'],
     ['정현우 안양공업고','이성웅 호매실고','서경윤 화정고','박재민 천천고','김승겸 서현고'],
@@ -1023,7 +1022,9 @@ const PROGRAM = [
   ]},
   { day:2, ice:'빙판정리 (Track)', time:'10:25' },
   { n:6, day:2, time:'10:35', dist:'1500M', grp:'ME', round:'결승', adv:'Final A', heats:[7] },
-  { n:7, day:2, time:'10:35', dist:'1500M', grp:'MM', round:'결승', adv:'Final A', heats:[7] },
+  { n:7, day:2, time:'10:35', dist:'1500M', grp:'MM', round:'결승', adv:'Final A', heats:[
+    ['우서진 서현중','정하율 화수중','지상우 상록중','김선우 부림중','김기태 대평중','신재빈 화수중','김동후 푸른솔중','진승후 서현중'],
+  ]},
   { n:8, day:2, time:'10:35', dist:'1500M', grp:'MH', round:'결승', adv:'Final A', heats:[7] },
   { n:9, day:2, time:'10:35', dist:'1500M', grp:'MU', round:'결승', adv:'Final A', heats:[
     ['최성혁 한체대','장윤성 국민대','김민결 경희사이버대','임형준 용인대','홍승민 세종사이버대','김민석 경희사이버대'],
@@ -1165,6 +1166,7 @@ const athleteIndex = [];
 let uid = 0;
 
 PROGRAM.forEach(p => {
+  if (p.cancel) { items.push({ ice: p.cancel, cancel: p, time: p.time || '', day: p.day || 1 }); return; }   // 취소된 경기: 안내 줄만 표시(기록·순위 계산 제외)
   if (p.ice) { items.push({ ice: p.ice, time: p.time || '', day: p.day || 1 }); return; }
 
   const ev = {
@@ -1381,6 +1383,13 @@ function renderSchedule() {
     `;
 
     items.filter(it => (it.day || 1) === D.d).forEach(it => {
+      if (it.cancel) {
+        const c0 = it.cancel, el = document.createElement('div');
+        el.className = 'cancel-row'; el.dataset.dist = c0.dist; el.dataset.grp = c0.grp;
+        el.innerHTML = `<span class="time-badge no">${it.time}</span><span><s>${c0.n}. ${GROUPS[c0.grp]} ${c0.dist} ${c0.round}</s><span class="cancel-why">${it.ice}</span></span>`;
+        section.appendChild(el);
+        return;
+      }
       if (it.ice) {
         const ice = document.createElement('div');
         ice.className = 'ice-break';
@@ -1799,6 +1808,8 @@ function applyFilters() {
   });
 
   const narrowed = distFilter !== 'all' || grpFilter !== 'all';
+  document.querySelectorAll('.cancel-row').forEach(el => el.classList.toggle('hidden', upcomingOnly ||
+    (distFilter !== 'all' && el.dataset.dist !== distFilter) || (grpFilter !== 'all' && el.dataset.grp !== grpFilter)));
   document.querySelectorAll('.ice-break').forEach(el => {
     let hide = narrowed;
     if (!hide && upcomingOnly) {   // 뒤에 남은 경기가 없는 빙판정리는 숨김 (종료 줄은 그날 남은 경기가 있으면 유지)
@@ -1993,6 +2004,11 @@ function schedDayHtml(d) {
   const D = DAYS.find(x => x.d === d);
   let prev = null, h = `<div class="sched-pop-sub">${D ? D.date : ''}</div>`;
   items.filter(it => it.day === d).forEach(it => {
+    if (it.cancel) {
+      const c0 = it.cancel;
+      h += `<div class="sched-row ice"><span class="st">${it.time}</span><span class="se"><s>${c0.n}. ${GROUPS[c0.grp]} ${c0.dist.replace('M', 'm')} ${c0.round}</s> 취소</span></div>`;
+      return;
+    }
     if (it.ice) {
       const end = /종료/.test(it.ice);
       h += `<div class="sched-row ${end ? 'end' : 'ice'}"><span class="st">${it.time}</span><span class="se">${end ? '경기 종료' : '\u{1F9CA} ' + it.ice}</span></div>`;
