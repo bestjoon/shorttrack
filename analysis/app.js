@@ -59,7 +59,7 @@ function gate() {
   $('#pw').focus();
 }
 async function start() {
-  try { const h = await (await fetch('index.html', { cache: 'no-cache' })).text(), re = /start:\s*'([\d-]+)',\s*end:\s*'([\d-]+)'[^}]*?url:\s*'([\w.-]+\.html)'/g; let m;
+  try { const h = await (await fetch('portal.html', { cache: 'no-cache' })).text(), re = /start:\s*'([\d-]+)',\s*end:\s*'([\d-]+)'[^}]*?url:\s*'([\w.-]+\.html)'/g; let m;
     while (m = re.exec(h)) { const i = Math.max(h.lastIndexOf("name: '", m.index), h.lastIndexOf("name:'", m.index)), n = (h.slice(i).match(/name:\s*'([^']+)'/) || [])[1]; MEETS.push({ url: m[3], d1: +m[1].replace(/-/g, ''), d2: +m[2].replace(/-/g, ''), name: n || m[3] }); } } catch (e) {}
   MEETS = MEETS.filter(m => !/schedule/.test(m.url)).sort((a, b) => b.d1 - a.d1);
   suggest($('#gs'), p => { $('#gs input').value = ''; $('#gs ul').hidden = true; $('#gs input').blur(); location.hash = '#/p/' + p.key; }, null, '선수 이름으로 검색...'); $('#gs').hidden = false; $('.bar .sp').hidden = true;

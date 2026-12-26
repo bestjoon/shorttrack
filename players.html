@@ -211,7 +211,7 @@ function renderList() {
   const sum = i => P.reduce((t, p) => t + sd(p, state.season).medals[i], 0);
   $('#app').innerHTML = `
     <div class="top"><div><div class="kicker">성남팀 · 모든 대회</div><h1>성남팀 선수</h1></div>
-      <div style="display:flex;gap:6px"><a class="icon-btn" href="index.html" aria-label="기록 포털로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>${themeBtn()}</div></div>
+      <div style="display:flex;gap:6px"><a class="icon-btn" href="portal.html" aria-label="기록 포털로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>${themeBtn()}</div></div>
     ${seasonBar()}
     <div class="grid4" aria-label="${state.season} 시즌 팀 메달 합계">
       <div class="stat"><b>${P.filter(p => sd(p, state.season).comps > 0).length}</b><span>출전 선수</span></div>
