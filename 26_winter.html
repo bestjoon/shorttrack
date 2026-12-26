@@ -1998,7 +1998,7 @@ function openScoring(uid) {
 // ============================================================
 // 경기일정표 팝업 — 1일·2일·3일 버튼으로 해당 날짜 시간표 표시 (PROGRAM 기준)
 // ============================================================
-const SCHED_GRP = { W12:'여초부 1,2학년', W34:'여초부 3,4학년', W56:'여초부 5,6학년', M12:'남초부 1,2학년', M34:'남초부 3,4학년', M56:'남초부 5,6학년',
+const SCHED_GRP = { WE:'여초부', ME:'남초부', W12:'여초부 1,2학년', W34:'여초부 3,4학년', W56:'여초부 5,6학년', M12:'남초부 1,2학년', M34:'남초부 3,4학년', M56:'남초부 5,6학년',
   WM:'여중부', WH:'여고부', WU:'여대부', WG:'여일반', MM:'남중부', MH:'남고부', MU:'남대부', MG:'남일반' };
 function schedDayHtml(d) {
   const D = DAYS.find(x => x.d === d);
@@ -2006,7 +2006,7 @@ function schedDayHtml(d) {
   items.filter(it => it.day === d).forEach(it => {
     if (it.cancel) {
       const c0 = it.cancel;
-      h += `<div class="sched-row ice"><span class="st">${it.time}</span><span class="se"><s>${c0.n}. ${GROUPS[c0.grp]} ${c0.dist.replace('M', 'm')} ${c0.round}</s> 취소</span></div>`;
+      h += `<div class="sched-row ice"><span class="st">${it.time}</span><span class="se"><s>${c0.n}. ${SCHED_GRP[c0.grp] || GROUPS[c0.grp]} ${c0.dist.replace('M', 'm')} ${c0.round}</s> 취소</span></div>`;
       return;
     }
     if (it.ice) {
