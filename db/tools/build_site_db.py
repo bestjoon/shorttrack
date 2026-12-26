@@ -51,7 +51,7 @@ def level_of(g, kind):
     if g[0] == '초': return '초1-2' if n <= 2 else '초3-4' if n <= 4 else '초5-6'
     return '중등' if g[0] == '중' else '고등'
 
-def build(src, out, today=None):
+def build(src, out, today=None, role='coach'):
     today = today or date.today()
     s = sqlite3.connect(Path(src).resolve().as_uri() + '?mode=ro', uri=True)
     if os.path.exists(out): open(out, 'wb').close()
@@ -103,7 +103,7 @@ def build(src, out, today=None):
     o.executemany('INSERT INTO result VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', rows)
     for c, (name, d1, d2) in comps.items():
         o.execute('INSERT INTO comp VALUES(?,?,?,?,?,?)', (c, re.sub(r'\s+', ' ', name).strip(), short_comp(name), d1, d2, season_of(name, str(d1))))
-    o.executemany('INSERT INTO meta VALUES(?,?)', [('built_at', datetime.now().strftime('%Y-%m-%d %H:%M')), ('today', today.isoformat()),
+    o.executemany('INSERT INTO meta VALUES(?,?)', [('role', role), ('built_at', datetime.now().strftime('%Y-%m-%d %H:%M')), ('today', today.isoformat()),
                   ('source_updated', meta.get('last_import', '')), ('latest', str(max((a[2] for a in comps.values()), default='')))])
     o.commit(); o.execute('VACUUM'); o.close(); s.close()
     return dict(players=len(pid_of), results=len(rows), comps=len(comps), dropped=drop)

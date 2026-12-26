@@ -1,6 +1,6 @@
 # 분석 사이트: 암호화하지 않은 DB 사본과 비밀번호는 올리지 않는다
 analysis/players.db
-db/analysis_password.txt
+db/analysis_password*.txt
 analysis/players.db-journal
 __pycache__/
 # 고유번호·출생년도가 든 원본 선수 DB 는 올리지 않는다 (PC 에만 보관)

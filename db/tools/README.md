@@ -17,3 +17,8 @@
 2. 결과 묶음(txt 또는 내려받은 json → `bundle_from_json.py`)을 `import_kssf.py` 로 넣기:
    `python tools/import_kssf.py shorttrack_players.db <묶음 폴더> [--roster roster.json --team seongnam --basis "제42회 회장배"]`
 3. 대회 데이터 단위 대량 수집은 기존 `data_scrap.py` (2026-12-25 저장소에서 내리고 PC Backup/github_db_20261225/db 에 보관, requests, 사이트 접속 가능한 PC 에서).
+
+## 선수 분석 사이트 게시 (선수분석_게시파일.bat)
+- 비밀번호에 따라 화면이 다르다. 선수용 `db/analysis_password.txt` → `analysis/players_s.db.enc`, 코치용 `db/analysis_password_coach.txt` → `analysis/players.db.enc`.
+- DB 나 비밀번호를 바꾼 뒤 실행하고 **두 .enc 파일을 모두** GitHub 의 `analysis` 폴더에 올린다. 비밀번호 파일과 원본 DB 는 올리지 않는다.
+- PC 의 선수분석_실행.bat 은 비밀번호 없이 코치 화면으로 열린다.
