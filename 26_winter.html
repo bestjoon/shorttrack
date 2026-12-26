@@ -882,7 +882,7 @@
 // 다음 라운드 조편성이 나오면 숫자(예: 5)를 선수 배열로 바꿔 주세요.
 // UPDATED 값을 바꾸면 화면 하단 업데이트 시각이 바뀝니다.
 // ============================================================
-const UPDATED = '남일반부 1500M 준결승 결과·결승 조편성 반영 (2026-12-26 22:30)';
+const UPDATED = '1일차 공식 결과 파일 대조 완료, 여중부 500M 준결승 결과·2일차 불참(DNS) 반영 (2026-12-26 23:52)';
 
 // 성남팀 선수 명단 (이름만 적으면 노란색 + \u2713 로 강조됩니다)
 const SEONGNAM_TEAM = new Set([
@@ -949,8 +949,8 @@ const PROGRAM = [
     ['김세원 곡정초 46.468','박나은 청계초 46.501','이유주 세곡초 46.877','이지우 수원송림초 47.411'],
   ]},
   { n:4, day:1, time:'18:50', dist:'500M', grp:'WM', round:'준결승', adv:'2조 (T2+1)', heats:[
-    ['박보민 서현중','최수안 동수원중','조아인 화수중'],
-    ['윤송현 화정중','최운서 낙원중','황서우 서현중','김태린 부림중'],
+    ['박보민 서현중 44.854','최수안 동수원중 47.096','조아인 화수중 47.513'],
+    ['윤송현 화정중 46.563','최운서 낙원중 46.470','황서우 서현중 DNS','김태린 부림중 53.285'],
   ]},
   { cancel:'기권으로 취소 → 1일차 11번 결승 직행', n:5, day:1, time:'18:50', dist:'500M', grp:'WH', round:'준결승' },
   { day:1, ice:'빙판정리 (Track)', time:'19:10' },
@@ -980,7 +980,7 @@ const PROGRAM = [
     ['서수아 한체대 45.912','김태희 용인대 49.210','지윤서 경희대 45.458','이지아 경희대 45.897'],
   ]},
   { n:13, day:1, time:'19:50', dist:'500M', grp:'WG', round:'결승', adv:'Final A', prio:['김건희 성남시청','최민정 성남시청'], heats:[
-    ['서휘민 성남시청 44.394','김은서 화성시청 107.151','김지유 화성시청 PEN(S2)','유수민 화성시청(입단예정) 44.686','이유빈 고양시청 PEN(ST6)'],
+    ['서휘민 성남시청 44.394','김은서 화성시청 1:07.151','김지유 화성시청 PEN(S2)','유수민 화성시청(입단예정) 44.686','이유빈 고양시청 PEN(ST6)'],
   ]},
   { n:14, day:1, time:'19:50', dist:'500M', grp:'ME', round:'결승', adv:'Final A', heats:[
     ['최지안 수원원일초 46.092','임정현 의정부청룡초 46.276','엄태율 은빛초 46.177','김시환 청수초 48.814','허태영 보름초 47.054'],
@@ -1080,13 +1080,13 @@ const PROGRAM = [
   { n:15, day:2, time:'12:00', dist:'1000M', grp:'WM', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
   { n:16, day:2, time:'12:00', dist:'1000M', grp:'WH', round:'준결승', adv:'2조 (T2+1)', heats:[
     ['배정윤 부흥고','주시하 서현고','노유송 화정고'],
-    ['김도희 서현고','김지호 화정고','이지안 의정부여고','이서희 화정고'],
+    ['김도희 서현고','김지호 화정고','이지안 의정부여고','이서희 화정고 DNS'],
   ]},
   { day:2, ice:'빙판정리 (Track)', time:'12:25' },
   { n:17, day:2, time:'12:35', dist:'1000M', grp:'ME', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
   { n:18, day:2, time:'12:35', dist:'1000M', grp:'MM', round:'준결승', adv:'2조 (T2+1)', heats:[
     ['김지환 백양중','김태환 동수원중','임동규 연무중'],
-    ['김도윤 동수원중','임지우 서현중','조현후 김포하늘빛중','JIANG HELIN(장혁림) 함현중'],
+    ['김도윤 동수원중','임지우 서현중','조현후 김포하늘빛중 DNS','JIANG HELIN(장혁림) 함현중'],
   ]},
   { n:19, day:2, time:'12:35', dist:'1000M', grp:'MH', round:'준결승', adv:'2조 (T2+1)', heats:[4,4] },
   { n:20, day:2, time:'12:35', dist:'1000M', grp:'MU', round:'준결승', adv:'2조 (T2+1)', heats:[
@@ -1109,7 +1109,7 @@ const PROGRAM = [
   { n:28, day:2, time:'13:45', dist:'1000M', grp:'MH', round:'결승', adv:'Final A', heats:[5] },
   { n:29, day:2, time:'13:45', dist:'1000M', grp:'MU', round:'결승', adv:'Final A', heats:[5] },
   { n:30, day:2, time:'13:45', dist:'1000M', grp:'MG', round:'결승', adv:'Final A', prio:['이동현 고양시청','배서찬 고양시청','이정민 성남시청'], heats:[
-    ['홍경환 고양시청','박건녕 화성시청','김한별 성남시청','서이라 화성시청','장성우 화성시청'],
+    ['홍경환 고양시청','박건녕 화성시청','김한별 성남시청','서이라 화성시청 DNS','장성우 화성시청'],
   ]},
   { day:2, ice:'빙판정리 (Full)', time:'14:05' },
   { n:31, day:2, time:'14:35', dist:'2000M', grp:'WE', round:'준결승', adv:'2조 (T1+6)', heats:[
@@ -1135,7 +1135,7 @@ const PROGRAM = [
     ['정하온 화수중','이채영 박달중','최수안 동수원중','최주안 부림중','정예은 위례중','임채민 부림중'],
   ]},
   { n:37, day:2, time:'15:55', dist:'3000M', grp:'WH', round:'결승', adv:'Final A', heats:[
-    ['장유리 평촌고','이민솔 화정고','박가은 천천고','김지원 화정고','김민채 천천고'],
+    ['장유리 평촌고','이민솔 화정고 DNS','박가은 천천고','김지원 화정고','김민채 천천고'],
   ]},
   { n:38, day:2, time:'15:55', dist:'3000M', grp:'WU', round:'결승', adv:'Final A', heats:[
     ['김도연 경희사이버대','김세아 용인대','하민정 용인대'],
@@ -1248,6 +1248,9 @@ function parseRecord(rec) {
   return Infinity;
 }
 
+// 경기를 치른 기록인지 (경기 전에 미리 적힌 불참 DNS 는 제외 → 그 경기는 '예정'으로 유지)
+const ranRec = a => !!a.record && !/^DNS$/i.test(a.record);
+
 function isSpecial(rec) {
   const s = String(rec || '').toUpperCase().replace(/[^A-Z]/g, '');
   return !!s && (s.includes('DNF') || s.includes('DNS') || s.includes('PEN') ||
@@ -1317,7 +1320,7 @@ function renderHeats(ev) {
     if (!heat.athletes.length) {
       html += `<div class="tbd-note">이전 라운드 결과에 따라 결정 · ${heat.slots}명</div>`;
     } else {
-      const hasRecords = heat.athletes.some(a => a.record);
+      const hasRecords = heat.athletes.some(ranRec);
       const hasPts = heat.athletes.some(a => a.pts !== undefined);
       let list = heat.athletes.map((a, i) => ({ ...a, lane: LANES[i] || LANES[0] }));
       if (hasRecords) list.sort(cmpAth);
@@ -1358,7 +1361,7 @@ function buildEventEl(it) {
   tg.dataset.dist = it.dist;
   tg.dataset.grp = it.grp;
   tg.dataset.day = it.day;
-  if (it.heats.some(h => h.athletes.some(a => a.record))) tg.dataset.done = '1';
+  if (it.heats.some(h => h.athletes.some(ranRec))) tg.dataset.done = '1';
 
   const drawn = it.heats.some(h => h.athletes.length);
   const detail = it.adv || (drawn ? `${it.heats.length}조` : '조편성 대기');
@@ -1562,7 +1565,7 @@ function buildMaster() {
         if (depth >= (cell._depth || 0)) cell._depth = depth;
 
         if (depth === FINAL_DEPTH) {
-          if (a.record) d.done = true;
+          if (ranRec(a)) d.done = true;
           cell.tier = hi === 0 ? 0 : 1;        // 0 = Final A, 1 = Final B
           cell._finalPlace = rk === null ? Infinity : rk;
         }
@@ -2141,7 +2144,7 @@ function athleteEntries(key, grp) {
       const li = h.athletes.findIndex(a => a.name && akey(a) === key);
       if (li < 0) return;
       const a = h.athletes[li];
-      const hasRec = h.athletes.some(x => x.record);
+      const hasRec = h.athletes.some(ranRec);
       let rank = null;
       if (hasRec && a.record && !isSpecial(a.record) && parseRecord(a.record) !== Infinity) {
         rank = [...h.athletes].sort(cmpAth).findIndex(x => akey(x) === key) + 1;
