@@ -884,7 +884,7 @@
 // 다음 라운드 조편성이 나오면 숫자(예: 5)를 선수 배열로 바꿔 주세요.
 // UPDATED 값을 바꾸면 화면 하단 업데이트 시각이 바뀝니다.
 // ============================================================
-const UPDATED = '남대부·남일반부 3000M 결승 결과 반영 (2026-12-27 17:34)';
+const UPDATED = '마스터 컨트롤 시트 공식 최종본 반영 (2026-12-27 18:30)';
 
 // 성남팀 선수 명단 (이름만 적으면 노란색 + \u2713 로 강조됩니다)
 const SEONGNAM_TEAM = new Set([
@@ -1063,7 +1063,7 @@ const PROGRAM = [
   { n:12, day:2, time:'11:15', dist:'1000M', grp:'ME', round:'준준결승', adv:'3조 (T2+2)', heats:[
     ['최지안 수원원일초 1:43.580','김태호 양주덕현초 1:44.531','김현종 과천갈현초 1:44.464','강구윤 초롱초 1:53.155'],
     ['엄태율 은빛초 1:40.205','김이겸 송현초 1:40.584','윤현수 매원초 1:40.696','양성빈 하안북초 1:45.781'],
-    ['김시환 청수초','허태영 보름초','류강민 성라초','임정현 의정부청룡초'],
+    ['김시환 청수초','허태영 보름초','류강민 성라초 DNS','임정현 의정부청룡초'],
   ]},
   { n:13, day:2, time:'11:15', dist:'1000M', grp:'MH', round:'준준결승', adv:'3조 (T2+2)', heats:[
     ['국대헌 평촌고 1:28.557','김민찬 천천고 1:28.443','허재영 화정고 1:28.638','윤태상 서현고 1:30.393'],
@@ -1480,15 +1480,24 @@ function renderSchedule() {
 //  [한 경기 내 순서] 정상 완주 → DNF(no time) → PEN → DNS
 //  [라운드별 순위] 완주자는 조 순위 / DNF·no time 은 같은 조 완주자 다음 순위 /
 //                  PEN · DNS 는 라운드 전체의 마지막 순위 (PEN → DNS)
-//  [TOTAL] FP 내림차순 → 동점 시 CDR(종목 랭킹 합계) 오름차순 → … → 그래도 같으면 공동 순위(표 나열만 이름순)
+//  [이번 대회 · 공식 마스터 컨트롤 시트 최종본 기준]
+//   · 결승 진출자에게만 배점 / DNS(기권) 종목은 랭킹·CDR 제외 / 전 종목 기권 선수는 표에서 제외
+//   · TOTAL: FP 내림차순 → 1종목 기권자는 같은 FP 의 맨 뒤 → CDR 오름차순 → 종목 RK 비교
+//            → 학년 높은 순 → 같은 학년·대학·일반은 연장자 순(TIE_ORDER) → 공동 순위
 // ============================================================
 const FA_POINTS = [34, 21, 13, 8, 5, 3, 2, 1];
 const TOP_LIMIT = 8;
 
 // ── 배점 방식 스위치 ──────────────────────────────────────
-//  false = 일반 규칙 : 종목 랭킹 1~8위 전원에게 배점 (이번 대회 기본값)
-//  true  = 예외 규칙 : 결승(Final A/B) 진출자에게만 배점
-const FINALISTS_ONLY = false;
+//  false = 일반 규칙 : 종목 랭킹 1~8위 전원에게 배점
+//  true  = 예외 규칙 : 결승(Final A/B) 진출자에게만 배점 (이번 대회)
+const FINALISTS_ONLY = true;
+// 공식 시트에 결승 점수가 기재되지 않은 종목 (랭킹만 반영). 정정되면 여기서 지우면 됩니다
+const NO_POINTS = { 'MH|500M': true };
+// 기록지는 없지만 공식 시트로 확인된 조 순위  { '종별|거리|라운드깊이': { 이름: 순위 } }
+const RANK_ONLY = { 'ME|1000M|2': { '임정현':1, '김시환':2, '허태영':3 } };
+// 학년까지 같은(또는 학년 표시가 없는 대학·일반부) 동점자의 공식 순서
+const TIE_ORDER = { WH:['박가은','노유송'], WU:['하민정','서수아'], WG:['김은서','유수민'], MH:['김승겸','서경윤'], MU:['김민결','신희성'] };
 const DIST_ORDER = ['500M', '1500M', '1000M', '2000M', '3000M'];
 const GROUP_ORDER = ['WE', 'ME', 'WM', 'WH', 'MM', 'MH', 'WU', 'WG', 'MU', 'MG'];
 const ROUND_DEPTH = { '예선':1, '준준결승':2, '준결승':3, '결승':4 };
@@ -1591,6 +1600,9 @@ function buildMaster() {
 
         cell._pl[depth] = rk === null ? Infinity : rk;
         if (info) cell._disp[depth] = info.code ? info.code + '(' + info.rk + ')' : info.rk;
+        else { const ro = RANK_ONLY[ev.grp + '|' + ev.dist + '|' + depth]; if (ro && ro[a.name]) { cell._disp[depth] = ro[a.name]; cell._pl[depth] = ro[a.name]; } }
+        if (a.record && !(isSpecial(a.record) && specialCat(a.record) === 3)) cell._ran = true;
+        if (a.record && isSpecial(a.record) && specialCat(a.record) === 3) cell._dnsRec = true;
         if (depth >= (cell._depth || 0)) cell._depth = depth;
 
         if (depth === FINAL_DEPTH) {
@@ -1602,10 +1614,16 @@ function buildMaster() {
     });
   });
 
-  Object.values(G).forEach(g => {
+  Object.entries(G).forEach(([grp, g]) => {
+    // 기권(DNS) 종목은 랭킹 대상에서 빼고, 출전한 모든 종목이 기권이면 표에서 제외
+    g.ath.forEach((r, k) => {
+      const cs = Object.values(r.d);
+      cs.forEach(c => { if (c._dnsRec && !c._ran) { c._wd = true; c._disp = {}; } });
+      if (cs.length && cs.every(c => c._wd)) g.ath.delete(k);
+    });
     Object.keys(g.dists).forEach(dist => {
       if (!g.dists[dist].done) return;
-      const pool = [...g.ath.values()].filter(r => r.d[dist]);
+      const pool = [...g.ath.values()].filter(r => r.d[dist] && !r.d[dist]._wd);
 
       const cmp = (a, b) => {
         const x = a.d[dist], y = b.d[dist];
@@ -1643,7 +1661,7 @@ function buildMaster() {
       const slots = FINALISTS_ONLY ? Math.min(finalists, TOP_LIMIT) : TOP_LIMIT;
 
       // YC 선수는 배점 대상에서 제외되고, 그 자리는 차순위자에게 넘어갑니다
-      const eligible = ordered.filter(r => !r.d[dist]._yc);
+      const eligible = NO_POINTS[grp + '|' + dist] ? [] : ordered.filter(r => !r.d[dist]._yc);
       let pos = 0, prevE = null;
       eligible.forEach((r, i) => {
         if (prevE === null || cmp(prevE, r) !== 0) pos = i + 1;
@@ -1659,6 +1677,8 @@ function buildMaster() {
       let sum = 0, n = 0;
       Object.values(r.d).forEach(c => { if (typeof c.rk === 'number') { sum += c.rk; n++; } });
       r.cdr = n ? sum : null;
+      r.one = n === 1;                         // 1종목 기권 (이번 대회는 2종목 출전)
+      r.grp = grp;
     });
   });
 
@@ -1666,10 +1686,11 @@ function buildMaster() {
 }
 
 
-// TOTAL 동점 처리
-//  FP 내림차순 → CDR 오름차순
-//  → 종목별 RK 를 좋은 순으로 나열해 차례대로 비교(최고 순위 → 그다음 순위 …)
-//  → 그래도 같으면 대회 프로그램상 가장 긴 거리의 best time → 그래도 같으면 공동 순위
+// TOTAL 동점 처리 (이번 대회 공식 기준)
+//  FP 내림차순 → 1종목 기권자는 같은 FP 의 맨 뒤 → CDR 오름차순
+//  → 종목별 RK 를 좋은 순으로 나열해 차례대로 비교
+//  → 학년 높은 순 → 연장자 순(TIE_ORDER) → 그래도 같으면 공동 순위
+const gradeNum = r => { const m = /^(초|중|고)(\d)/.exec(gradeOf(r, r.grp) || ''); return m ? { '초':0, '중':6, '고':9 }[m[1]] + (+m[2]) : 0; };
 function rankVector(r, dists) {
   return dists
     .map(d => (r.d[d] && typeof r.d[d].rk === 'number') ? r.d[d].rk : Infinity)
@@ -1681,6 +1702,9 @@ function longestDist(dists) {
 function cmpTotal(a, b, dists, longest) {
   let r = cmpNum(b.fp, a.fp);
   if (r) return r;
+  // 전 종목 결승이 끝난 뒤에만 '1종목 기권' 을 뒤로 보냄
+  const fin = items.every(ev => ev.ice || ev.relay || ev.grp !== a.grp || ev.round !== '결승' || ev.heats.some(h => h.athletes.some(ranRec)));
+  if (fin) { r = cmpNum(a.one ? 1 : 0, b.one ? 1 : 0); if (r) return r; }
   r = cmpNum(a.cdr === null ? Infinity : a.cdr, b.cdr === null ? Infinity : b.cdr);
   if (r) return r;
 
@@ -1690,9 +1714,11 @@ function cmpTotal(a, b, dists, longest) {
     if (r) return r;
   }
 
-  const bt = x => (x.d[longest] && x.d[longest]._best !== undefined) ? x.d[longest]._best : Infinity;
-  r = cmpNum(bt(a), bt(b));
+  if (a.one && b.one) return 0;
+  r = cmpNum(gradeNum(b), gradeNum(a));
   if (r) return r;
+  const to = TIE_ORDER[a.grp] || [], ia = to.indexOf(a.name), ib = to.indexOf(b.name);
+  if (ia >= 0 && ib >= 0 && ia !== ib) return cmpNum(ia, ib);
 
   // 여기까지 같으면 동점 → 공동 순위 (이름순은 표 나열 순서에만 사용)
   return 0;
@@ -1752,7 +1778,8 @@ function renderMaster() {
       dists.forEach(d => {
         const c = r.d[d] || {};
         subs[d].forEach(dep => { body += cellHtml(c._disp ? c._disp[dep] : '', ''); });
-        body += c._na ? cellHtml('', 'fa') + `<td class="rk dns">-</td>`
+        body += c._wd ? cellHtml('', 'fa') + `<td class="rk dns">기권</td>`
+              : c._na ? cellHtml('', 'fa') + `<td class="rk dns">-</td>`
                       : cellHtml(c.fa, 'fa') + cellHtml(c.rk, 'rk' + (c._dns ? ' dns' : ''));
       });
       body += `<td class="fp">${r.fp || ''}</td><td class="cdr">${r.cdr === null ? '' : r.cdr}</td><td class="trk">${anyDone ? trk[i] : ''}</td>
@@ -1772,7 +1799,9 @@ function renderMaster() {
   });
 
   html += `<div class="master-note">
-    · 배점: 종목별 랭킹 1~8위에게 34 · 21 · 13 · 8 · 5 · 3 · 2 · 1점<br>
+    · <b>대회 공식 마스터 컨트롤 시트 최종본</b>에 맞춘 표입니다<br>
+    · 배점: <b>결승 진출자에게만</b> 종목 순위대로 34 · 21 · 13 · 8 · 5 · 3 · 2 · 1점 (결승 외 득점 없음)<br>
+    · 남자 고등부 500M 는 공식 시트에 결승 점수가 없어 랭킹(RK)만 반영했습니다<br>
     · <b>YC</b> 로 점수가 무효가 된 자리는 <b>차순위자</b>에게 넘어갑니다<br>
     · 2000M · 3000M(득점제) 경기의 Q 표시는 결과지 표기를 그대로 따릅니다<br>
     · 2000M · 3000M 경기 순위는 결과지 <b>득점</b>(기록 앞 괄호 숫자) 우선, 같은 득점이면 기록 순<br>
@@ -1786,9 +1815,8 @@ function renderMaster() {
     · <b>YC</b>(한 경기 PEN 2회) 는 해당 종목 전 기록이 무효가 되어 DNS 상당의 최하위·무득점<br>
     · 이번 대회는 4개 종목 중 2개 종목만 선택 출전 — <b>미출전 종목은 랭킹(RK)·CDR 계산에서 제외</b>하고 '-' 로 표시합니다<br>
     · PR = 예선, QF = 준준결승, SF = 준결승 순위 · FA = 획득 점수 · RK = 종목 랭킹<br>
-    · CDR = 종목별 RK 합계 · TOTAL RK 는 FP 내림차순, 동점 시 CDR 오름차순 → 종목 RK 비교 → 가장 긴 거리 best time, 그래도 같으면 <b>공동 순위</b>(예: 3·3·5위)<br>
-    · FP · CDR 까지 같으면 <b>각 종목 최고 순위 → 그다음 순위 …</b> 순으로 비교하고,
-      그래도 같으면 <b>가장 긴 거리의 best time</b> 으로 가립니다
+    · CDR = 종목별 RK 합계 · TOTAL RK 는 FP 내림차순 → CDR 오름차순 → 종목별 최고 순위 → <b>학년 높은 순</b>(같은 학년은 연장자 순)<br>
+    · <b>1종목 기권</b> 선수는 같은 FP 안에서 맨 뒤 순위이고, 기권한 종목은 RK·CDR 에서 제외합니다
   </div>`;
 
   const el = document.getElementById('master');
