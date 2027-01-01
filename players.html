@@ -221,7 +221,7 @@ function renderList() {
     <div class="tools"><label class="search">${ICON.search}<input id="q" type="search" name="sn-player-q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="선수 이름 검색" aria-label="선수 이름 검색" value="${esc(state.q)}"></label>
     <nav class="tabs" aria-label="종별">${tabs.map(([k, l]) => `<button type="button" class="tab${state.tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav></div>
     <div id="listBody" style="display:flex;flex-direction:column;gap:16px">${listBodyHtml()}</div>
-    <p class="note">${esc(DATA.seasonRule)}. 메달: ${esc(DATA.medalRule)}. 성남팀 명단: 제42회 회장배 기준. 기록 출처: 대한체육회 경기기록(${esc(DATA.generated)} 갱신).</p>`;
+    <p class="note">${esc(DATA.seasonRule)}. 메달: ${esc(DATA.medalRule)}. 성남팀 명단: 2027년 1월 기준. 기록 출처: 대한체육회 경기기록(${esc(DATA.generated)} 갱신).</p>`;
   const q = $('#q');
   // 한글 입력(IME) 조합을 깨지 않도록 검색창은 다시 그리지 않고 목록만 갱신
   const refresh = () => { state.q = q.value.trim(); $('#listBody').innerHTML = listBodyHtml(); };
