@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제108회 전국동계체육대회 쇼트트랙 경기일정표(예정)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script>
+  try { if (localStorage.getItem('hjb-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+  if (window.parent !== window) document.documentElement.classList.add('framed');   // 포털 팝업 안에서 열림
+</script>
+<style>
+  :root { --deep: #0a1628; --accent: #00c9ff; --gold: #f5c842; --card: #0f2540; --border: #1e3f62; --text: #cde0f0; --muted: #6a8fa8;
+    --day1: #1a6fa8; --day2: #7a5cd6; --day3: #2a9d8f; --day4: #b5654a; }
+  html[data-theme="light"] { --deep: #eef5fa; --card: #ffffff; --border: #d4e3ee; --text: #1d3a52; --muted: #5f7891; --accent: #0a8fc7; --gold: #c99a06; color-scheme: light; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--deep); color: var(--text); font-family: 'Noto Sans KR', sans-serif; }
+  /* ===== 일정표 — 26_winter.html 의 일정표 팝업과 같은 형식 ===== */
+  .sched-pop { position: fixed; inset: 0; z-index: 1000; background: rgba(5,12,24,0.72); display: flex;
+    align-items: center; justify-content: center; padding: 10px; }
+  .sched-pop-box { width: 100%; max-width: 560px; max-height: 100%; background: var(--deep); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
+  .sched-pop-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--card);
+    border-bottom: 1px solid var(--border); }
+  .sched-pop-head h3 { flex: 1; font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+  .sched-pop-close { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 8px;
+    padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .sched-pop-close:hover { border-color: var(--accent); color: var(--accent); }
+  .sched-pop-tabs { display: flex; gap: 5px; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .sched-pop-tab { flex: 1; padding: 7px 0; border-radius: 8px; border: 1px solid var(--border); background: transparent;
+    color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .sched-pop-tab.active { background: var(--day1); border-color: var(--day1); color: #fff; }
+  .sched-pop-tab.active[data-d="2"] { background: var(--day2); border-color: var(--day2); }
+  .sched-pop-tab.active[data-d="3"] { background: var(--day3); border-color: var(--day3); }
+  .sched-pop-body { overflow-y: auto; padding: 6px 12px 14px; -webkit-overflow-scrolling: touch; }
+  .sched-pop-sub { font-size: 11px; color: var(--muted); margin: 6px 2px 8px; }
+  .sched-row { display: flex; gap: 10px; padding: 5px 2px; border-bottom: 1px solid var(--border); font-size: 12.5px; align-items: baseline; }
+  .sched-row .st { width: 40px; flex-shrink: 0; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .sched-row .se { flex: 1; color: var(--text); line-height: 1.4; }
+  .sched-row .se b { font-weight: 700; margin-right: 3px; }
+  .sched-row .sa { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .sched-row.cont .st { visibility: hidden; }
+  .sched-row.ice .se { color: var(--muted); font-size: 11.5px; }
+  .sched-row.end .se { color: var(--muted); font-weight: 700; }
+  html[data-theme="light"] .sched-pop { background: rgba(20,45,70,0.35); }
+  .sched-pop-tab.active[data-d="4"] { background: var(--day4); border-color: var(--day4); }
+  .sched-pop-box { height: 100%; }
+  .framed .sched-pop { padding: 0; background: var(--deep); }
+  .framed .sched-pop-box { max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+  .sched-notes { list-style: none; margin: 14px 0 0; padding: 11px 12px; border: 1px dashed var(--border); border-radius: 10px;
+    font-size: 12px; line-height: 1.6; color: var(--text); }
+  .sched-notes li { display: flex; gap: 5px; word-break: keep-all; }
+  .sched-notes li + li { margin-top: 5px; }
+  .sched-notes li:last-child { margin-top: 12px; }
+  .sched-notes li::before { content: '※'; flex: none; color: var(--gold); font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="sched-pop"><div class="sched-pop-box">
+  <div class="sched-pop-head"><h3>📅 제108회 동계체전 경기일정표(예정)</h3><button class="sched-pop-close" type="button">닫기 ✕</button></div>
+  <div class="sched-pop-tabs"></div>
+  <div class="sched-pop-body" tabindex="0"></div>
+</div></main>
+<script>
+// ============================================================
+// 제108회 전국동계체육대회 쇼트트랙 경기일정표(예정)
+//   시간표: 제108회 전국동계체전 경기일정(107회 기준).pdf / 날짜·장소: 26-27시즌 쇼트트랙 국내 대회 일정(안) 2026.12.28.
+//   날짜별 [시각, [[경기번호, 경기, '조 수(진출 방식)'] …]] 또는 [시각, '빙판정리'] / 일정이 확정되면 여기만 고치면 된다
+// ============================================================
+const START = '2027-02-17', VENUE = '춘천';
+const DAYS = [
+  [
+    ['09:00', [[1, '여초부 500m 예선', '7조(T2+6)'], [2, '남초부 500m 예선', '5조(T3+1)']]],
+    ['09:35', '빙판정리 (Track)'],
+    ['09:45', [[3, '남중부 500m 예선', '5조(T3+1)'], [4, '여초부 500m 준준결승', '4조(T2+2)']]],
+    ['10:15', '빙판정리 (Track)'],
+    ['10:25', [[5, '여중부 500m 준준결승', '4조(T2+2)'], [6, '여고부 500m 준준결승', '3조(T2+2)'], [7, '남초부 500m 준준결승', '4조(T2+2)']]],
+    ['11:00', '빙판정리 (Track)'],
+    ['11:10', [[8, '남중부 500m 준준결승', '4조(T2+2)'], [9, '남고부 500m 준준결승', '4조(T2+2)']]],
+    ['11:35', '빙판정리 (Track)'],
+    ['11:45', [[12, '여초부 500m 준결승', '2조(T2+1)'], [13, '여중부 500m 준결승', '2조(T2+1)'], [14, '여고부 500m 준결승', '2조(T2+1)']]],
+    ['12:05', '빙판정리 (Track)'],
+    ['12:15', [[17, '남초부 500m 준결승', '2조(T2+1)'], [18, '남중부 500m 준결승', '2조(T2+1)'], [19, '남고부 500m 준결승', '2조(T2+1)']]],
+    ['12:35', '빙판정리 (Track)'],
+    ['12:45', [[22, '여초부 500m 결승'], [23, '여중부 500m 결승'], [24, '여고부 500m 결승'], [27, '남초부 500m 결승'], [28, '남중부 500m 결승'], [29, '남고부 500m 결승']]],
+    ['13:05', '빙판정리 (Full)'],
+    ['13:35', [[32, '초등부 2000m 혼성계주 결승', '(시범)'], [33, '중등부 2000m 혼성계주 결승', '(시범)'], [34, '고등부 2000m 혼성계주 결승', '(시범)']]],
+    ['13:55', '빙판정리 (Full)'],
+    ['14:10', [[10, '남대부 500m 준준결승', '3조(T2+2)'], [11, '남일반부 500m 준준결승', '3조(T2+2)']]],
+    ['14:30', '빙판정리 (Track)'],
+    ['14:40', [[15, '여대부 500m 준결승', '2조(T2+1)'], [16, '여일반부 500m 준결승', '2조(T2+1)'], [20, '남대부 500m 준결승', '2조(T2+1)'], [21, '남일반부 500m 준결승', '2조(T2+1)']]],
+    ['15:05', '빙판정리 (Track)'],
+    ['15:20', [[25, '여대부 500m 결승'], [26, '여일반부 500m 결승'], [30, '남대부 500m 결승'], [31, '남일반부 500m 결승']]],
+    ['15:35', '빙판정리 (Full)'],
+    ['15:50', [[35, '대학부 2000m 혼성계주 결승', '(시범)'], [36, '일반부 2000m 혼성계주 결승', '(시범)']]],
+    ['16:02', '종료']
+  ],
+  [
+    ['09:00', [[1, '여초부 1500m 준준결승', '5조(T3+3)'], [2, '여중부 1500m 준준결승', '5조(T3+3)']]],
+    ['09:50', '빙판정리 (Track)'],
+    ['10:00', [[3, '여고부 1500m 준준결승', '5조(T3+3)'], [4, '남초부 1500m 준준결승', '6조(T3+3)']]],
+    ['10:55', '빙판정리 (Track)'],
+    ['11:05', [[5, '남중부 1500m 준준결승', '7조(T2+7)']]],
+    ['11:40', '빙판정리 (Track)'],
+    ['11:50', [[6, '남고부 1500m 준준결승', '5조(T3+3)']]],
+    ['12:15', '빙판정리 (Track)'],
+    ['12:45', [[7, '여초부 1500m 준결승', '3조(T2+1)'], [8, '여중부 1500m 준결승', '3조(T2+1)'], [9, '여고부 1500m 준결승', '3조(T2+1)']]],
+    ['13:30', '빙판정리 (Track)'],
+    ['13:40', [[11, '남초부 1500m 준결승', '3조(T2+1)'], [12, '남중부 1500m 준결승', '3조(T2+1)'], [13, '남고부 1500m 준결승', '3조(T2+1)']]],
+    ['14:25', '빙판정리 (Track)'],
+    ['14:35', [[16, '여초부 1500m 결승'], [17, '여중부 1500m 결승'], [18, '여고부 1500m 결승'], [21, '남초부 1500m 결승'], [22, '남중부 1500m 결승'], [23, '남고부 1500m 결승']]],
+    ['15:05', '빙판정리 (Full)'],
+    ['15:20', [[35, '여초부 2000m 계주 준결승', '(T2)'], [36, '남초부 2000m 계주 결승'], [37, '남중부 3000m 계주 결승'], [38, '남고부 3000m 계주 결승']]],
+    ['15:55', '빙판정리 (Track)'],
+    ['16:05', [[41, '여초부 2000m 계주 결승'], [42, '여중부 3000m 계주 결승'], [43, '여고부 3000m 계주 결승']]],
+    ['16:25', '빙판정리 (Full)'],
+    ['16:40', [[10, '여일반부 1500m 준결승', '2조(T3+1)'], [14, '남대부 1500m 준결승', '3조(T2+1)'], [15, '남일반부 1500m 준결승', '2조(T3+1)']]],
+    ['17:15', '빙판정리 (Track)'],
+    ['17:25', [[19, '여대부 1500m 결승'], [20, '여일반부 1500m 결승'], [24, '남대부 1500m 결승'], [25, '남일반부 1500m 결승']]],
+    ['17:45', '빙판정리 (Full)'],
+    ['18:00', [[44, '여대부 3000m 계주 결승'], [45, '여일반부 3000m 계주 결승'], [39, '남대부 3000m 계주 결승'], [40, '남일반부 3000m 계주 결승']]],
+    ['18:30', '종료']
+  ],
+  [
+    ['09:00', [[1, '여초부 1000m 예선', '7조(T2+6)'], [2, '여중부 1000m 예선', '5조(T3+1)']]],
+    ['09:45', '빙판정리 (Track)'],
+    ['09:55', [[4, '남초부 1000m 예선', '6조(T3+2)']]],
+    ['10:20', '빙판정리 (Track)'],
+    ['10:30', [[5, '남중부 1000m 예선', '7조(T2+6)']]],
+    ['11:00', '빙판정리 (Track)'],
+    ['11:10', [[6, '남고부 1000m 예선', '5조(T3+1)']]],
+    ['11:30', '빙판정리 (Track)'],
+    ['11:40', [[7, '여초부 1000m 준준결승', '4조(T2+2)'], [8, '여중부 1000m 준준결승', '4조(T2+2)']]],
+    ['12:10', '빙판정리 (Track)'],
+    ['12:20', [[9, '여고부 1000m 준준결승', '4조(T2+2)'], [10, '남초부 1000m 준준결승', '4조(T2+2)']]],
+    ['12:50', '빙판정리 (Track)'],
+    ['13:20', [[11, '남중부 1000m 준준결승', '4조(T2+2)'], [12, '남고부 1000m 준준결승', '4조(T2+2)']]],
+    ['13:50', '빙판정리 (Track)'],
+    ['14:00', [[15, '여초부 1000m 준결승', '2조(T2+1)'], [16, '여중부 1000m 준결승', '2조(T2+1)'], [17, '여고부 1000m 준결승', '2조(T2+1)']]],
+    ['14:25', '빙판정리 (Track)'],
+    ['14:35', [[20, '남초부 1000m 준결승', '2조(T2+1)'], [21, '남중부 1000m 준결승', '2조(T2+1)'], [22, '남고부 1000m 준결승', '2조(T2+1)']]],
+    ['15:00', '빙판정리 (Track)'],
+    ['15:10', [[25, '여초부 1000m 결승'], [26, '여중부 1000m 결승'], [27, '여고부 1000m 결승'], [30, '남초부 1000m 결승'], [31, '남중부 1000m 결승'], [32, '남고부 1000m 결승']]],
+    ['15:35', '빙판정리 (Full)'],
+    ['15:50', [[13, '남대부 1000m 준준결승', '4조(T2+2)'], [14, '남일반부 1000m 준준결승', '4조(T2+2)']]],
+    ['16:25', '빙판정리 (Track)'],
+    ['16:35', [[18, '여대부 1000m 준결승', '2조(T2+1)'], [19, '여일반부 1000m 준결승', '2조(T2+1)'], [23, '남대부 1000m 준결승', '2조(T2+1)'], [24, '남일반부 1000m 준결승', '2조(T2+1)']]],
+    ['17:05', '빙판정리 (Track)'],
+    ['17:15', [[28, '여대부 1000m 결승'], [29, '여일반부 1000m 결승'], [33, '남대부 1000m 결승'], [34, '남일반부 1000m 결승']]],
+    ['17:30', '종료']
+  ],
+  [
+    ['09:00', [[1, '여초부 2000m 준준결승', '4조(T1+12)'], [2, '남초부 2000m 준결승', '3조(T1+5)']]],
+    ['09:45', '빙판정리 (Track)'],
+    ['09:55', [[3, '남중부 3000m 준결승', '3조(T1+5)'], [4, '남고부 3000m 준결승', '3조(T1+5)']]],
+    ['10:45', '빙판정리 (Track)'],
+    ['10:55', [[6, '여초부 2000m 준결승', '2조(T1+6)'], [7, '여중부 3000m 준결승', '2조(T1+6)'], [8, '여고부 3000m 준결승', '2조(T1+6)']]],
+    ['11:40', '빙판정리 (Track)'],
+    ['11:50', [[9, '남초부 2000m 결승'], [10, '남중부 3000m 결승'], [11, '남고부 3000m 결승'], [14, '여초부 2000m 결승'], [15, '여중부 3000m 결승'], [16, '여고부 3000m 결승']]],
+    ['12:35', '빙판정리 (Track)'],
+    ['13:05', [[5, '남대부 3000m 준결승', '2조(T1+6)'], [17, '여대부 3000m 결승'], [18, '여일반부 3000m 결승']]],
+    ['13:40', '빙판정리 (Track)'],
+    ['13:50', [[12, '남대부 3000m 결승'], [13, '남일반부 3000m 결승']]],
+    ['14:05', '종료']
+  ]
+];
+const NOTES = [
+  '위 일정은 제107회 전국동계체육대회 참가인원 기준으로 작성되었습니다.',
+  '참가모집 마감 이후 참가인원에 따라 변동 될 수 있음을 안내드립니다.',
+  '세부일정은 감독자회의 이 후 공지 예정입니다.',
+  '대회 1, 2일차 경기 종료 후 당일 대회 출전하지 않은 선수를 대상으로 연습대관 진행 예정(자세한 일정은 추후 공지)'
+];
+const dayOf = d => new Date(Date.parse(START + 'T00:00:00Z') + (d - 1) * 864e5);
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function schedDayHtml(d) {
+  const L = DAYS[d - 1], dt = dayOf(d), n = L.reduce((s, r) => s + (Array.isArray(r[1]) ? r[1].length : 0), 0);
+  let h = `<div class="sched-pop-sub">${dt.getUTCFullYear()}.${dt.getUTCMonth() + 1}.${dt.getUTCDate()} (${WD[dt.getUTCDay()]}) · ${L[0][0]}~${L[L.length - 1][0]} · ${n}경기 · ${VENUE}</div>`;
+  L.forEach(([time, x]) => {
+    if (!Array.isArray(x)) {
+      const end = x === '종료';
+      h += `<div class="sched-row ${end ? 'end' : 'ice'}"><span class="st">${time}</span><span class="se">${end ? '경기 종료' : '\u{1F9CA} ' + x}</span></div>`;
+      return;
+    }
+    x.forEach(([no, nm, adv], i) => {
+      h += `<div class="sched-row${i ? ' cont' : ''}"><span class="st">${time}</span><span class="se"><b>${no}.</b>${nm}${adv ? ` <span class="sa">${adv}</span>` : ''}</span></div>`;
+    });
+  });
+  return h + `<ul class="sched-notes">${NOTES.map(t => `<li>${t}</li>`).join('')}</ul>`;
+}
+const tabs = document.querySelector('.sched-pop-tabs'), body = document.querySelector('.sched-pop-body');
+tabs.innerHTML = DAYS.map((_, i) => `<button class="sched-pop-tab" type="button" data-d="${i + 1}">${i + 1}일 ${String(dayOf(i + 1).getUTCMonth() + 1).padStart(2, '0')}/${String(dayOf(i + 1).getUTCDate()).padStart(2, '0')}</button>`).join('');
+const show = d => {
+  tabs.querySelectorAll('.sched-pop-tab').forEach(b => { const on = +b.dataset.d === d; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  body.innerHTML = schedDayHtml(d); body.scrollTop = 0;
+};
+tabs.querySelectorAll('.sched-pop-tab').forEach(b => b.onclick = () => show(+b.dataset.d));
+// 대회 기간이면 오늘 일정, 아니면 1일차부터 (한국시간)
+const diff = Math.floor((Date.now() + 9 * 3600e3 - Date.parse(START + 'T00:00:00Z')) / 864e5) + 1;
+show(diff >= 1 && diff <= DAYS.length ? diff : 1);
+// 닫기: 포털 팝업 안이면 팝업을 닫고, 주소로 바로 열었으면 포털로 이동
+const close = () => { if (window.parent !== window) window.parent.postMessage('sched-close', '*'); else location.href = 'portal.html'; };
+document.querySelector('.sched-pop-close').onclick = close;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && window.parent !== window) close(); });
+</script>
+</body>
+</html>
